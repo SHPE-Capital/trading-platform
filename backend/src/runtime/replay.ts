@@ -4,7 +4,7 @@
  * Replay runtime entry point. Starts the API server with a ReplayEngine
  * instance ready to load and play back recorded event logs.
  * The frontend controls playback via /api/replay/* endpoints and follows it
- * over /ws/events (REPLAY_TICK plus the replayed order/portfolio events).
+ * over /ws/events (REPLAY_TICK plus the replayed portfolio and drift events).
  *
  * Inputs:  Environment variables; replay session selected via API.
  * Outputs: Running API + WebSocket server with replay engine attached.

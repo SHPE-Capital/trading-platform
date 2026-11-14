@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import SystemHealthCard from "../../components/cards/SystemHealthCard";
 import PortfolioSummaryCard from "../../components/cards/PortfolioSummaryCard";
 import StrategyStatusCard from "../../components/cards/StrategyStatusCard";
@@ -23,7 +23,7 @@ import type { HistoryPeriod } from "../../services/brokerService";
 import { usePortfolio } from "../../hooks/usePortfolio";
 import { useStrategies } from "../../hooks/useStrategies";
 import { useSystemHealth } from "../../hooks/useSystemHealth";
-import { useWebSocket } from "../../hooks/useWebSocket";
+import { useWsEvent } from "../../hooks/useWsEvent";
 
 interface StrategyErrorMsg {
   type: string;
@@ -42,12 +42,9 @@ export default function DashboardPage() {
   const { status: systemStatus, isLoading: systemLoading } = useSystemHealth();
 
   const [strategyErrors, setStrategyErrors] = useState<StrategyErrorMsg[]>([]);
-  const { lastMessage: wsMsg } = useWebSocket<StrategyErrorMsg>("/ws/events");
-
-  useEffect(() => {
-    if (!wsMsg || wsMsg.type !== "STRATEGY_ERROR") return;
-    queueMicrotask(() => setStrategyErrors((prev) => [...prev, wsMsg]));
-  }, [wsMsg]);
+  useWsEvent<StrategyErrorMsg>(["STRATEGY_ERROR"], (msg) => {
+    setStrategyErrors((prev) => [...prev, msg]);
+  });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
