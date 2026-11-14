@@ -37,6 +37,7 @@ import {
   upsertRunStats,
 } from "../../adapters/supabase/analyticsRepository";
 import { getSupabaseClient } from "../../adapters/supabase/client";
+import { backtestPolicyRefusal } from "./backtestPolicy";
 import { buildRunReport, buildStrategyReport, computeRunStats } from "../../core/analytics/runPerformance";
 import { sharedCache } from "../../utils/cache";
 import { logger } from "../../utils/logger";
@@ -222,12 +223,19 @@ export async function compareRunWithBacktest(req: Request, res: Response): Promi
       res.json({ backtestId: meta[metaKey], reused: true });
       return;
     }
+    // Same server rules as POST /api/backtests/run (lean mode, range, quote fills).
+    const endMs = run.stoppedAt ?? Date.now();
+    const refusal = backtestPolicyRefusal({ startMs: run.startedAt, endMs, execution });
+    if (refusal) {
+      res.status(refusal.status).json(refusal.body);
+      return;
+    }
     const config: BacktestConfig = {
       id: newId(),
       name: `${run.name} — backtest of run ${run.id.slice(0, 8)}`,
       strategyConfig: { ...(run.config as unknown as Record<string, unknown>), type: run.strategyType } as unknown as BaseStrategyConfig,
       startDate: new Date(run.startedAt).toISOString(),
-      endDate: new Date(run.stoppedAt ?? Date.now()).toISOString(),
+      endDate: new Date(endMs).toISOString(),
       initialCapital: capitalBaseOf(run),
       slippageBps: 5,
       commissionPerShare: 0.005,

@@ -368,11 +368,17 @@ export async function createProposal(req: Request, res: Response): Promise<void>
  * for different code), came from this runtime's origin, and — whenever this
  * runtime itself is a clean build — came from a clean build too. Local dirty
  * runtimes may approve local dirty evidence so the workflow stays testable.
+ *
+ * A lean deploy (BACKTESTS_ENABLED=false) runs no backtests of its own, so it
+ * accepts a matching saved backtest from any origin, e.g. a member's local run
+ * against the club database; the version and clean-build rules still apply.
  */
 export function selectPromotionEvidence(
   rows: Record<string, unknown>[],
   algorithmVersion: number | undefined,
-  runtime: { origin: string; dirty: boolean } = { origin: env.runtimeOrigin, dirty: env.buildDirty },
+  runtime: { origin: string; dirty: boolean; anyOrigin?: boolean } = {
+    origin: env.runtimeOrigin, dirty: env.buildDirty, anyOrigin: env.backtestsEnabled === false,
+  },
 ): { qualifying: Record<string, unknown>[]; rejected: { id: unknown; reason: string }[] } {
   const qualifying: Record<string, unknown>[] = [];
   const rejected: { id: unknown; reason: string }[] = [];
@@ -382,7 +388,7 @@ export function selectPromotionEvidence(
       reason = `status is ${String(row.status)}, not completed`;
     } else if (algorithmVersion !== undefined && Number(row.strategy_version) !== algorithmVersion) {
       reason = `ran algorithm v${String(row.strategy_version)}, but v${algorithmVersion} is deployed`;
-    } else if (row.runtime_origin !== runtime.origin) {
+    } else if (!runtime.anyOrigin && row.runtime_origin !== runtime.origin) {
       reason = `ran in the ${String(row.runtime_origin)} environment, not ${runtime.origin}`;
     } else if (!runtime.dirty && row.build_dirty !== false) {
       reason = `ran on an uncommitted build (${String(row.build_sha)})`;
@@ -496,9 +502,11 @@ export async function approveProposal(req: Request, res: Response): Promise<void
   if (evidence.qualifying.length === 0) {
     res.status(409).json({
       error: "The proposal head has no qualifying backtest",
-      detail:
-        "Save a completed backtest of this exact version, run by this environment's clean build " +
-        "on the currently deployed algorithm version, before approval.",
+      detail: env.backtestsEnabled !== false
+        ? "Save a completed backtest of this exact version, run by this environment's clean build " +
+          "on the currently deployed algorithm version, before approval."
+        : "This server runs no backtests. Run one of this exact version locally from a clean checkout " +
+          "(committed code, against the club database) on the deployed algorithm version and save it.",
       rejectedBacktests: evidence.rejected,
     });
     return;

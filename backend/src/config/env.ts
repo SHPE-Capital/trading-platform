@@ -10,6 +10,7 @@
  */
 
 import "dotenv/config";
+import { resolveBuild } from "./gitBuild";
 
 function requireEnv(key: string): string {
   const value = process.env[key];
@@ -83,6 +84,11 @@ function strategyPolicyProfile(): "development" | "shared" {
   return value;
 }
 
+// Explicit APP_BUILD_SHA / APP_BUILD_DIRTY (Docker images), else git (local checkouts).
+const build = resolveBuild({
+  sha: process.env.APP_BUILD_SHA, dirty: process.env.APP_BUILD_DIRTY, nodeEnv: process.env.NODE_ENV,
+});
+
 export const env = {
   // Server
   port: optionalNumber("PORT", 8080),
@@ -90,8 +96,8 @@ export const env = {
   corsOrigin: optional("CORS_ORIGIN", "http://localhost:3000"),
   /** Isolation boundary for queues and live-run adoption (for example local/prod). */
   runtimeOrigin: optional("APP_RUNTIME_ORIGIN", "local"),
-  buildSha: optional("APP_BUILD_SHA", "local"),
-  buildDirty: optionalBool("APP_BUILD_DIRTY", true),
+  buildSha: build.sha,
+  buildDirty: build.dirty,
 
   // Execution
   executionTarget: executionTarget(),
@@ -132,6 +138,8 @@ export const env = {
   backtestMaxDays: optionalNumber("BACKTEST_MAX_DAYS", 0),
   /** Whether quote-fill backtests (historical SIP quotes and trades, GBs per run) are accepted here. */
   backtestAllowQuoteFills: optionalBool("BACKTEST_ALLOW_QUOTE_FILLS", true),
+  /** False on a lean deploy (no backtest worker): new backtests are refused; approvals accept saved local ones. */
+  backtestsEnabled: optionalBool("BACKTESTS_ENABLED", true),
 
   // Supabase
   supabaseUrl: requireEnv("SUPABASE_URL"),
