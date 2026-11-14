@@ -1,4 +1,4 @@
-import { computeDrift, checkDrift, type DriftStore } from "../../core/ledger/driftCheck";
+import { computeDrift, checkDrift, DedupDriftStore, type DriftStore } from "../../core/ledger/driftCheck";
 import { positionsFromFills } from "../../core/ledger/positions";
 
 describe("computeDrift", () => {
@@ -40,6 +40,50 @@ describe("computeDrift", () => {
     expect(store.runningRunIds).toHaveBeenCalledWith(["r1"]);
     expect(store.replaceDrift).toHaveBeenCalledWith("ACCT", rows, 42);
     expect(rows[0].stoppedQty).toBe(1);
+  });
+});
+
+describe("DedupDriftStore", () => {
+  const row = { symbol: "SPY", brokerQty: 3, runningQty: 0, stoppedQty: 3, unattributedQty: 0 };
+  const inner = (): DriftStore & { replaceDrift: jest.Mock } => ({
+    runPositions: jest.fn(async () => []),
+    runningRunIds: jest.fn(async () => new Set<string>()),
+    replaceDrift: jest.fn(async () => {}),
+  });
+
+  it("writes unchanged drift once per heartbeat, and any change at once", async () => {
+    const store = inner();
+    const dedup = new DedupDriftStore(store, 3_600_000);
+    await dedup.replaceDrift("ACCT", [], 0);
+    await dedup.replaceDrift("ACCT", [], 60_000);
+    await dedup.replaceDrift("ACCT", [], 3_599_999);
+    expect(store.replaceDrift).toHaveBeenCalledTimes(1);
+
+    await dedup.replaceDrift("ACCT", [row], 3_600_000); // changed
+    await dedup.replaceDrift("ACCT", [row], 3_660_000);
+    expect(store.replaceDrift).toHaveBeenCalledTimes(2);
+
+    await dedup.replaceDrift("ACCT", [row], 7_200_000); // heartbeat
+    expect(store.replaceDrift).toHaveBeenCalledTimes(3);
+  });
+
+  it("tracks accounts separately and retries a write that failed", async () => {
+    const store = inner();
+    store.replaceDrift.mockRejectedValueOnce(new Error("db down"));
+    const dedup = new DedupDriftStore(store);
+    await expect(dedup.replaceDrift("A", [], 0)).rejects.toThrow("db down");
+    await dedup.replaceDrift("A", [], 1_000);
+    await dedup.replaceDrift("B", [], 1_000);
+    expect(store.replaceDrift.mock.calls.map((c) => [c[0], c[2]])).toEqual([["A", 0], ["A", 1_000], ["B", 1_000]]);
+  });
+
+  it("passes reads straight through", async () => {
+    const store = inner();
+    const dedup = new DedupDriftStore(store);
+    await dedup.runPositions("A");
+    await dedup.runningRunIds(["r1"]);
+    expect(store.runPositions).toHaveBeenCalledWith("A");
+    expect(store.runningRunIds).toHaveBeenCalledWith(["r1"]);
   });
 });
 

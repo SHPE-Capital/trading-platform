@@ -15,6 +15,10 @@
  * Ticks reach this process a little after their timestamps, so an arrival is
  * priced only once `settleMs` has passed since the moment it depends on.
  *
+ * The settle timer runs only while an order is waiting to arrive or to expire:
+ * a submission (or a stop triggering back into an arrival) wakes it, and it
+ * stops once nothing is left, so an idle runtime does not wake every 100 ms.
+ *
  * Inputs:  QUOTE_RECEIVED and TRADE_RECEIVED events; a SimulatedExecutionSink
  *          built with the same quote-model ExecutionConfig.
  * Outputs: Fills and expiries, published by the sink.
@@ -27,7 +31,7 @@ import type { HistoricalTickSource } from "../backtest/tickSource";
 import type { SimulatedExecutionSink } from "./simulatedExecution";
 import { DEFAULT_EXECUTION, resolveExecution, validateExecution, type ExecutionConfig } from "./quoteFillModel";
 import type { HistoricalFeed, Quote, Trade } from "../../types/market";
-import type { QuoteReceivedEvent, TradeReceivedEvent } from "../../types/events";
+import type { OrderSubmittedEvent, QuoteReceivedEvent, TradeReceivedEvent } from "../../types/events";
 
 /** How long a tick may take to reach this process after its timestamp. */
 const DEFAULT_SETTLE_MS = 250;
@@ -140,6 +144,8 @@ export class LiveQuoteFills {
   private readonly intervalMs: number;
   private readonly now: () => number;
   private timer: ReturnType<typeof setInterval> | null = null;
+  /** Between start() and stop(); the timer runs only while active and there is work. */
+  private active = false;
   private settling: Promise<void> | null = null;
   private again = false;
 
@@ -160,21 +166,49 @@ export class LiveQuoteFills {
     this.ticks = new LiveTickBuffer(execution.feed, readSpanMs + BUFFER_SLACK_MS, this.now);
     eventBus.on<QuoteReceivedEvent>("QUOTE_RECEIVED", (e) => this.ticks.addQuote(e.payload));
     eventBus.on<TradeReceivedEvent>("TRADE_RECEIVED", (e) => this._onTrade(e.payload));
+    eventBus.on<OrderSubmittedEvent>("ORDER_SUBMITTED", () => this._wake());
   }
 
-  /** Starts checking waiting arrivals and session closes on a timer. */
+  /** Starts checking waiting arrivals and session closes, on a timer while there are any. */
   start(): void {
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      this.settle().catch((err) => logger.error("LiveQuoteFills: settling orders failed", { err: String(err) }));
-    }, this.intervalMs);
+    if (this.active) return;
+    this.active = true;
+    this._wake();
   }
 
   stop(): void {
-    if (!this.timer) return;
-    clearInterval(this.timer);
-    this.timer = null;
+    if (!this.active) return;
+    this.active = false;
+    this._sleep();
     logger.info("LiveQuoteFills: stopped", { report: this.sink.executionReport() });
+  }
+
+  /** Whether the timer is running (for tests and diagnostics). */
+  get ticking(): boolean {
+    return this.timer !== null;
+  }
+
+  /** True while an order waits to reach the market or for its session close. */
+  private _hasWork(): boolean {
+    return this.sink.hasArrivals() || this.sink.hasExpiring();
+  }
+
+  /** Starts the timer if there is work. Submissions are queued before ORDER_SUBMITTED is published. */
+  private _wake(): void {
+    if (!this.active || this.timer || !this._hasWork()) return;
+    this.timer = setInterval(() => this._tick(), this.intervalMs);
+  }
+
+  private _sleep(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+  }
+
+  private _tick(): void {
+    this.settle().then(
+      () => { if (!this._hasWork()) this._sleep(); },
+      (err) => logger.error("LiveQuoteFills: settling orders failed", { err: String(err) }),
+    );
   }
 
   /**
@@ -206,6 +240,9 @@ export class LiveQuoteFills {
 
   private _onTrade(trade: Trade): void {
     this.ticks.addTrade(trade);
-    for (const plan of this.sink.planRestingTrade(trade)) this.sink.applyResting(plan);
+    const plans = this.sink.planRestingTrade(trade);
+    for (const plan of plans) this.sink.applyResting(plan);
+    // A triggered stop becomes an order arriving at the market.
+    if (plans.length > 0) this._wake();
   }
 }

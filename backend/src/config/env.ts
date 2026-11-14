@@ -169,6 +169,8 @@ export const env = {
   benchmarkSymbol: optional("BENCHMARK_SYMBOL", "SPY"),
   /** How often a trading runtime copies its broker's orders and fills into the ledger. */
   brokerSyncIntervalMs: optionalNumber("BROKER_SYNC_INTERVAL_MS", 60_000),
+  /** Gap between ledger passes while the market is closed. */
+  brokerSyncOffHoursIntervalMs: optionalNumber("BROKER_SYNC_OFF_HOURS_INTERVAL_MS", 900_000),
 
   // Sim fills. With live data a sim runtime prices orders on the stream's
   // quotes and trades, assuming SIM_LATENCY_MS from decision to market; a

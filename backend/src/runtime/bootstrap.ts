@@ -59,6 +59,7 @@ import { SimBroker } from "../adapters/sim/simBroker";
 import { JournaledExecutionSink } from "../core/execution/journaledExecution";
 import { BrokerSyncService } from "../core/ledger/brokerSync";
 import { LedgerMaintainer } from "../core/ledger/ledgerMaintainer";
+import { DedupDriftStore } from "../core/ledger/driftCheck";
 import {
   SupabaseLedgerStore,
   SupabaseOrderJournal,
@@ -300,15 +301,19 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   const dirtyRuns = new Set<string>();
   const statsRefreshedAt = new Map<string, number>();
   // Assigned once the market clock exists, below; until then treat it as open.
-  let statsMarketOpen = (_ts: number): boolean => true;
+  let marketOpenAt = (_ts: number): boolean => true;
   const ledger = new LedgerMaintainer({
     broker,
     // A sim book writes its own fills; only a real broker needs copying from.
     sync: orderAdapter ? new BrokerSyncService(broker, ledgerStore, { isPaper }) : null,
-    driftStore: ledgerStore,
+    // Rewrites drift only when it changes (or hourly), not on every pass.
+    driftStore: new DedupDriftStore(ledgerStore),
     eventBus,
     mode,
     intervalMs: env.brokerSyncIntervalMs,
+    // Market clock, assigned below; scheduled passes slow down while it is closed.
+    isOpen: (ts) => marketOpenAt(ts),
+    offHoursIntervalMs: env.brokerSyncOffHoursIntervalMs,
     afterPass: async (positions, touchedOrderIds) => {
       const marks = new Map<string, number>();
       for (const p of positions) marks.set(p.symbol, p.currentPrice);
@@ -323,7 +328,7 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
       const changed = [...dirtyRuns, ...touchedRuns];
       dirtyRuns.clear();
       const due = selectRunsToRefresh({
-        held, lastHeld, changed, lastRefreshAt: statsRefreshedAt, now, marketOpen: statsMarketOpen(now),
+        held, lastHeld, changed, lastRefreshAt: statsRefreshedAt, now, marketOpen: marketOpenAt(now),
       });
       const refreshed = new Set((due.length > 0 ? await runStats.refresh(due, marks) : []).map((s) => s.runId));
       for (const runId of due) {
@@ -351,7 +356,7 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   }
   // The same hours the risk engine uses, so the data watchdog stays quiet when the market is closed.
   const sessionHours: MarketHours = clockHours ?? alwaysOpen;
-  statsMarketOpen = (ts) => sessionHours.isOpen(ts);
+  marketOpenAt = (ts) => sessionHours.isOpen(ts);
 
   // What data this runtime receives, for /api/system/status and each run's record.
   const marketData = new MarketDataMonitor({

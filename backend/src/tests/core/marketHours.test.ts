@@ -77,4 +77,45 @@ describe('AlpacaClockHours', () => {
     await hours.refresh();
     expect(hours.isOpen(at('2026-10-07T15:00:00Z'))).toBe(false);
   });
+
+  describe('refresh schedule', () => {
+    const closedUntilOpen = { is_open: false, next_open: '2026-10-08T13:30:00Z', next_close: '2026-10-08T20:00:00Z' };
+
+    it('refreshes just after the reported change, capped at an hour and floored at a minute', async () => {
+      let now = at('2026-10-08T13:00:00Z');
+      const hours = new AlpacaClockHours(async () => closedUntilOpen, closedFallback, () => now);
+      expect(await hours.refresh()).toBe(true);
+      expect(hours.nextRefreshDelay(true)).toBe(30 * 60_000 + 5_000); // the 13:30 open
+      now = at('2026-10-08T03:00:00Z');
+      expect(hours.nextRefreshDelay(true)).toBe(60 * 60_000); // hourly overnight
+      now = at('2026-10-08T13:29:59Z');
+      expect(hours.nextRefreshDelay(true)).toBe(60_000);
+    });
+
+    it('retries a minute after a failure', async () => {
+      const hours = new AlpacaClockHours(async () => { throw new Error('offline'); }, closedFallback);
+      expect(await hours.refresh()).toBe(false);
+      expect(hours.nextRefreshDelay(false)).toBe(60_000);
+    });
+
+    it('asks the clock again at the scheduled time and stops cleanly', async () => {
+      jest.useFakeTimers();
+      try {
+        const now = at('2026-10-08T13:25:00Z');
+        const fetchClock = jest.fn(async () => closedUntilOpen);
+        const hours = new AlpacaClockHours(fetchClock, closedFallback, () => now);
+        await hours.start();
+        expect(fetchClock).toHaveBeenCalledTimes(1);
+        await jest.advanceTimersByTimeAsync(5 * 60_000 + 4_999);
+        expect(fetchClock).toHaveBeenCalledTimes(1);
+        await jest.advanceTimersByTimeAsync(1);
+        expect(fetchClock).toHaveBeenCalledTimes(2);
+        hours.stop();
+        await jest.advanceTimersByTimeAsync(2 * 60 * 60_000);
+        expect(fetchClock).toHaveBeenCalledTimes(2);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
 });
