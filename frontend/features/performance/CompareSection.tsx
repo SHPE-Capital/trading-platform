@@ -172,7 +172,11 @@ export default function CompareSection({ report, run }: Props) {
 
       {run && (
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-          {canBacktest ? (
+          {!config.backtestsEnabled ? (
+            <span className="text-xs text-zinc-400">
+              This server runs no backtests; compare locally. Earlier comparisons still show below.
+            </span>
+          ) : canBacktest ? (
             <>
               <button
                 type="button"

@@ -20,6 +20,7 @@ vi.mock("../../lib/watchBacktestJob", () => ({
 }));
 
 import CompareSection from "../../features/performance/CompareSection";
+import { config } from "../../config";
 import * as perf from "../../services/performanceService";
 import * as backtests from "../../services/backtestService";
 
@@ -125,6 +126,20 @@ describe("CompareSection", () => {
 
     act(() => watch.calls[0].handlers.onError("no bars"));
     expect(await screen.findByText(/Backtest failed: no bars/)).toBeInTheDocument();
+  });
+
+  it("offers no comparison on a server that runs no backtests, but still shows an earlier one", async () => {
+    const flags = config as { backtestsEnabled: boolean };
+    flags.backtestsEnabled = false;
+    try {
+      vi.mocked(backtests.fetchBacktest).mockResolvedValue({ id: "bt-1", status: "running" } as never);
+      render(<CompareSection report={report} run={{ id: "run-p", strategyType: "pairs_trading", compareBacktestId: "bt-1" }} />);
+      expect(screen.getByText(/This server runs no backtests/)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Compare|Re-run/ })).not.toBeInTheDocument();
+      expect(await screen.findByText(/Backtest running/)).toBeInTheDocument();
+    } finally {
+      flags.backtestsEnabled = true;
+    }
   });
 
   it("explains when the strategy type cannot be backtested", () => {

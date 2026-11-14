@@ -30,6 +30,14 @@ export const config = {
    */
   backtestQuoteFills: process.env.NEXT_PUBLIC_BACKTEST_QUOTE_FILLS !== "false",
 
+  /**
+   * Whether the server runs backtests. A lean deploy (DEPLOY_MODE=lean, no
+   * backtest worker) refuses them; set NEXT_PUBLIC_BACKTESTS_ENABLED=false
+   * there and the UI hides running, saving and comparison backtests. Saved
+   * backtests (including members' local runs) still open from their links.
+   */
+  backtestsEnabled: process.env.NEXT_PUBLIC_BACKTESTS_ENABLED !== "false",
+
   /** Whether live WebSocket push updates are enabled */
   enableWebSocket: process.env.NEXT_PUBLIC_ENABLE_WEBSOCKET === "true",
 

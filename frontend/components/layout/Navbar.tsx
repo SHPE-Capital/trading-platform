@@ -38,6 +38,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const { status, isLoading } = useSystemHealthData();
   const { user, signOut, isConfigured } = useAuth();
+  // The Backtest page only runs backtests, so a server without them drops the link.
+  const links = NAV_LINKS.filter((l) => config.backtestsEnabled || l.href !== "/backtest");
 
   const dotColor =
     isLoading || !status ? "bg-zinc-300" :
@@ -62,7 +64,7 @@ export default function Navbar() {
 
       {/* Nav links */}
       <ul className="flex gap-1">
-        {NAV_LINKS.map(({ href, label }) => {
+        {links.map(({ href, label }) => {
           const isActive = pathname.startsWith(href);
           return (
             <li key={href}>
