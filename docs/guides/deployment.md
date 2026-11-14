@@ -15,8 +15,10 @@ failure. Vercel deploys the frontend on its own from the same push.
    manual administration but blocks that workflow. The broad-SSH limitation and
    planned replacement are described under [Hardening](#hardening). Do not expose
    backend/database ports publicly.
-3. Disk of 20 GB or more. Run `uname -m`; if it prints `aarch64`, set the GitHub
-   variable `DEPLOY_PLATFORM=linux/arm64`.
+3. Instance: a 2 GB box is enough (t4g.small, "unlimited" CPU credits so paper
+   trading is never throttled). The memory limits in `deploy/docker-compose.prod.yml`
+   assume 2 GB plus the swap file below. Disk of 16 GB or more. Run `uname -m`; if it
+   prints `aarch64`, set the GitHub variable `DEPLOY_PLATFORM=linux/arm64`.
 4. DNS: A records `api.<domain>` and `paper.<domain>` to the Elastic IP. With no
    domain, use `<ip-with-dashes>.sslip.io` as `DOMAIN` and skip DNS.
 
@@ -25,7 +27,15 @@ Docker with the compose plugin installed, then:
 ```bash
 mkdir -p ~/app && cd ~/app
 nano .env && chmod 600 .env     # contents: deploy/server.env.example
+
+# 2 GB swap: headroom so a memory spike swaps instead of killing a process.
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
+Memory per container (`deploy/docker-compose.prod.yml`): api 384 MB (heap 256),
+paper-trading 768 MB (heap 512, killed last), backtest-worker 768 MB (heap 640,
+killed first). Check real use with `docker stats --no-stream` before shrinking the box.
 Append the deploy public key to `~/.ssh/authorized_keys`.
 
 ### Supabase
