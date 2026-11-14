@@ -82,35 +82,55 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
+          # full (default): api + backtest-worker + paper-trading. lean: paper-trading
+          # only, new backtests refused (see deploy/docker-compose.prod.yml).
+          DEPLOY_MODE: ${{ vars.DEPLOY_MODE || 'full' }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,IMAGE,SHA
+          envs: GHCR_TOKEN,GHCR_USER,IMAGE,SHA,DEPLOY_MODE
           script_stop: true
           script: |
             cd ~/app
             test -f .env || { echo "~/app/.env missing"; exit 1; }
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 
+            case "$DEPLOY_MODE" in
+              full) PROFILE="--profile backtests"; BACKTESTS=true;  SERVICES="api paper-trading backtest-worker" ;;
+              lean) PROFILE="";                    BACKTESTS=false; SERVICES="paper-trading" ;;
+              *) echo "DEPLOY_MODE must be full or lean, not '$DEPLOY_MODE'"; exit 1 ;;
+            esac
+            write_env() { printf 'IMAGE=%s\nIMAGE_TAG=%s\nBACKTESTS_ENABLED=%s\n' "$IMAGE" "$1" "$BACKTESTS" > .deploy.env; }
+            dc() { docker compose --env-file .deploy.env -f docker-compose.prod.yml $PROFILE "$@"; }
+            # --remove-orphans leaves running a service that a profile switched off.
+            bring_up() {
+              dc up -d --remove-orphans
+              if [ "$DEPLOY_MODE" = lean ]; then dc rm -sf api backtest-worker || true; fi
+            }
+            healthy() {
+              curl -fsS http://127.0.0.1:8080/health >/dev/null || return 1
+              [ "$DEPLOY_MODE" = lean ] || curl -fsS http://127.0.0.1:8082/health >/dev/null
+            }
+
             PREV=$(grep '^IMAGE_TAG=' .deploy.env 2>/dev/null | cut -d= -f2 || true)
-            printf 'IMAGE=%s\nIMAGE_TAG=%s\n' "$IMAGE" "$SHA" > .deploy.env
-            dc() { docker compose --env-file .deploy.env -f docker-compose.prod.yml "$@"; }
+            write_env "$SHA"
+            echo "deploying $SHA in $DEPLOY_MODE mode"
 
             dc pull
-            dc up -d --remove-orphans
+            bring_up
 
             for i in $(seq 1 30); do
-              if curl -fsS http://127.0.0.1:8082/health >/dev/null && curl -fsS http://127.0.0.1:8080/health >/dev/null; then
+              if healthy; then
                 echo "healthy on $SHA"; docker image prune -f >/dev/null; exit 0
               fi
               sleep 2
             done
 
-            echo "health check failed on $SHA"; dc logs --tail=80 api paper-trading backtest-worker
+            echo "health check failed on $SHA"; dc logs --tail=80 $SERVICES
             if [ -n "$PREV" ]; then
               echo "rolling back to $PREV"
-              printf 'IMAGE=%s\nIMAGE_TAG=%s\n' "$IMAGE" "$PREV" > .deploy.env
-              dc up -d --remove-orphans
+              write_env "$PREV"
+              bring_up
             fi
             exit 1
