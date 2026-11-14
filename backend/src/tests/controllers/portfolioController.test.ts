@@ -107,9 +107,8 @@ describe('getEquityCurve', () => {
   });
 
   it.each([
-    // .limit(NaN) is dropped by supabase-js, so "abc" read the whole table.
+    // A non-numeric limit falls back to the default.
     ['abc', 500],
-    // A negative limit is a PostgREST range error, which the repo turns into [].
     ['-5', 1],
     ['0', 1],
     ['99999999', 5000],
@@ -117,7 +116,7 @@ describe('getEquityCurve', () => {
     mockGetCurve.mockResolvedValue([]);
     const res = mockRes();
     await getEquityCurve(mockReq({ query: { limit } as never }), res);
-    expect(mockGetCurve).toHaveBeenCalledWith(expected);
+    expect(mockGetCurve).toHaveBeenCalledWith(expected, null);
   });
 });
 

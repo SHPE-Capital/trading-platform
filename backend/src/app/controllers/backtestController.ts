@@ -66,7 +66,7 @@ function runFieldsProblem(body: Record<string, unknown>): string | null {
   const start = Date.parse(body.startDate);
   const end = Date.parse(body.endDate);
   if (!Number.isFinite(start) || !Number.isFinite(end)) return "startDate and endDate must be valid dates";
-  if (end < start) return "endDate must not be before startDate";
+  if (end <= start) return "endDate must be after startDate";
   if (body.initialCapital != null && !(isFiniteNumber(body.initialCapital) && body.initialCapital > 0)) {
     return "initialCapital must be a positive number";
   }
@@ -222,10 +222,6 @@ export async function runBacktest(req: Request, res: Response): Promise<void> {
   }
   const startMs = Date.parse(body.startDate);
   const endMs = Date.parse(body.endDate);
-  if (endMs <= startMs) {
-    res.status(400).json({ error: "endDate must be after startDate" });
-    return;
-  }
   if (env.backtestMaxDays > 0 && endMs - startMs > env.backtestMaxDays * 86_400_000) {
     res.status(400).json({
       error: `Backtests on this server can cover at most ${env.backtestMaxDays} days`,

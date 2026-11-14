@@ -46,13 +46,14 @@ const REPORT_TTL_MS = 30_000;
 const MARKS_TTL_MS = 15_000;
 const BENCHMARK_TTL_MS = 3_600_000;
 
-const benchmarkLoader = new BacktestLoader({ cache: getBarCache() });
+// Built on first use so importing the routes never touches the bar cache.
+let benchmarkLoader: BacktestLoader | null = null;
 
 /** Benchmark closes over a window; empty when no bars are available (e.g. no data keys). */
 async function benchmarkCurve(startMs: number, endMs: number): Promise<{ ts: number; value: number }[]> {
   const key = `bench:${env.benchmarkSymbol}:${Math.floor(startMs / 60_000)}:${Math.floor(endMs / 60_000)}`;
   return sharedCache.getOrLoad(key, BENCHMARK_TTL_MS, () =>
-    loadBenchmarkCurve(benchmarkLoader, env.benchmarkSymbol, startMs, endMs).catch((err) => {
+    loadBenchmarkCurve((benchmarkLoader ??= new BacktestLoader({ cache: getBarCache() })), env.benchmarkSymbol, startMs, endMs).catch((err) => {
       logger.warn("performance: benchmark unavailable", { err: String(err) });
       return [];
     }));
