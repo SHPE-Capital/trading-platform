@@ -27,7 +27,9 @@ export type StrategyType =
   | "market_making"
   | "neural_network"
   | "minute_reversal"
-  | "beginner_reversal";
+  | "beginner_reversal"
+  | "tutorial"
+  | "mcarrasco_reversal";
 
 /** Strategy lifecycle status */
 export type StrategyRunStatus = "idle" | "running" | "paused" | "stopped" | "error";

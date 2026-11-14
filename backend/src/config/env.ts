@@ -74,6 +74,15 @@ function executionTarget(): ExecutionTarget {
 const alpacaApiKey = optional("ALPACA_API_KEY", "");
 const alpacaApiSecret = optional("ALPACA_API_SECRET", "");
 
+function strategyPolicyProfile(): "development" | "shared" {
+  const value = optional("STRATEGY_POLICY_PROFILE", "shared");
+  if (value !== "development" && value !== "shared") throw new Error("STRATEGY_POLICY_PROFILE must be development or shared");
+  if (value === "development" && optional("APP_RUNTIME_ORIGIN", "local") === "aws-prod") {
+    throw new Error("aws-prod requires STRATEGY_POLICY_PROFILE=shared");
+  }
+  return value;
+}
+
 export const env = {
   // Server
   port: optionalNumber("PORT", 8080),
@@ -86,6 +95,7 @@ export const env = {
 
   // Execution
   executionTarget: executionTarget(),
+  strategyPolicyProfile: strategyPolicyProfile(),
   /**
    * Account number this runtime must be trading. Mandatory on the AWS origin;
    * optional for a member's own paper account.
@@ -160,13 +170,6 @@ export const env = {
   /** How often a trading runtime copies its broker's orders and fills into the ledger. */
   brokerSyncIntervalMs: optionalNumber("BROKER_SYNC_INTERVAL_MS", 60_000),
 
-  // Sim replay — used by a sim runtime with no data keys. Cached 1-minute bars
-  // from REPLAY_FROM to REPLAY_TO are published as if live, REPLAY_SPEED times
-  // faster than they happened.
-  replayFrom: optional("REPLAY_FROM", ""),
-  replayTo: optional("REPLAY_TO", ""),
-  replaySpeed: optionalNumber("REPLAY_SPEED", 1),
-
   // Sim fills. With live data a sim runtime prices orders on the stream's
   // quotes and trades, assuming SIM_LATENCY_MS from decision to market; a
   // replay has bars only and fills on the next bar.
@@ -184,6 +187,18 @@ export const env = {
   /** Also record raw inbound market-data frames from this runtime's own stream. */
   latencyRecord: optionalBool("LATENCY_RECORD", false),
   latencyRecordMaxMb: optionalNumber("LATENCY_RECORD_MAX_MB", 2048),
+
+  // Records a trading runtime's event stream and saves it to event_logs on
+  // graceful shutdown, for the replay runtime (docs/guides/replay.md).
+  replayRecord: optionalBool("REPLAY_RECORD", false),
+  /** Events kept in memory; beyond this the oldest are dropped. */
+  replayRecordMaxEvents: optionalNumber("REPLAY_RECORD_MAX_EVENTS", 200_000),
+
+  // Momentum dashboard API (P3-1). Weekly artifacts and research summaries are
+  // uploaded by backend jobs with this shared token; unset means uploads are refused.
+  momentumIngestToken: optional("MOMENTUM_INGEST_TOKEN", ""),
+  /** A weekly artifact whose decision cutoff is older than this is stale (entries disabled). */
+  momentumArtifactMaxAgeHours: optionalNumber("MOMENTUM_ARTIFACT_MAX_AGE_HOURS", 216),
 
   // Feature flags
   enableLiveTrading: optionalBool("ENABLE_LIVE_TRADING", false),

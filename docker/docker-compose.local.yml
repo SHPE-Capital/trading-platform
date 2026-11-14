@@ -36,6 +36,7 @@ services:
     command: ["node", "dist/index.js"]
     env_file: ../backend/.env
     environment:
+      STRATEGY_POLICY_PROFILE: development
       PORT: "8082"
       MARKET_DATA_DIR: /data/marketdata
     volumes:
@@ -50,8 +51,11 @@ services:
       context: ../backend
       dockerfile: Dockerfile
     command: ["node", "dist/runtime/paper-trading.js"]
+    # The sim book's account is `sim:<hostname>`; keep it stable across recreates.
+    hostname: paper-trading-sim
     env_file: ../backend/.env
     environment:
+      STRATEGY_POLICY_PROFILE: development
       PORT: "8080"
       MARKET_DATA_DIR: /data/marketdata
       # Production trades the club account (APP_RUNTIME_ORIGIN=aws-prod and
@@ -77,6 +81,7 @@ services:
     command: ["node", "dist/runtime/real-trading.js"]
     env_file: ../backend/.env
     environment:
+      STRATEGY_POLICY_PROFILE: development
       PORT: "8081"
       MARKET_DATA_DIR: /data/marketdata
       EXECUTION_TARGET: alpaca-live

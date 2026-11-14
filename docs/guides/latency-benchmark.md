@@ -1,12 +1,15 @@
 # Latency benchmark runbook
 
 How to measure this platform's latency and decide whether latency work is worth
-doing. It implements [the agent guide](LATENCY_BENCHMARK_AGENT_GUIDE.md); the
-codebase audit and first findings are in
+doing. This is the current command reference. The earlier
+[implementation specification](../history/implementation-plans/guides-LATENCY_BENCHMARK_AGENT_GUIDE.md)
+is historical design context; the codebase audit and first findings are in
 [history/latency-audit-2026-10-12.md](../history/latency-audit-2026-10-12.md).
 
-Everything runs from `backend/`. Outputs go to `artifacts/latency/<run-id>/` at
-the repo root (git-ignored). Every run directory is new: nothing overwrites an
+Benchmark CLI commands run from `backend/`. Their outputs go to
+`artifacts/latency/<run-id>/` at the repo root (git-ignored). Runner instrumentation
+is enabled in the runner's environment and can use a different artifact root
+(see section 3). Every run directory is new: nothing overwrites an
 earlier result.
 
 ## What can run where
@@ -60,7 +63,8 @@ Synthetic rates are workload parameters, not a model of IEX. Reports say so.
 
 Alpaca's free plan allows **one** market-data stream per account. Before
 capturing, make sure nothing else is streaming with the same keys. The local
-paper runner only streams if you started the stack with `LOCAL_STREAM_DATA=1`.
+paper runner streams by default: stop the stack, or start it with
+`LOCAL_STREAM_DATA=0`, before a standalone capture.
 
 ```sh
 # backend/.env (or your shell): ALPACA_DATA_KEY / ALPACA_DATA_SECRET = YOUR keys
@@ -96,7 +100,7 @@ broker calls, without opening a second stream:
 
 ```sh
 # Local stack (repo root):
-LATENCY_PROBE=true LATENCY_RECORD=true LOCAL_STREAM_DATA=1 npm run dev:stack
+LATENCY_PROBE=true LATENCY_RECORD=true npm run dev:stack
 # → backend/artifacts/latency/<run-id>/ ; metrics.json refreshes every 60 s
 ```
 
@@ -226,17 +230,33 @@ kind and code. `MARKET_DATA_INVALID_POLICY=pass` restores the old behaviour.
 Benchmark commands follow the same setting unless you pass `--invalid-data`.
 To compare code changes like for like, pin it (e.g. `--invalid-data pass`).
 
+## Revisions of delivered data
+
+Alpaca's updated bars (`u`), trade corrections (`c`) and cancels/errors (`x`)
+are applied to symbol state only. A revised bar replaces the same interval's
+bar (and the mid only if the mid came from its close). A correction or cancel
+changes the latest trade only if it is that print. Strategies are never re-run
+on a revision. Reports count them under "Revisions".
+
+## Charts
+
+Every report writes `plots/latency-percentiles.svg` and, for delay runs,
+`plots/delay-curve.svg`, linked from `decision-report.md`.
+
 ## Known caveats
 
 - **Windows**: the OS timer tick (~15.6 ms) dominates event-loop delay and
-  paced-replay timing, and the report says so. Use Linux (Docker or EC2) for
-  those numbers. Max-throughput runs are fine on Windows but noisy, so compare
+  paced-replay timing, and the report says so. Use Linux for those numbers.
+  The dev containers are Linux:
+  `docker exec shpe-trading-dev-api-1 sh -c 'cd /app && node dist/runtime/bench.js fixture --out /app/artifacts/latency'`
+  after `npm run build` (results land in `backend/artifacts/latency/`). Max-throughput runs are fine on Windows but noisy, so compare
   repetitions.
 - The A/A gate (< 5% throughput) is evaluated at maximum throughput, which is
   conservative. At live IEX rates the relevant figure is the added µs per frame.
-- SIP needs a paid plan (`--feed sip` returns 403 on the free plan). IEX
-  quotes can be sparse, so expect stale-quote rejections on less liquid
-  symbols.
+- Live SIP capture needs the corresponding streaming entitlement; a `403`
+  indicates the account cannot access that requested feed. This differs from
+  historical SIP windows used for backtest fills. IEX quotes can be sparse, so
+  expect stale-quote rejections on less liquid symbols.
 - Replay steps the application clock (`nowMs()`) to recorded receive times in
   its own process. It refuses to run in a process locked for live trading.
 

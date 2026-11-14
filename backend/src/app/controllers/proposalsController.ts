@@ -42,7 +42,8 @@ import {
   updateStrategy,
   StrategyAlreadyLiveError,
 } from "../../adapters/supabase/repositories";
-import { STRATEGY_DEFINITIONS, STRATEGY_FACTORY, configProblem, isLaunchable } from "../../config/strategyDefaults";
+import { strategyDefinition } from "../../config/strategyPolicy";
+import { STRATEGY_DEFINITIONS, STRATEGY_FACTORY, configProblem } from "../../config/strategyDefaults";
 import { env } from "../../config/env";
 import { newId } from "../../utils/ids";
 import { nowMs } from "../../utils/time";
@@ -94,6 +95,12 @@ export async function createVersion(req: Request, res: Response): Promise<void> 
 
   if (!config || typeof config !== "object") {
     res.status(400).json({ error: "config is required" });
+    return;
+  }
+  // change_summary is a text column, so a non-string would fail in the insert
+  // and surface as a 500 for what is a client mistake.
+  if (changeSummary !== undefined && typeof changeSummary !== "string") {
+    res.status(400).json({ error: "changeSummary, when present, must be a string" });
     return;
   }
 
@@ -293,6 +300,18 @@ export async function createProposal(req: Request, res: Response): Promise<void>
     res.status(400).json({ error: "strategyId and title are required" });
     return;
   }
+  // title and description are text columns, and PostgREST stores a JSON
+  // object or number there as its JSON text rather than rejecting it — so a
+  // truthiness check alone would open a proposal titled "{}" that then holds
+  // the strategy's one open slot.
+  if (typeof title !== "string" || !title.trim()) {
+    res.status(400).json({ error: "title must be a non-empty string" });
+    return;
+  }
+  if (description !== undefined && description !== null && typeof description !== "string") {
+    res.status(400).json({ error: "description, when present, must be a string" });
+    return;
+  }
 
   const existing = await getOpenProposalForStrategy(strategyId);
   if (existing) {
@@ -413,7 +432,12 @@ export async function approveProposal(req: Request, res: Response): Promise<void
     return;
   }
 
-  const { orchestrator, liveRuns, executionMode, portfolioState } = req.app.locals.ctx as AppContext;
+  if (note !== undefined && typeof note !== "string") {
+    res.status(400).json({ error: "note, when present, must be a string" });
+    return;
+  }
+
+  const { orchestrator, liveRuns, executionMode, portfolioState, marketData } = req.app.locals.ctx as AppContext;
   if (!orchestrator || !liveRuns) {
     res.status(503).json({
       error: "Orchestrator not available in this runtime mode",
@@ -460,7 +484,7 @@ export async function approveProposal(req: Request, res: Response): Promise<void
     res.status(400).json({ error: `Unknown strategy type: ${strategyType}` });
     return;
   }
-  if (!isLaunchable(strategyType as string)) {
+  if (!strategyDefinition(strategyType as string, { profile: "shared", executionTarget: "alpaca-live" })?.actions.startTrading.allowed) {
     res.status(400).json({ error: `Strategy type ${strategyType} is not available for new runs` });
     return;
   }
@@ -552,6 +576,7 @@ export async function approveProposal(req: Request, res: Response): Promise<void
       versionId: version.id,
       proposalId: proposal.id,
       ownerId: proposal.requestedBy,
+      ...(marketData && { meta: { marketData: marketData.runStamp() } }),
       allocatedCapital: allocatedCapital(config as { riskBudget?: { maxCapitalPct?: number } }, portfolioState?.getSnapshot().equity),
       ...liveRuns.leaseFields(),
     };
@@ -604,7 +629,7 @@ export async function rejectProposal(req: Request, res: Response): Promise<void>
   const id = String(req.params.id);
   const { reason } = req.body as { reason?: string };
 
-  if (!reason || !reason.trim()) {
+  if (typeof reason !== "string" || !reason.trim()) {
     res.status(400).json({ error: "reason is required — the author needs to know what to change" });
     return;
   }
@@ -682,7 +707,7 @@ export async function addComment(req: Request, res: Response): Promise<void> {
   const id = String(req.params.id);
   const { body, kind } = req.body as { body?: string; kind?: CommentKind };
 
-  if (!body || !body.trim()) {
+  if (typeof body !== "string" || !body.trim()) {
     res.status(400).json({ error: "body is required" });
     return;
   }

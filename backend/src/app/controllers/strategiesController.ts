@@ -17,9 +17,8 @@ import {
   STRATEGY_DEFINITIONS,
   STRATEGY_FACTORY,
   configProblem,
-  isLaunchable,
-  launchableDefinitions,
 } from "../../config/strategyDefaults";
+import { runtimeStrategyPolicy, strategyDefinition, visibleStrategyDefinitions } from "../../config/strategyPolicy";
 import { insertRunEvent } from "../../adapters/supabase/analyticsRepository";
 import { allocatedCapital } from "../../core/analytics/runPerformance";
 import { env } from "../../config/env";
@@ -91,7 +90,7 @@ export async function startStrategyRun(req: Request, res: Response): Promise<voi
   }
   const configId = strategyId;
 
-  const { orchestrator, liveRuns, executionMode, portfolioState } = req.app.locals.ctx as AppContext;
+  const { orchestrator, liveRuns, executionMode, portfolioState, marketData } = req.app.locals.ctx as AppContext;
   if (!orchestrator || !liveRuns) {
     res.status(503).json({ error: "Orchestrator not available in this runtime mode" });
     return;
@@ -100,6 +99,15 @@ export async function startStrategyRun(req: Request, res: Response): Promise<voi
     res.status(403).json({
       error: "Self-service starts are paper-only",
       detail: "Real-money runs must be started through lead approval.",
+    });
+    return;
+  }
+  // A run on a runner with no data would sit silently and never trade.
+  const dataStatus = marketData?.status();
+  if (dataStatus?.source === "none") {
+    res.status(503).json({
+      error: "No market data on this runner, so the run would never trade. Add your own Alpaca paper keys and restart the stack.",
+      detail: dataStatus.message,
     });
     return;
   }
@@ -125,8 +133,9 @@ export async function startStrategyRun(req: Request, res: Response): Promise<voi
     return;
   }
   // Status gates NEW runs only; a run that already exists is restored by type alone.
-  if (!isLaunchable(strategyType)) {
-    res.status(400).json({ error: `Strategy type ${strategyType} is not available for new runs` });
+  const action = strategyDefinition(strategyType, runtimeStrategyPolicy((req.app.locals.ctx as AppContext).executionTarget))?.actions.startTrading;
+  if (!action?.allowed) {
+    res.status(400).json({ error: action?.reason ?? `Unknown strategy type: ${strategyType}` });
     return;
   }
 
@@ -192,7 +201,7 @@ export async function startStrategyRun(req: Request, res: Response): Promise<voi
     expiresAt,
     versionId: version.id,
     ownerId: req.user!.id,
-    meta: { sandbox: true },
+    meta: { sandbox: true, ...(marketData && { marketData: marketData.runStamp() }) },
     allocatedCapital: allocatedCapital(effectiveConfig, portfolioState?.getSnapshot().equity),
     ...liveRuns.leaseFields(),
   };
@@ -289,11 +298,11 @@ export async function listStrategies(_req: Request, res: Response): Promise<void
 
 /**
  * GET /api/strategies/configs/types
- * The strategy types a member may launch (status "ready"), each with the
- * metadata and parameter specs the frontend needs to draw its form.
+ * Visible catalog entries with operation-specific eligibility for this runtime.
  */
-export function listStrategyTypes(_req: Request, res: Response): void {
-  res.json(launchableDefinitions());
+export function listStrategyTypes(req: Request, res: Response): void {
+  const ctx = req.app.locals.ctx as AppContext;
+  res.json(visibleStrategyDefinitions(runtimeStrategyPolicy(ctx?.executionTarget)));
 }
 
 /** GET /api/strategies/configs/defaults/:type */
@@ -304,7 +313,8 @@ export async function getStrategyDefaults(req: Request, res: Response): Promise<
     res.status(404).json({ error: `No default config for strategy type: ${type}` });
     return;
   }
-  res.json(def);
+  const ctx = req.app.locals.ctx as AppContext;
+  res.json(strategyDefinition(type, runtimeStrategyPolicy(ctx?.executionTarget)));
 }
 
 /**
@@ -326,13 +336,21 @@ export async function createStrategy(req: Request, res: Response): Promise<void>
     res.status(400).json({ error: "strategy_type, name, and config are required" });
     return;
   }
+  // Both are text columns. A non-string survives the lookup below when it
+  // stringifies to a known key (ask for ["pairs"]) and then fails in the
+  // insert, so the client gets a 500 for its own mistake.
+  if (typeof strategy_type !== "string" || typeof name !== "string") {
+    res.status(400).json({ error: "strategy_type and name must be strings" });
+    return;
+  }
   const def = STRATEGY_DEFINITIONS[strategy_type];
   if (!def) {
     res.status(400).json({ error: `Unknown strategy type: ${strategy_type}` });
     return;
   }
-  if (def.status !== "ready") {
-    res.status(400).json({ error: `Strategy type ${strategy_type} is not available (status: ${def.status})` });
+  const saveAction = strategyDefinition(strategy_type)!.actions.save;
+  if (!saveAction.allowed) {
+    res.status(400).json({ error: saveAction.reason });
     return;
   }
   const problem = configProblem(strategy_type, config);
@@ -377,6 +395,14 @@ export async function updateStrategyConfig(req: Request, res: Response): Promise
   };
   if (!name || !config) {
     res.status(400).json({ error: "name and config are required" });
+    return;
+  }
+  if (typeof name !== "string") {
+    res.status(400).json({ error: "name must be a string" });
+    return;
+  }
+  if (changeSummary !== undefined && typeof changeSummary !== "string") {
+    res.status(400).json({ error: "changeSummary, when present, must be a string" });
     return;
   }
   try {

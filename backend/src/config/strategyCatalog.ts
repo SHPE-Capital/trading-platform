@@ -10,7 +10,8 @@
  * would force a VERSION bump for no behaviour change.
  */
 
-import { DEFAULT_PAIRS_CONFIG } from "../strategies/pairs/pairsConfig";
+import { mcarrascoReversalManifest } from "../strategies/mcarrasco_reversal/manifest";
+import { DEFAULT_PAIRS_CONFIG, createPairsConfig, validatePairsConfig } from "../strategies/pairs/pairsConfig";
 import { PairsStrategy } from "../strategies/pairs/pairsStrategy";
 import type { PairsStrategyConfig } from "../strategies/pairs/pairsTypes";
 import { MinuteReversalStrategy } from "../strategies/minuteReversal/minuteReversalStrategy";
@@ -22,7 +23,9 @@ import {
 } from "../strategies/minuteReversal/minuteReversalConfig";
 import type { MinuteReversalConfig } from "../strategies/minuteReversal/minuteReversalTypes";
 import { beginnerReversalManifest } from "../strategies/beginnerReversal/manifest";
+import { breakoutMomentumManifest } from "../strategies/momentum/manifest";
 import { asProblem, type StrategyManifest } from "./strategyManifest";
+
 
 const pairsManifest: StrategyManifest = {
   type: "pairs_trading",
@@ -38,7 +41,22 @@ const pairsManifest: StrategyManifest = {
     symbols: ["SPY", "QQQ"],
     name: "Pairs: SPY/QQQ",
   },
-  create: (config) => new PairsStrategy(config as unknown as PairsStrategyConfig),
+  create: (config) => {
+    const symbols = config.symbols as string[] | undefined;
+    return new PairsStrategy(createPairsConfig(
+      (config.leg1Symbol as string) ?? symbols?.[0] ?? "SPY",
+      (config.leg2Symbol as string) ?? symbols?.[1] ?? "QQQ",
+      config as Partial<PairsStrategyConfig>,
+    ));
+  },
+  // The max-hold limit is enforced by the strategy, so a value that would disable it is
+  // reported at save time instead of only when the run starts.
+  validate: (config) =>
+    asProblem(() => validatePairsConfig(createPairsConfig(
+      (config.leg1Symbol as string) ?? (config.symbols as string[] | undefined)?.[0] ?? "SPY",
+      (config.leg2Symbol as string) ?? (config.symbols as string[] | undefined)?.[1] ?? "QQQ",
+      config as Partial<PairsStrategyConfig>,
+    ))),
   // No `params`: pairs trading has its own form in the frontend.
 };
 
@@ -68,6 +86,8 @@ export const STRATEGY_CATALOG: readonly StrategyManifest[] = [
   pairsManifest,
   minuteReversalManifest,
   beginnerReversalManifest,
+  mcarrascoReversalManifest,
+  breakoutMomentumManifest,
 ];
 
 const seen = new Set<string>();
