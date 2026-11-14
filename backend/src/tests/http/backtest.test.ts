@@ -100,10 +100,12 @@ describe("Backtest HTTP API", () => {
   describe("submission limits", () => {
     const run = (body: object) =>
       request(app).post("/api/backtests/run").set("Authorization", "Bearer valid").send({ ...payload, ...body });
-    const saved = { maxDays: env.backtestMaxDays, quotes: env.backtestAllowQuoteFills };
+    // env is read-only in its type; the tests flip the limits on the mocked object.
+    const limits = env as unknown as { backtestMaxDays: number; backtestAllowQuoteFills: boolean };
+    const saved = { maxDays: limits.backtestMaxDays, quotes: limits.backtestAllowQuoteFills };
     afterEach(() => {
-      env.backtestMaxDays = saved.maxDays;
-      env.backtestAllowQuoteFills = saved.quotes;
+      limits.backtestMaxDays = saved.maxDays;
+      limits.backtestAllowQuoteFills = saved.quotes;
     });
 
     test("rejects dates that do not parse or run backwards", async () => {
@@ -115,7 +117,7 @@ describe("Backtest HTTP API", () => {
     });
 
     test("rejects a range longer than BACKTEST_MAX_DAYS", async () => {
-      env.backtestMaxDays = 30;
+      limits.backtestMaxDays = 30;
       const tooLong = await run({ startDate: "2024-01-01", endDate: "2024-03-01" });
       expect(tooLong.status).toBe(400);
       expect(tooLong.body.error).toContain("at most 30 days");
@@ -123,7 +125,7 @@ describe("Backtest HTTP API", () => {
     });
 
     test("rejects quote fills when the server disallows them", async () => {
-      env.backtestAllowQuoteFills = false;
+      limits.backtestAllowQuoteFills = false;
       const quote = await run({ execution: { model: "quote" } });
       expect(quote.status).toBe(400);
       expect(quote.body.error).toContain("Quote-fill");
