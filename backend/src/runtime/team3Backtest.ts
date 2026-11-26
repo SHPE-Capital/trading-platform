@@ -206,6 +206,8 @@ async function main(): Promise<void> {
     const file = path.join(dumpDir, `${result.id}.trades.json`);
     fs.writeFileSync(file, JSON.stringify({
       backtestId: result.id, row, symbols, config: strategyConfig,
+      // For runtime/team3Bootstrap.ts, which pairs two dumps by ET date (local runs are not saved).
+      window: win, initialCapital: start, daily: dailyRows,
       roundTrips: pairRoundTrips(signals),
       bars: Object.fromEntries([...barsBySymbol].map(([s, bs]) => [s, bs.map((b) => [b.ts, b.open, b.high, b.low, b.close, b.volume])])),
     }));
