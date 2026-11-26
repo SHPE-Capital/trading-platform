@@ -7,7 +7,7 @@
 
 **Why backtests lie, in one sentence:** if you try many configurations on one short stretch of data and keep the best, you mostly select luck, and luck does not repeat out of sample.
 
-- **Noise is large next to the signal.** A Sharpe ratio estimated from T daily returns has standard error ≈ √((1 + SR²/2)/T) in daily units (Lo 2002, iid case). Our windows hold **32 IS and 21 OOS trading days** (Labor Day is the only holiday). The engine turns that into 31 and 20 daily returns, see §2. Annualized, the SE is about **2.8 (IS) and 3.5 (OOS)**. An OOS Sharpe of 3 is therefore compatible with a true Sharpe of 0.
+- **Noise is large next to the signal.** A Sharpe ratio estimated from T daily returns has standard error ≈ √((1 + SR²/2)/T) in daily units (Lo 2002, iid case). Our windows hold **32 IS and 26 OOS trading days** (Labor Day is the only holiday). The engine turns that into 31 and 25 daily returns, see §2; the ablation runner's `sharpeDaily` uses 32 and 26 (first day vs starting capital). Annualized, the SE is about **2.8 (IS) and 3.1 (OOS)** (√(252/32) = 2.81, √(252/31) = 2.85; √(252/26) = 3.11). *OOS end extended 11-13 → 11-20 (lead, 2026-11-23, before any OOS run); it was 21 days with SE 3.5.* *Checked 2026-11-23: the IS count is 32. The runs reported 33 because the engine stamps its final equity point with the wall clock ([UPSTREAM #10](../UPSTREAM.md)); `contract/daily.ts` now folds that point into the last real day. The SE above is unchanged.* An OOS Sharpe of 3 is therefore compatible with a true Sharpe of 0.
 - **Selection inflates the best row.** Under the null, the expected *maximum* Sharpe over N independent trials is SR₀ ≈ √V·((1−γ)Φ⁻¹(1−1/N) + γΦ⁻¹(1−1/(Ne))), with γ ≈ 0.5772 (Bailey & López de Prado 2014, eq. 1). With 31 IS days, that luck-only best is about **1.5 for N=2, 3.4 for N=5, 4.5 for N=10 and 5.4 for N=20** (annualized; my calculation from the formula, using V = 1/T).
 - **Trades are not independent.** Six symbols fade the same market on the same minute. A trend day hits every position at once. Inference should treat the **day** as the unit, not the trade. A count of 400 trades does not mean 400 independent observations.
 - **The field already knows this.** Harvey, Liu & Zhu (2016) argue that after decades of data mining, a new factor needs t > 3.0, not 2.0. White (2000) and Bailey et al. (2017, PBO) formalize "the best of many is biased".
@@ -43,7 +43,7 @@ Every row uses the standard protocol and only `team3ReversalConfig.ts` fields, p
 | R6-E2 | Zero-trade check: baseline with `entryZ=50, stopZ=60` | Cash (exactly $0) | The engine creates no P&L or cost from nothing. Also defines the zero-signal benchmark | Trades = 0, Net P&L = $0.00, Sharpe undefined |
 | R6-E3 | **Frozen OOS rerun:** the final IS config, unchanged, on OOS. Run once | Same config on IS; A01 on OOS | The IS choice was not fit to noise | Same sign of Net P&L. OOS avg bps/trade > 0. OOS daily-mean CI overlaps the IS one. No knob changes afterwards |
 | R6-E4 | Symbol-group swap: the config chosen on **Core IS** run unchanged on **Momentum** IS + OOS | Momentum baseline | Whether the edge transfers. The mechanism predicts it is weaker on trendier names | Report either way. Call the result "general" only if avg bps/trade > 0 on both groups |
-| R6-E5 | Sub-period split: rerun the final config on 4 windows: 09-01→09-22, 09-23→10-15, 10-16→10-30, 11-02→11-13 | Itself | The result is not one lucky stretch | Avg bps/trade > 0 in ≥ 3 of 4 windows |
+| R6-E5 | Sub-period split: rerun the final config on 4 windows: 09-01→09-22, 09-23→10-15, 10-16→10-30, 11-02→11-20 | Itself | The result is not one lucky stretch | Avg bps/trade > 0 in ≥ 3 of 4 windows |
 | R6-E6 | Neighbor stability: `entryZ` 1.5 and 2.5 around the chosen value (`stopZ` 3.5 fixed) | Chosen config, IS | The result sits on a plateau, not a spike | Net P&L sign unchanged at both neighbors. These count in the trial ledger |
 | R6-E7 | 2×2 factorial on the done switches: baseline, `useVwapRegime`, `useVolSizing`, both | Each other (Core IS) | Interaction: (both − regime) − (vol − baseline) | Interaction CI (tool T1) covers 0, so the one-at-a-time conclusions stand. If it does not, report the interaction |
 | R6-E8 | No new run: per-symbol and per-day concentration from the saved ledger and equity curve | Final config | Profit is not one symbol or one news day | Net P&L minus the best day > 0. Top symbol < 50% of Net P&L |
@@ -52,7 +52,7 @@ Every row uses the standard protocol and only `team3ReversalConfig.ts` fields, p
 
 All tools run on **daily P&L** rebuilt from the saved `equity_curve` (last equity per day, differenced).
 
-1. **T1. Paired day-bootstrap CI of a row's improvement.** Take `d[i] = pnlRow[i] − pnlComparedTo[i]` on the same days, then:
+1. **T1. Paired day-bootstrap CI of a row's improvement.** *Built 2026-11-23: `npx ts-node src/runtime/team3Bootstrap.ts <baselineId> <rowId>` (logic in `contract/bootstrap.ts`, tests in `bootstrap.test.ts`). It uses iid day resampling, 10,000 draws and a fixed seed, and reports share B > A, a 95% CI and both IS halves. It refuses OOS runs before Stage 3. The stationary-bootstrap variant below is not built.* Take `d[i] = pnlRow[i] − pnlComparedTo[i]` on the same days, then:
    `const ci=(d:number[],B=1e4)=>{const m=Array.from({length:B},()=>d.reduce(s=>s+d[(Math.random()*d.length)|0],0)/d.length).sort((a,b)=>a-b);return[m[B*.025|0],m[B*.975|0]];}`
    - Guards against calling noise an improvement. Pairing cancels the shared market-day noise, which is exactly what the one-change ablation needs.
    - Source: Efron & Tibshirani (1993). For day-to-day dependence, use the stationary bootstrap with mean block ≈ 2–3 days (Politis & Romano 1994).
@@ -79,11 +79,11 @@ All tools run on **daily P&L** rebuilt from the saved `equity_curve` (last equit
 - **Cut session-window and size tuning.** `skipOpenMinutes`, `lastEntryMinutesBeforeClose`, `flattenMinutesBeforeClose`, `tradeUsd`, `maxGrossUsd`, `maxPositionSizeUsd` and `lookbackBars` are design choices, not knobs to tune.
 - **Replace "best combination" (`AGENT_GUIDE.md:88`) with R6-E7.** The 2×2 factorial estimates both main effects and their interaction from the same 4 runs. Each effect uses all runs (Czitrom 1999), and nothing is "picked".
 - **Stub components** (Volume, Relative to SPY): if they are not done by Nov 22, leave them out rather than rushing them in. Each one adds a trial.
-- **Knob budget:**
-  - Tune at most **2 knobs in-sample**: `entryZ` ∈ {1.5, 2, 2.5} and `minEdgeBps` ∈ {15, 25}, one at a time around the defaults, on **Core IS only**.
-  - Total trial ledger on Core IS **N ≤ 10**: A01, 3 tuning configs, R6-E6 (the neighbors overlap the tuning values), 3 factorial cells, plus slack.
-  - Momentum and OOS get **zero** tuning.
-  - At N = 10 the luck-only IS best is about 4.5 annualized. Write that number into the paper as the IS bar.
+- **Knob budget (superseded 2026-11-23, see [MASTER Iteration rules](../MASTER.md#iteration-rules)):**
+  - The original plan was 2 knobs, N ≤ 10, tuned on Core IS only. It's replaced by: at most **2 values per knob**, about **25 configs split by goal** (R3 4, R1 3, R2 2, R2-rts filter 2, R4 2+1, R5 2, combining + new signal 5, reserve 5; MASTER, updated 2026-11-23), with **Momentum as the main universe and Core as the control** (same config, never tuned separately).
+  - OOS gets **zero** tuning and is untouched until Stage 3.
+  - The luck-only IS best Sharpe rises with N. Recompute it at the final N in the ledger and write that number into the paper as the IS bar (it was about 4.5 at N = 10; about 5.6 at N = 25, T = 32).
+  - In the table above, "Core IS" in R6-E1/E4/E7 now means "Momentum IS, with Core as control", and R6-E1's OOS half waits for Stage 3.
 
 **Minimal protocol edits (recommendations only, for the lead):**
 1. AGENT_GUIDE §2: add a **trial ledger** rule. Log every IS run, row or not. Report N in the paper.
