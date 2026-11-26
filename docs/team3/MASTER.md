@@ -4,7 +4,7 @@ The living overview of the whole strategy: what's in it, what's left, and where
 each piece is documented. **Update this file whenever a component is added,
 changes status, or gets ablation results** (see [AGENT_GUIDE.md](AGENT_GUIDE.md)).
 
-**Strategy VERSION:** 3  ·  **Branch:** `team3/reversal`  ·  **Last updated:** 2026-11-21
+**Strategy VERSION:** 9  ·  **Branch:** `JC` (released L2: [strategy sheet](../strategies/team3-vwap-reversion.md))  ·  **Last updated:** 2026-11-26
 **Deadlines:** algorithm Nov 22 · paper Nov 25 · presentation Nov 28/30
 
 ## The baseline: VWAP reversion ([baseline.md](components/baseline.md))
@@ -144,7 +144,7 @@ Order is the order they run. Entry filters: the first one that says no blocks th
 | # | Component | Type | Status | Owner | Write-up | Ablation rows |
 |---|---|---|---|---|---|---|
 | 1 | VWAP Regime | entry filter | **done, tested** | Alejandro | [vwap-regime](components/vwap-regime.md) | |
-| 2 | Volume | entry filter | stub (switch refused) | | [volume](components/volume.md) | |
+| 2 | Volume | entry filter | ablated, not kept (VERSION 9; halves disagree) | | [volume](components/volume.md) | [V9 volume](ablation.md#version-9-local-runner-reproduction-forward-window-volume-filter-2026-11-26) |
 | 3 | Relative to SPY | entry filter | done (VERSION 7; Rivera PR #78 + Stage 2 rspy) | | [relative-to-spy](components/relative-to-spy.md) | |
 | 4 | Vol Sizing | sizing | **done, tested** | Alejandro | [vol-sizing](components/vol-sizing.md) | |
 | – | VWAP Stretch | — | dropped: is the baseline entry | | [vwap-stretch](components/vwap-stretch.md) | |
@@ -171,10 +171,15 @@ A `stub` filter's switch is refused by config validation. Flip its `status` to
 1. [x] **Groundwork**: bootstrap tool, day count, 65/65 check, trial ledger, Testing rules. Per-goal mechanism metrics moved into the Stage 2 sessions (`runtime/team3Metrics/`).
 2. [x] **Stage 1:** M1–M7 under VERSION 4; anchors A03 Core, A04 Momentum.
 3. [x] **R3** (4 configs, A05–A12): nothing passed the keep rule (the reversion share fell). Lead to decide whether "trades ↓ and bps/trade ↑" counts as R3's mechanism.
-4. [ ] **Parallel Stage 2** (R1, R2, R4, R5, relativeToSpy filter), per [Parallel Stage 2](#parallel-stage-2).
-5. [ ] **Combining step**, then the relativeToSpy **new-signal** version.
-6. [ ] **Stage 3:** freeze the config, log it, then run OOS once.
-7. [ ] Teammates: write Volume (rule, tests, write-up, then status `done`).
+4. [x] **Parallel Stage 2** (R1, R2, R4, R5, relativeToSpy filter), per [Parallel Stage 2](#parallel-stage-2).
+5. [x] **Combining step** (VERSION 7), then the S4 survey and S5 formed strategies (VERSION 8).
+6. [x] **Stage 3:** frozen OOS run (2026-11-24). F3 not profitable; L2 +27.5 bps/trade on 7 trades, inconclusive (< 10). L2 released for paper trading.
+7. [x] **Volume** written (VERSION 9) and ablated in-sample: not kept.
+8. [x] **Local runner on JC** (no Supabase writes), with L2 reproduced exactly under VERSION 9.
+9. [ ] **Paper trading:** apply the strategy sheet's kill criteria after 20 paper trades.
 
 ## Results summary
-_(One line per kept/dropped decision, pointing to ablation rows. Filled after testing.)_
+- **Released: L2** (SPY-divergence entry, 150-bar hold), Momentum. IS +14.3 bps/trade on 29 trades; OOS +27.5 on 7 (90% CI +5.1 … +47.2), inconclusive under the 10-trade minimum. It doesn't transfer to Core (OOS −11.6 on 17). See [Stage 3 results](ablation.md#stage-3-results-out-of-sample-2026-10-16--11-20-2026-11-24).
+- **Forward window 2026-11-23 → 11-25:** L2 made 0 trades.
+- **Volume:** not kept. The gain sits all in the second IS half, on both universes ([V9 rows](ablation.md#version-9-local-runner-reproduction-forward-window-volume-filter-2026-11-26)).
+- The baseline (V4) and F3 lose money after costs, in-sample and out-of-sample.

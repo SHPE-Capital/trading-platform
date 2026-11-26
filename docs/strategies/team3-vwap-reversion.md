@@ -5,7 +5,7 @@ Intraday mean reversion to VWAP on 1-minute bars, entered only when the stock's 
 | | |
 |---|---|
 | **Type** | `team3_reversal` |
-| **Version** | VERSION 8, frozen commit `2120a7c` |
+| **Version** | VERSION 9 (L2's signals unchanged since VERSION 8, frozen commit `2120a7c`; V9 only adds the volume filter, off in L2) |
 | **Status** | `ready`, paper trading |
 | **Owner** | Team 3 |
 
@@ -27,6 +27,7 @@ Intraday mean reversion to VWAP on 1-minute bars, entered only when the stock's 
 |---|---|---|---|---|---|
 | In-sample | 2026-09-01 → 10-15 (32 days) | 29 | +14.3 | +194.75 | Max DD $229 |
 | Out-of-sample | 2026-10-16 → 11-20 (26 days) | 7 | +27.5 | +91.88 | 90% CI +5.1 … +47.2 |
+| Forward | 2026-11-23 → 11-25 (3 days) | 0 | — | 0.00 | after the freeze; VERSION 9 reproduces IS and OOS exactly |
 
 Full method and results: [Team 3 Research Report](https://app.notion.com/p/Final-Report-4223788a8ea0806e9018c24490d4dba9).
 

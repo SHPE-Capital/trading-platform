@@ -355,6 +355,36 @@ Both beat V4 mostly because they trade far less than a losing baseline.
 - With 7 to 23 trades per config, the per-trade standard error is about 10–25 bps.
 - No config was changed or rerun after these results.
 
+### VERSION 9: local runner, reproduction, forward window, volume filter (2026-11-26)
+
+**Runner.** `runtime/team3Backtest.ts` now runs on JC with the process bar cache (`BAR_CACHE=file`, filled from Alpaca) and **saves nothing to Supabase**, so these rows have no saved backtestId. They are reproducible from the commands below. `team3Bootstrap.ts` pairs two `TEAM3_DUMP` files. Overrides apply to `DEFAULT_TEAM3_REVERSAL_CONFIG` (the V4 baseline). The catalog default is now the L2 form pre-fill, which had silently made `{}` mean L2 in the first local runs (discarded).
+
+**Reproduction (VERSION 9, same protocol).** The volume filter is off in L2, so L2 must match VERSION 8 exactly, and it does:
+
+| Row | Universe | Window | Net $ | Trades | Net bps/trade | Max DD $ | Matches |
+|---|---|---|---|---|---|---|---|
+| L2 | Mom | IS | +194.75 | 29 | +14.27 | 229.27 | strategy sheet IS |
+| L2 | Mom | OOS | +91.88 | 7 | +27.52 | 105.30 | Stage 3 `ad995dd2` |
+| L2 | Core | OOS | −95.46 | 17 | −11.62 | 167.64 | Stage 3 `ac49db3d` |
+| L2 | Core | IS | +11.17 | 13 | +1.77 | 88.05 | — |
+| V (sanity) | Mom | IS | 0.00 | 0 | — | 0 | `entryZ=50, stopZ=60` |
+| A00 `beginner_reversal` | Mom | IS | −48,413.60 | 56,486 | −14.17 | 48,413.60 | reference |
+
+**Forward window (2026-11-23 → 11-25, 3 days after the OOS end, frozen L2, Momentum):** 0 trades, $0. At OOS's rate (7 trades in 26 days) zero in 3 days is unsurprising, and it adds no evidence either way.
+
+**Volume filter (VERSION 9, `useVolume`, `volumeMaxRatio=3` pre-registered, IS only).** Configs 28–29 of the budget. Bootstrap: 10,000 draws, seed 20261123; halves 09-01 → 09-23 and 09-24 → 10-15.
+
+| Row | Universe | Net $ (vs baseline) | Trades | Net bps/trade | Mean Δ $/day | Share B > A | 95% CI $/day | Halves (Δ) |
+|---|---|---|---|---|---|---|---|---|
+| V4 + volume vs V4 | Mom | −1,502.67 (−1,647.82) | 359 (370) | −8.95 (−9.52) | +4.54 | 0.864 | −3.35 … +13.73 | −0.72 / +9.79 |
+| V4 + volume vs V4 | Core | −2,993.72 (−3,048.74) | 411 (419) | −15.33 (−15.32) | +1.72 | 0.979 | +0.06 … +3.36 | −0.23 / +3.67 |
+| L2 + volume vs L2 | Mom | +197.63 (+194.75) | 29 (29) | +14.48 (+14.27) | +0.09 | 0.631 | −0.04 … +0.31 | +0.20 / −0.03 |
+
+- **Keep rule: not met.** Momentum net improves (1), the share is 0.86 ≥ 0.8 (2), the effect is larger on Momentum than Core as R1 predicted (3), and Core agrees in sign (5). But **the halves disagree (4)**: the whole gain is in the second half on both universes.
+- On L2 it changes one entry in 29 trades. Too few trades to say anything.
+- `useVolume` stays off, and L2 is unchanged.
+- Run them: `TEAM3_GROUP=momentum TEAM3_WINDOW=in TEAM3_CONFIG='{"useVolume":true}' TEAM3_DUMP=<dir> npx ts-node --transpile-only src/runtime/team3Backtest.ts` (and `TEAM3_WINDOW=2026-11-23:2026-11-25` for the forward window).
+
 ### Checks
 
 **65/65 target exits (2026-11-23):** Core (A03) and Momentum (A04) both end with 65 `target` exits. This is a coincidence, not shared or overwritten output:
