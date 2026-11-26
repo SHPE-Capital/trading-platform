@@ -35,7 +35,7 @@ export interface FilterSet {
 export const TEAM3_FILTERS: FilterSet = {
   entry: [
     { name: "vwapRegime", switchKey: "useVwapRegime", status: "done", allows: vwapRegimeAllows },
-    { name: "volume", switchKey: "useVolume", status: "stub", allows: volumeAllows },
+    { name: "volume", switchKey: "useVolume", status: "done", allows: volumeAllows },
     { name: "relativeToSpy", switchKey: "useRelativeToSpy", status: "done", allows: relativeToSpyAllows },
   ],
 };

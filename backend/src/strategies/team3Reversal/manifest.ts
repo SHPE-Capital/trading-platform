@@ -5,6 +5,7 @@
  * fields (baseline knobs and caps, one checkbox per filter switch, one number per knob).
  *
  * Released configuration: L2 (SPY-divergence entry, 150-bar hold), frozen at commit 2120a7c.
+ * VERSION 9 only adds the volume filter (off in L2), so L2's signals are unchanged from VERSION 8.
  * Only the form's pre-fill is L2; DEFAULT_TEAM3_REVERSAL_CONFIG stays the research baseline.
  * Strategy sheet: docs/strategies/team3-vwap-reversion.md
  *
@@ -37,7 +38,7 @@ export const team3ReversalManifest: StrategyManifest = {
     useSpyDivergence: true,
     maxHoldBars: 150,
     symbols: [...TEAM3_GROUPS.momentum],
-    name: "Team 3 VWAP Reversion: SPY-Divergence, 150-bar hold (L2) v8",
+    name: "Team 3 VWAP Reversion: SPY-Divergence, 150-bar hold (L2) v9",
   },
   // Saved configs may omit fields; createTeam3ReversalConfig fills them from the defaults.
   create: (config) => new Team3ReversalStrategy(build(config)),
@@ -60,9 +61,9 @@ export const team3ReversalManifest: StrategyManifest = {
     { key: "useVwapRegime", label: "Filter: choppy days only (VWAP crossings)", kind: "boolean" },
     { key: "minVwapCrossings", label: "VWAP regime: min crossings", kind: "number", min: 1, step: 1 },
     { key: "vwapWindowBars", label: "VWAP regime: window (bars)", kind: "number", min: 2, step: 1 },
-    { key: "useVolume", label: "Filter: skip high-volume moves (stub)", kind: "boolean" },
+    { key: "useVolume", label: "Filter: skip high-volume moves", kind: "boolean" },
     { key: "volumeMaxRatio", label: "Volume: max ratio to average", kind: "number", min: 0, step: 0.1 },
-    { key: "useRelativeToSpy", label: "Filter: relative to the market (stub)", kind: "boolean" },
+    { key: "useRelativeToSpy", label: "Filter: relative to the market", kind: "boolean" },
     { key: "benchmarkSymbol", label: "Relative: benchmark symbol", kind: "text", hint: "Must also be in Symbols" },
     { key: "useVolSizing", label: "Sizing: volatility target", kind: "boolean" },
     { key: "useCostGate", label: "Filter: edge x capture share beats costs", kind: "boolean" },

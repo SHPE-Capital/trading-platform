@@ -14,6 +14,7 @@ import { Team3ReversalStrategy } from '../../../strategies/team3Reversal/team3Re
 import { createTeam3ReversalConfig, validateTeam3ReversalConfig } from '../../../strategies/team3Reversal/team3ReversalConfig';
 import { TEAM3_PROTOCOL } from '../../../strategies/team3Reversal/contract/protocol';
 import type { EntryInput } from '../../../strategies/team3Reversal/filters/types';
+import { TEAM3_FILTERS } from '../../../strategies/team3Reversal/filters';
 import { STRATEGY_DEFINITIONS } from '../../../config/strategyDefaults';
 import { MINUTE, TEST_KNOBS, chop, day, runTeam3, sessionMinute } from './engine';
 
@@ -119,14 +120,17 @@ describe('We promise back', () => {
   });
 
   it('P9: a filter still marked stub cannot be switched on', () => {
-    expect(() => validateTeam3ReversalConfig(createTeam3ReversalConfig({ useVolume: true }))).toThrow(/stub/);
-    // relativeToSpy is done since VERSION 7 (Stage 2 rspy session, built on Rivera's PR #78).
+    const stubbed = { entry: TEAM3_FILTERS.entry.map((f) => (f.name === 'volume' ? { ...f, status: 'stub' as const } : f)) };
+    expect(() => validateTeam3ReversalConfig(createTeam3ReversalConfig({ useVolume: true }), stubbed)).toThrow(/stub/);
+    // Every registered filter is done since VERSION 9 (volume); relativeToSpy since VERSION 7.
+    expect(TEAM3_FILTERS.entry.every((f) => f.status === 'done')).toBe(true);
+    expect(() => validateTeam3ReversalConfig(createTeam3ReversalConfig({ useVolume: true }))).not.toThrow();
     expect(() => validateTeam3ReversalConfig(createTeam3ReversalConfig({ useRelativeToSpy: true }))).not.toThrow();
   });
 
-  it('P10: results are tied to VERSION 8, and the catalog reports it', () => {
-    expect(Team3ReversalStrategy.VERSION).toBe(8);
-    expect(STRATEGY_DEFINITIONS.team3_reversal.algorithmVersion).toBe(8);
+  it('P10: results are tied to VERSION 9, and the catalog reports it', () => {
+    expect(Team3ReversalStrategy.VERSION).toBe(9);
+    expect(STRATEGY_DEFINITIONS.team3_reversal.algorithmVersion).toBe(9);
   });
 });
 

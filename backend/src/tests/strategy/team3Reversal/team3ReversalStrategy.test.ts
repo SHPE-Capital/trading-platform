@@ -113,7 +113,7 @@ describe('team3_reversal config and registration', () => {
     [{ tradeUsd: 20_000 }, /tradeUsd/],
     [{ maxGrossUsd: 1_000_000 }, /protocol/],
     [{ lookbackBars: 0 }, /lookbackBars/],
-    [{ useVolume: true }, /stub/],
+    [{ useVolume: true, volumeMaxRatio: 0 }, /volumeMaxRatio/],
     [{ useVolSizing: true, lookbackBars: 3 }, /lookbackBars >= 5/],
   ])('rejects %j', (config, message) => {
     expect(configProblem('team3_reversal', config)).toMatch(message);
