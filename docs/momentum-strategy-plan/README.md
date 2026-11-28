@@ -16,6 +16,74 @@ packets (owned files, dependencies, "done when"):
 Every tunable number and the scope decisions are in [config-reference.md](config-reference.md).
 Learned components (ranking, entry model, sizing) are after Nov 30: [later-ideas.md](later-ideas.md).
 
+## Update 2026-11-28: RM9 pipeline supersedes the calibration packets
+
+The Nov 19 handoff (research-python PR #4, merged into `integrate/all` on Nov 28) added a
+self-contained weekly research pipeline, **RM9**, driven by `scripts/momentum/rm9.py`
+(`probe`, `plan`, `stage`, `audit-data`, `benchmark`, `run`, `verify`, `ledger`,
+`compare-ledgers`). It replaces the Teammate 1/2 packets that were still open (A2 to A5, A7,
+0-G rest, real-data calibration) with one runner and a locked protocol: **1,000 stocks per
+week, Nov 2016 to Nov 2026, 522 weeks, 405 forward weeks (last 52 primary), 48 h cumulative
+compute cap**. Read `studies/momentum/rm9-weekly-calibration/` (research-python):
+`LOCKED_RESEARCH_PROTOCOL.md`, `EXECUTION_RULE_AUDIT.md`, `JUAN_RUNBOOK.md`. The status
+sections below are the Nov 18 snapshot and are kept for the platform side.
+
+### Done (RM9, as of Nov 28)
+
+- RM9 code, protocol (`protocol.json`) and tests merged into research-python `integrate/all`.
+- HiPerGator: RM9 source copied to `/blue/dream_team/juancavallin/momentum/research-python-rm9`
+  (old Nov 17 copy left untouched); conda env `/blue/dream_team/juancavallin/envs/rm9`
+  built by `setup_rm9.sbatch`. 500 × 5 pull store from Nov 18 still in `momentum/store`.
+- Remote access: SSH to `hpg` needs Duo every login (key-only login is refused). A shared
+  WSL connection (`ControlPersist`) lets an operator or Claude run non-interactive commands.
+- **RM9 demo passes on HPG** (job 53197383, 2 CPUs, 13 s): `demo` then `verify --mode demo
+  --deep` both PASS, scientific digest `bb1bb8a4...`. It passed only with the run root and
+  `NUMBA_CACHE_DIR` on **node-local `/tmp`** (`rm9_demo_local.sbatch` in the momentum dir).
+
+### Known problem: run root AND Numba cache both on `/blue`
+
+With both on `/blue/dream_team/...` the demo fails: `--workers 2` hung at 14 of 286 cells
+(job 53195736), `--workers 1` died with `Bus error (core dumped)` (job 53197128), and a fresh
+repeat hung again in the benchmark stage (job 53197762, main process idle, workers gone,
+cancelled). Isolation runs, each demo with 2 workers:
+
+| Run root | `NUMBA_CACHE_DIR` | Result |
+|---|---|---|
+| node-local `/tmp` | node-local `/tmp` | PASS (job 53197383) |
+| `/blue` | node-local `/tmp` | PASS (job 53197681) |
+| node-local `/tmp` | `/blue` | PASS (job 53197682) |
+| `/blue` | `/blue` | hang / bus error (3 runs) |
+
+**Workaround:** keep the run root on `/blue` (durable checkpoint) and point `NUMBA_CACHE_DIR`
+at node-local disk (`/tmp/$USER-$SLURM_JOB_ID/numba`). Each configuration was seen passing
+once, so this is evidence, not proof; the cause of the combined failure is not understood
+(likely memory-mapped files on the shared filesystem). Re-check on the pilot before a long
+run. Failure evidence is in `momentum/runs/rm9-demo` and `rm9-demo-w1`; the test script is
+`momentum/rm9_iso.sbatch`.
+
+### Pending (RM9, in order)
+
+1. ~~Run `demo` and `verify` on HPG~~ done (PASS). Use a node-local `NUMBA_CACHE_DIR` for
+   every job; `rm9.sbatch` does not set one, so `export NUMBA_CACHE_DIR=/tmp/$USER-numba` before
+   `sbatch --export=ALL` (untested with `rm9.sbatch` itself; the passing jobs used their own
+   scripts that created the directory first).
+2. Real-data pilot: `probe`, `plan`, `stage --approximate-master`, `audit-data --deep`,
+   `benchmark`, `run`, `verify` with `--mode pilot` (12 weeks, 9 stocks). Needs SIP keys on the
+   staging machine only; compute jobs unset them.
+3. Full archive: supply a dated instrument master (or accept `--approximate-master` and its
+   survivorship caveat), `stage --mode full`, `audit-data --deep`. Check the `/blue` quota
+   first (about 39 GB for prepared arrays alone, plus raw data). The 500 × 5 store is not the
+   same scope as the 1,000 × 10 protocol.
+4. `benchmark` on the same node class and request as the run; wait for READY.
+5. `run` (resubmit after each PAUSED exit 75), then `verify --deep`; read `report.json`.
+6. Platform parity: `ledger --week 117` vs an independent platform replay, then
+   `compare-ledgers` (trading-platform adapter and `platform-costs.json` sidecar).
+7. Merge research-python `integrate/all` into `main` (still at Nov 17).
+8. Platform side still open from the Nov 18 list: P2-1 and P2-7 never run against Alpaca,
+   paper demo, research-to-platform artifact upload, dashboard on real results.
+
+Status below is as of Nov 18.
+
 ## Status (2026-11-18)
 
 ### Running now
