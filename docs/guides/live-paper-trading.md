@@ -91,6 +91,17 @@ Restarts can adopt persisted running runs after lease recovery. The run uses
 current algorithm code plus its saved configuration. Optional warm-up hooks
 rebuild rolling history; arbitrary private strategy state is not persisted.
 
+## Momentum weekly artifact upload
+
+Each week, copy the `weekly_config.v1` JSON written by the research pipeline off HiPerGator, then upload it from a trusted machine (the ingest token is backend-only; never commit it):
+
+```
+MOMENTUM_INGEST_TOKEN=... npm --prefix backend run momentum:upload -- --kind weekly-config --file <weekly.json> --url <api base>
+MOMENTUM_INGEST_TOKEN=... npm --prefix backend run momentum:upload -- --kind results-summary --file <summary.json> --url <api base>
+```
+
+The script validates locally, then POSTs to `/api/momentum/artifacts/weekly-config` or `/api/momentum/results/summary`. Exit 0 = stored, 1 = invalid file or upload failure (a 409 means that run was already uploaded), 2 = bad arguments. The loader activates a config only for its own week; a missing, stale or invalid artifact keeps entries disabled. Not yet exercised against a deployed API with a real calibration artifact.
+
 ## API integration
 
 Use the trading runner's API base (local `http://localhost:8080/api`) with a

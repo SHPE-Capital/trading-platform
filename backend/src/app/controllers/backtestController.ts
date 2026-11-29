@@ -12,7 +12,8 @@
  * explicit save writes it to backtest_results (0009).
  *
  * Inputs:  HTTP requests from the frontend backtest view.
- * Outputs: JSON backtest result data and SSE progress streams.
+ * Outputs: JSON backtest result data. Progress reaches the browser over
+ *          Supabase Realtime on backtest_jobs, not through this API.
  */
 
 import { BACKTESTABLE_TYPES } from "../../core/backtest/strategyFactory";
@@ -35,21 +36,16 @@ import {
   readJobResultFull,
   deleteJobArtifacts,
 } from "../../adapters/supabase/backtestJobRepository";
-import { BacktestStreamManager } from "../../core/backtest/backtestStreamManager";
 import { BACKTEST_ENGINE_VERSION } from "../../core/backtest/backtestEngine";
 import { executionForConfig } from "../../core/execution/quoteFillModel";
 import { getStrategyVersionById } from "../../adapters/supabase/reviewRepositories";
 import { STRATEGY_DEFINITIONS, configProblem } from "../../config/strategyDefaults";
 import { logger } from "../../utils/logger";
+import { env } from "../../config/env";
 import { newId } from "../../utils/ids";
 import type { BacktestConfig } from "../../types/backtest";
 
 /** Strategy types a worker knows how to build (see core/backtest/strategyFactory.ts). */
-
-const streams = new BacktestStreamManager({
-  getJob: (id) => getBacktestJob(id),
-  savedResultExists: (id) => backtestResultExists(id),
-});
 
 const GRANULARITIES = new Set(["bar", "quote", "trade"]);
 const RISK_FIELDS = ["maxIntradayDrawdownPct", "cashReservePct", "gapBufferBps", "spreadBufferBps"] as const;
@@ -203,29 +199,6 @@ export async function saveBacktest(req: Request, res: Response): Promise<void> {
 }
 
 /**
- * GET /api/backtests/:id/stream
- * SSE: `status` (queued → running), `progress`, then `complete` or `error`.
- * Works for any job from any replica — progress comes from the job row.
- */
-export async function streamBacktest(req: Request, res: Response): Promise<void> {
-  const id = String(req.params.id);
-  let cleanup: (() => void) | null;
-  try {
-    cleanup = await streams.subscribe(id, res);
-  } catch (err) {
-    logger.error("streamBacktest: could not read job", { id, err });
-    if (!res.headersSent) res.status(500).json({ error: "Failed to open backtest stream" });
-    else res.end();
-    return;
-  }
-  if (!cleanup) {
-    res.status(404).json({ error: `No backtest ${id}` });
-    return;
-  }
-  res.on("close", cleanup);
-}
-
-/**
  * POST /api/backtests/run
  * Body: BacktestConfig (without id) plus optional `force` to skip result reuse.
  *
@@ -245,6 +218,15 @@ export async function runBacktest(req: Request, res: Response): Promise<void> {
   const fieldProblem = runFieldsProblem(body as unknown as Record<string, unknown>);
   if (fieldProblem) {
     res.status(400).json({ error: fieldProblem });
+    return;
+  }
+  // Production caps the range so one member's run cannot hold the shared box for hours.
+  const spanMs = Date.parse(body.endDate) - Date.parse(body.startDate);
+  if (env.backtestMaxDays > 0 && spanMs > env.backtestMaxDays * 86_400_000) {
+    res.status(400).json({
+      error: `Backtests on this server can cover at most ${env.backtestMaxDays} days`,
+      detail: "Shorten the date range, or run the longer backtest locally.",
+    });
     return;
   }
   if (!BACKTESTABLE_TYPES.has(body.strategyConfig.type)) {
@@ -296,6 +278,13 @@ export async function runBacktest(req: Request, res: Response): Promise<void> {
     execution = executionForConfig(body.execution);
   } catch (err) {
     res.status(400).json({ error: (err as Error).message });
+    return;
+  }
+  if (execution?.model === "quote" && !env.backtestAllowQuoteFills) {
+    res.status(400).json({
+      error: "Quote-fill backtests are disabled on this server",
+      detail: "Use bar fills here, or run quote-fill backtests locally.",
+    });
     return;
   }
 

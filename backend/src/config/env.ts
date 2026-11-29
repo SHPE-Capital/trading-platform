@@ -121,8 +121,17 @@ export const env = {
    * for the bar loader.
    */
   alpacaDataRequestsPerMinute: optionalNumber("ALPACA_DATA_REQUESTS_PER_MINUTE", 190),
-  /** Local cache of historical quotes and trades (relative paths resolve from the process's cwd). */
+  /** Local cache of historical bars, quotes and trades (relative paths resolve from the process's cwd). */
   marketDataDir: optional("MARKET_DATA_DIR", ".local/marketdata"),
+  /** Where minute/day bars are cached: "file" (MARKET_DATA_DIR, default) or "supabase" (bars table). */
+  barCache: optional("BAR_CACHE", "file") === "supabase" ? "supabase" : "file",
+  /**
+   * Longest backtest this server accepts, in calendar days (0 = no limit).
+   * Production caps it so one member's run cannot hold the shared box for hours.
+   */
+  backtestMaxDays: optionalNumber("BACKTEST_MAX_DAYS", 0),
+  /** Whether quote-fill backtests (historical SIP quotes and trades, GBs per run) are accepted here. */
+  backtestAllowQuoteFills: optionalBool("BACKTEST_ALLOW_QUOTE_FILLS", true),
 
   // Supabase
   supabaseUrl: requireEnv("SUPABASE_URL"),
