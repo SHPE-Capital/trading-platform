@@ -54,12 +54,19 @@ cancelled). Isolation runs, each demo with 2 workers:
 | node-local `/tmp` | `/blue` | PASS (job 53197682) |
 | `/blue` | `/blue` | hang / bus error (3 runs) |
 
-**Workaround:** keep the run root on `/blue` (durable checkpoint) and point `NUMBA_CACHE_DIR`
-at node-local disk (`/tmp/$USER-$SLURM_JOB_ID/numba`). Each configuration was seen passing
-once, so this is evidence, not proof; the cause of the combined failure is not understood
-(likely memory-mapped files on the shared filesystem). Re-check on the pilot before a long
-run. Failure evidence is in `momentum/runs/rm9-demo` and `rm9-demo-w1`; the test script is
-`momentum/rm9_iso.sbatch`.
+**The Numba-cache theory was wrong.** The real pilot (job 53250808, run root on `/blue`, Numba
+cache local) also died with SIGBUS (exit 0:7) in the `weekend` stage. The root cause is
+almost certainly the **memory-mapped prepared arrays** under the run root (`prepared/`,
+`open_memmap(..., "w+")` and `mmap_mode="r"` in `rm9_engine.py`) on `/blue`, which is Lustre.
+The earlier passing `/blue`-root demos were luck. SQLite is not the issue (journal mode is
+`DELETE`). Not yet proven by a minimal repro.
+
+**Working procedure:** put the run root on node-local disk for the job and copy it back to
+`/blue` at the end (`momentum/rm9_pilot_local.sbatch`: benchmark, run and verify in one job,
+`trap` copies results back even on failure; archive stays on `/blue`, read-only). Cost: no
+durable mid-run checkpoint, so a long (multi-day) run needs a periodic copy-back or a fix in
+the code (for example plain `np.load` instead of memory maps) before it is safe. The
+`rm9.sbatch` template from the handoff assumes a durable root and will hit this.
 
 ### Pending (RM9, in order)
 
@@ -67,7 +74,13 @@ run. Failure evidence is in `momentum/runs/rm9-demo` and `rm9-demo-w1`; the test
    every job; `rm9.sbatch` does not set one, so `export NUMBA_CACHE_DIR=/tmp/$USER-numba` before
    `sbatch --export=ALL` (untested with `rm9.sbatch` itself; the passing jobs used their own
    scripts that created the directory first).
-2. Real-data pilot: `probe`, `plan`, `stage --approximate-master`, `audit-data --deep`,
+2. **Pilot done 2026-11-28/29** (approximate master, 12 weeks, 9 stocks, 27 quote strata):
+   `audit-data --deep` clean (9 stocks every week, no shortfall); benchmark READY (2 workers,
+   18 initial + 2 per week); run complete (286 reference cells, 15 policy-week decisions, 5
+   forward weeks); `verify --deep` PASS, digest `8e262f9f...`. Results in
+   `momentum/rm9-pilot-local-53250875` (47 s on 4 CPUs). The first forward weeks were cash for
+   all three policies; this is engineering evidence, not a market result, and platform parity
+   is still pending. The original item text follows for the record. Real-data pilot: `probe`, `plan`, `stage --approximate-master`, `audit-data --deep`,
    `benchmark`, `run`, `verify` with `--mode pilot` (12 weeks, 9 stocks). Needs SIP keys on the
    staging machine only; compute jobs unset them.
 3. Full archive: supply a dated instrument master (or accept `--approximate-master` and its
