@@ -61,6 +61,8 @@ almost certainly the **memory-mapped prepared arrays** under the run root (`prep
 The earlier passing `/blue`-root demos were luck. SQLite is not the issue (journal mode is
 `DELETE`). Not yet proven by a minimal repro.
 
+**Fix pushed (not yet run on HPG):** research-python branch `rm9/no-mmap` (from `integrate/all`) compiles weeks in RAM and writes them with `np.save`, loads with plain `np.load` (read-only), and `rm9.sbatch` now defaults a node-local `NUMBA_CACHE_DIR`. Rerun the demo and pilot with a `/blue` run root to confirm before trusting it for the full run.
+
 **Working procedure:** put the run root on node-local disk for the job and copy it back to
 `/blue` at the end (`momentum/rm9_pilot_local.sbatch`: benchmark, run and verify in one job,
 `trap` copies results back even on failure; archive stays on `/blue`, read-only). Cost: no
@@ -93,7 +95,7 @@ the code (for example plain `np.load` instead of memory maps) before it is safe.
    `compare-ledgers` (trading-platform adapter and `platform-costs.json` sidecar).
 7. Merge research-python `integrate/all` into `main` (still at Nov 17).
 8. Platform side still open from the Nov 18 list: P2-1 and P2-7 never run against Alpaca,
-   paper demo, research-to-platform artifact upload, dashboard on real results.
+   paper demo, dashboard on real results. The artifact upload script now exists (`npm --prefix backend run momentum:upload`, see `docs/guides/live-paper-trading.md`); it has not been run against a deployed API.
 
 Status below is as of Nov 18.
 

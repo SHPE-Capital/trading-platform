@@ -34,6 +34,7 @@
     "db:baseline": "ts-node src/runtime/migrate.ts baseline",
     "db:verify": "ts-node src/runtime/verify/dbVerify.ts",
     "verify:http": "ts-node src/runtime/verify/httpSmoke.ts",
+    "momentum:upload": "ts-node src/runtime/momentum/uploadArtifact.ts",
     "verify:backtest": "ts-node src/runtime/verify/backtestVerify.ts",
     "verify:network": "ts-node src/runtime/verify/networkVerify.ts",
     "bench": "tsc && node dist/runtime/bench.js",
