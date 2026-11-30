@@ -75,10 +75,19 @@ the code (for example plain `np.load` instead of memory maps) before it is safe.
 Do later; staging continues meanwhile. Keep the durable parts on `/blue` and move only the
 derived, memory-mapped prepared arrays to node-local disk.
 
-- [ ] Confirm the cause with a minimal test: write and read an `np.lib.format.open_memmap` file
-      on `/blue` and on node-local `/tmp`; expect SIGBUS only on `/blue`.
-- [ ] Check whether `rm9.py` can take a separate path for `prepared/`; if not, add one in
-      `rm9_engine.py` (lines ~83 `open_memmap(..., "w+")`, ~182 `mmap_mode="r"`) and the callers.
+- [x] Minimal test run 2026-11-30 (job 53563307): an 8 GB `open_memmap` write plus a read-back
+      passed on both `/blue` and node-local `/tmp`. A simple single-process memory map does **not**
+      reproduce the SIGBUS, so the cause is still unproven (candidates: concurrent
+      writers/readers, the `tmp` directory renamed while still mapped, a sparse file on Lustre
+      under quota pressure). Node-local `/tmp` has 1.6 TB free, enough for all prepared weeks
+      (about 300 MB per week, 522 weeks).
+- [x] `prepared/` is always `<root>/prepared` (`rm9.py:113`, `rm9_ops.py:224` and `:314`) and
+      `compile_week` rebuilds a missing week, so a symlink `<root>/prepared -> /tmp/...` needs no
+      code change. Catch: `verify --deep` reads every prepared week, so verify has to run on
+      the same node and job, or the weeks are recompiled first.
+- [ ] Decide between the symlink in the sbatch and a real `--prepared` option in `rm9_engine.py`
+      (lines ~83 `open_memmap(..., "w+")`, ~182 `mmap_mode="r"`); the benchmark gives the
+      recompile cost per week.
 - [ ] Keep `archive.sqlite3` (committed decisions), manifests, `clock.json`, `progress*` and
       reports on `/blue`; prepared arrays are rebuildable, so a lost node only costs a rebuild.
 - [ ] Update `scripts/momentum/hpg/rm9.sbatch`: set `NUMBA_CACHE_DIR` to node-local, create the
