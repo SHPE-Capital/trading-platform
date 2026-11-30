@@ -81,6 +81,16 @@ derived, memory-mapped prepared arrays to node-local disk.
       writers/readers, the `tmp` directory renamed while still mapped, a sparse file on Lustre
       under quota pressure). Node-local `/tmp` has 1.6 TB free, enough for all prepared weeks
       (about 300 MB per week, 522 weeks).
+- [x] New evidence 2026-11-30: the exploratory-backtest runner crashed with SIGBUS 6 of 6 times,
+      on node-local and `/blue` environments alike, inside a SQLite `SELECT ... WHERE` on
+      `archive_manifest.sqlite` (on `/blue`), before any memory-mapped array existed. The same file read without
+      the `WHERE` clause worked in every test. So SIGBUS on `/blue` is not only about `.npy`
+      memory maps; SQLite reads of `/blue` files are a second suspect, and RM9 also reads SQLite
+      there (`archive.sqlite3`, the archive manifest). Not yet resolved; the local run root
+      avoids all of it.
+- [x] Audit of the sealed full archive (job 53563306, 11 min, `--deep`): PASS, 522 weeks. Coverage
+      warning for the write-up: median 855 of 1,000 stocks per week, minimum 609, 439 weeks short
+      of 1,000; latest quote 2016-11-10 (`--approximate-master`, not survivorship-free).
 - [x] `prepared/` is always `<root>/prepared` (`rm9.py:113`, `rm9_ops.py:224` and `:314`) and
       `compile_week` rebuilds a missing week, so a symlink `<root>/prepared -> /tmp/...` needs no
       code change. Catch: `verify --deep` reads every prepared week, so verify has to run on
