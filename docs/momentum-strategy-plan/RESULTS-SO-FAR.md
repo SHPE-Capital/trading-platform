@@ -41,7 +41,7 @@ has a gross edge in all four configs:
 
 The edge is smaller in the holdout than in development, which is the usual direction. It does not
 survive cost: at **2 bps per trade every config loses 33% to 53%**, and at 10 bps nearly everything
-is lost (−94% to −98%). The strategy trades about 85 to 115 times a day (55k to 76k trades per
+is lost (−94% to −98%). The strategy trades about 85 to 130 times a day (55k to 76k trades per
 period), so even a very small per-trade cost compounds into a large loss. The break-even cost is
 below 2 bps.
 
@@ -51,6 +51,8 @@ not verified what `cost_bps` charges per trade (one side or round trip) or how i
 the engine's built-in 0.20% entry limit markup, so the cost axis is indicative only. RM9 uses a
 sampled-cost model, so these numbers do not predict RM9's result. The honest reading is: **there is a
 raw signal, and the result will be decided by the execution-cost model.**
+
+Every row of the run is in [BACKTEST-300-RESULTS.md](BACKTEST-300-RESULTS.md).
 
 **In progress.** The run on all 1,504 symbols (job 53564505) was still building data after 24
 minutes. The build re-reads each monthly file once per week and is I/O-bound. A per-month reader
