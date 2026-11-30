@@ -28,21 +28,33 @@ Weekly accounts reset and daily returns are chained. There is no benchmark.
 
 ![Cost sensitivity](figures/cost-sensitivity.png)
 
-**What the chart shows.** This is a **30-symbol smoke run on real data** (HPG job 53564338),
-the only backtest that has finished. With zero cost the four configs are roughly flat in the
-development period (−0.2% to +5.2% over three years) and slightly positive in the holdout (+4.3%
-to +9.8% over two years). Every config loses money from 2 bps upward, and losses grow almost
-linearly with cost (about −35% to −52% at 10 bps). The Sharpe ratios at 0 bps are small and
-noisy (development 0.1 to 1.2, holdout 1.1 to 2.1).
+**What the chart shows.** This is the **300-symbol run on real data** (HPG job 53565083, 12 minutes;
+the first 300 tickers alphabetically, so not a random sample). At 0 bps per trade the strategy
+has a gross edge in all four configs:
 
-**What it does not show.** 30 symbols is too few to say anything about the strategy. The zero
-cost line is a theoretical upper bound, not an expectation. The universe is today's survivors,
-and the holdout is a single read. Treat the picture as evidence that the pipeline works and
-that the strategy's result will hinge on the execution-cost model, not as a performance claim.
+| config | dev total (Sharpe) | holdout total (Sharpe) |
+|---|---|---|
+| breakout + ema | +50.3% (3.07) | +14.5% (1.17) |
+| breakout + vwap | +33.9% (2.90) | +9.4% (1.04) |
+| breakout + rvol | +21.7% (2.11) | +4.4% (0.45) |
+| breakout + ema + rvol | +15.9% (1.65) | +6.0% (0.67) |
 
-**In progress.** Runs on 300 symbols (job 53565083) and on all 1,504 symbols (job 53564505)
-were still building data when this was written. The build re-reads each monthly file once per
-week, so it is I/O-bound. Pending: replace it with a per-month reader.
+The edge is smaller in the holdout than in development, which is the usual direction. It does not
+survive cost: at **2 bps per trade every config loses 33% to 53%**, and at 10 bps nearly everything
+is lost (−94% to −98%). The strategy trades about 85 to 115 times a day (55k to 76k trades per
+period), so even a very small per-trade cost compounds into a large loss. The break-even cost is
+below 2 bps.
+
+**What it does not show.** The 0 bps line is a theoretical upper bound, not an expectation. The
+universe is today's survivors and the sample is alphabetical. The holdout is a single read. I have
+not verified what `cost_bps` charges per trade (one side or round trip) or how it interacts with
+the engine's built-in 0.20% entry limit markup, so the cost axis is indicative only. RM9 uses a
+sampled-cost model, so these numbers do not predict RM9's result. The honest reading is: **there is a
+raw signal, and the result will be decided by the execution-cost model.**
+
+**In progress.** The run on all 1,504 symbols (job 53564505) was still building data after 24
+minutes. The build re-reads each monthly file once per week and is I/O-bound. A per-month reader
+would fix it.
 
 ## Defects found along the way
 
@@ -54,19 +66,26 @@ week, so it is I/O-bound. Pending: replace it with a per-month reader.
    the offline master validator rejects the whole archive and the benchmark fails at start-up.
    Patched on the HPG copy with `keep_default_na=False` (`rm9_market.py` lines 182 and 188).
    **Not yet in the repository; Christopher owns those files and needs to apply it.**
-3. The old store uses a SQLite manifest, not the JSON manifest `DataStore` expects. The
+3. **The full benchmark returns `NO_FIT`** (job 53565578, 8 CPUs, 48 GB). The frozen protocol allows
+   10% of the 48 h cap (17,280 s) for cold-feature compile overhead; the benchmark estimates
+   47,627 s (13.2 h) because the compile is timed against the archive on Lustre. All other limits
+   pass (search and weekly time, RAM, 38.7 GB of prepared arrays against 1.6 TB free). A retry with
+   the archive copied to node-local disk (job 53567321, copy verified by checksum) is running. If it
+   still does not fit, the options are more workers for the compile or a decision from Christopher
+   about the reserve fraction; I will not change a frozen parameter myself.
+4. The old store uses a SQLite manifest, not the JSON manifest `DataStore` expects. The
    exploratory runner builds a read-only view for it.
 
 ## What is left
 
-Benchmark result, the resume design for a multi-job full run (the run root has to live on
+A benchmark that fits (see defect 3), the resume design for a multi-job full run (the run root has to live on
 node-local disk), the full run and `verify`, the cost-contract review requested in Christopher's
 handoff, the platform parity check, a dated instrument master, and PR #4's state (needs
 `gh auth login`). Estimated 3–4 days, mostly the full run.
 
 ## Files
 
-- `figures/make_figures.py` regenerates both figures (numbers are embedded from job 53564338).
+- `figures/make_figures.py` regenerates both figures (reads `figures/report-300-symbols.json`, from job 53565083).
 - `hpg/` holds the sbatch scripts used for the audit, benchmark, backtest and diagnostic jobs.
 - Exploratory code lives on research-python branch `exp-backtest` (commits `acf9fe6` and later,
   not pushed): `scripts/momentum/explore_backtest.py`, `src/shpe_research/data/panel_clean.py`.
