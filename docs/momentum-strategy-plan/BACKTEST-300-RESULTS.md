@@ -87,6 +87,28 @@ Trades per trading day (average over the period, at 0 bps):
 | breakout+vwap | 85 | 95 |
 | breakout+ema+rvol | 88 | 97 |
 
+## Charts
+
+![Equity curves](figures/equity-curves.png)
+
+At 0 bps the curves rise steadily through 2023, then flatten from mid-2024 and dip in 2025 before a
+late-2025 recovery. At 2 bps all four curves fall almost in a straight line, from 1.00 to about 0.29 to 0.39 by the end
+of October 2025, so the loss comes from trading frequency, not from a bad stretch.
+
+![Drawdown at 0 bps](figures/drawdown.png)
+
+Gross drawdowns stay small until 2022 (about 5%) and are deepest in the 2025 dip (breakout + vwap about 9%,
+breakout + ema about 8%). A cost-free curve this smooth is part of why the edge looks attractive, and part of why
+the cost result matters.
+
+![Sharpe ratio, development vs holdout](figures/sharpe-dev-vs-holdout.png)
+
+Every config's Sharpe falls by more than half from development to holdout, which is the usual sign that
+part of the development result was fitted to that period, even with only four configs.
+
+Regenerate with `figures/make_performance_figures.py` (reads `figures/weekly-results-300-symbols.json` and
+`figures/report-300-symbols.json`, both from job 53565083).
+
 ## Reading the results
 
 - **There is a gross edge.** At 0 bps all four configs are profitable in development (+15.9% to +50.3%, Sharpe 1.65

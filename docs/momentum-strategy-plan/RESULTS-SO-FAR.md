@@ -52,7 +52,7 @@ the engine's built-in 0.20% entry limit markup, so the cost axis is indicative o
 sampled-cost model, so these numbers do not predict RM9's result. The honest reading is: **there is a
 raw signal, and the result will be decided by the execution-cost model.**
 
-Every row of the run is in [BACKTEST-300-RESULTS.md](BACKTEST-300-RESULTS.md).
+Every row of the run, plus equity-curve, drawdown and Sharpe charts, is in [BACKTEST-300-RESULTS.md](BACKTEST-300-RESULTS.md).
 
 **In progress.** The run on all 1,504 symbols (job 53564505) was still building data after 24
 minutes. The build re-reads each monthly file once per week and is I/O-bound. A per-month reader
