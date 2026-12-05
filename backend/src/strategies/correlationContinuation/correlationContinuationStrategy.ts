@@ -348,6 +348,19 @@ export class CorrelationContinuationStrategy extends BaseStrategy {
     return this.analysis.config;
   }
 
+  /** Alpaca SIP quote sizes are round lots; the engine's tick replay caps fills at size x 100 shares. */
+  readonly sharesPerQuoteSize = 100;
+
+  /**
+   * Ticks the engine replays per day (minutes after 00:00 ET): from the range
+   * start (or the 09:30 open, if earlier) through the entry-window close. The
+   * engine replays SIP prints from 04:00 at the earliest; a midnight range (the
+   * original spec) then fails its overnight-coverage check and does not trade.
+   */
+  tickWindow(): { startMinute: number; endMinute: number } {
+    return { startMinute: Math.min(this.analysis.config.rangeStartMinute, 570), endMinute: this.settings.closeMinute + 1 };
+  }
+
   /** True while the next decisions read quotes: a live setup in an open entry window, a pending order, or a position. */
   quoteDemand(pendingOrders: number): boolean {
     const session = this.session();

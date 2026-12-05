@@ -51,6 +51,8 @@ import { LiveQuoteFills, simExecution } from "../core/execution/liveQuoteFills";
 import type { ExecutionConfig } from "../core/execution/quoteFillModel";
 import { BrokerPreflightError, runBrokerPreflight } from "../core/broker/brokerPreflight";
 import { AlpacaClockHours, alwaysOpen, type AlpacaClock, type MarketHours } from "../core/market/marketHours";
+import { setMarketContext } from "../core/market/marketContext";
+import { TradingStatusFeed, liveMarketContext, type AssetFlags } from "../core/live/tradingStatusFeed";
 import { StrategyDiagnostics } from "../core/live/strategyDiagnostics";
 import { findBrokerAccount, registerBrokerAccount } from "../adapters/supabase/brokerAccountRepository";
 import { PROTECTED_BROKER_ACCOUNTS } from "../config/protectedAccounts";
@@ -356,6 +358,15 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   }
   // The same hours the risk engine uses, so the data watchdog stays quiet when the market is closed.
   const sessionHours: MarketHours = clockHours ?? alwaysOpen;
+  // Broker facts strategies read but the feed lacks (correlation_continuation:
+  // early closes, asset halt/shortable flags, buying power). See core/market/marketContext.ts.
+  const tradingStatus = hasDataKeys ? new TradingStatusFeed({
+    fetchAsset: (symbol) => alpacaGet<AssetFlags>(alpacaTradingBaseUrl(target === "alpaca-live" ? "live" : "paper"),
+      `/v2/assets/${encodeURIComponent(symbol)}`, target === "sim" ? { key: env.alpacaDataKey, secret: env.alpacaDataSecret } : tradingCreds),
+    fetchBuyingPower: async () => (await broker.getAccount()).buyingPower,
+  }) : null;
+  tradingStatus?.start();
+  setMarketContext(liveMarketContext(clockHours, tradingStatus));
   marketOpenAt = (ts) => sessionHours.isOpen(ts);
 
   // What data this runtime receives, for /api/system/status and each run's record.
@@ -776,6 +787,7 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
     marketDataAdapter.disconnect();
     orderAdapter?.disconnect();
     clockHours?.stop();
+    tradingStatus?.stop();
     ledger.stop();
     shutdownStep = "rejections.stop";
     await rejections.stop();
