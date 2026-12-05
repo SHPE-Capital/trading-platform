@@ -119,9 +119,14 @@ interface Link {
   bar: BarRef | null;
 }
 
+/** Whole-batch attempts before a table's rows are written one at a time to find the bad ones. */
+const BATCH_ATTEMPTS = 3;
+
 class Buffer<T> {
   rows: T[] = [];
   dropped = 0;
+  /** Consecutive failed flushes. */
+  failures = 0;
   constructor(private readonly cap: number) {}
 
   push(row: T): void {
@@ -426,14 +431,46 @@ export class MomentumAuditRecorder {
     await this.writeBuffer("corrections", this.corrections, (r) => this.deps.insertCorrections(r));
   }
 
+  /**
+   * Writes a table's buffered rows. A failed batch is retried whole up to
+   * BATCH_ATTEMPTS times, then row by row: rows that fail while others in the
+   * same pass succeed are rejected by the database itself (bad data, not an
+   * outage), so they are dropped and logged instead of blocking the table
+   * forever. If every row fails, the database is taken to be unreachable and
+   * all are kept for the next flush (the buffer cap bounds memory).
+   */
   private async writeBuffer<T>(name: string, buf: Buffer<T>, insert: (rows: T[]) => Promise<void>): Promise<void> {
     const batch = buf.take();
     if (batch.length === 0) return;
-    try {
-      await insert(batch);
-    } catch (err) {
-      logger.warn("MomentumAuditRecorder: write failed, will retry", { table: name, count: batch.length, err: String(err) });
-      buf.requeue(batch);
+    if (buf.failures < BATCH_ATTEMPTS) {
+      try {
+        await insert(batch);
+        buf.failures = 0;
+      } catch (err) {
+        buf.failures += 1;
+        logger.warn("MomentumAuditRecorder: write failed, will retry", { table: name, count: batch.length, attempt: buf.failures, err: String(err) });
+        buf.requeue(batch);
+      }
+      return;
+    }
+    const failed: T[] = [];
+    let firstError = "";
+    for (const row of batch) {
+      try {
+        await insert([row]);
+      } catch (err) {
+        failed.push(row);
+        if (!firstError) firstError = String(err);
+      }
+    }
+    if (failed.length === 0) {
+      buf.failures = 0;
+    } else if (failed.length < batch.length) {
+      buf.failures = 0;
+      logger.error("MomentumAuditRecorder: dropped rows the database rejects", { table: name, dropped: failed.length, err: firstError });
+    } else {
+      logger.warn("MomentumAuditRecorder: every row failed; keeping them for the next flush", { table: name, count: batch.length, err: firstError });
+      buf.requeue(failed);
     }
   }
 }
