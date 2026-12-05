@@ -61,7 +61,7 @@ almost certainly the **memory-mapped prepared arrays** under the run root (`prep
 The earlier passing `/blue`-root demos were luck. SQLite is not the issue (journal mode is
 `DELETE`). Not yet proven by a minimal repro.
 
-**Fix pushed (not yet run on HPG):** research-python branch `rm9/no-mmap` (from `integrate/all`) compiles weeks in RAM and writes them with `np.save`, loads with plain `np.load` (read-only), and `rm9.sbatch` now defaults a node-local `NUMBA_CACHE_DIR`. Rerun the demo and pilot with a `/blue` run root to confirm before trusting it for the full run.
+**Fix on a pushed branch (not yet run on HPG):** research-python branch `rm9/no-mmap` (from `integrate/all`, on origin; merged into the local `JC` branch, which is not pushed, and not yet on `main`) compiles weeks in RAM and writes them with `np.save`, loads with plain `np.load` (read-only), and `rm9.sbatch` now defaults a node-local `NUMBA_CACHE_DIR`. Rerun the demo and pilot with a `/blue` run root to confirm before trusting it for the full run.
 
 **Working procedure:** put the run root on node-local disk for the job and copy it back to
 `/blue` at the end (`momentum/rm9_pilot_local.sbatch`: benchmark, run and verify in one job,
@@ -131,9 +131,9 @@ derived, memory-mapped prepared arrays to node-local disk.
 5. `run` (resubmit after each PAUSED exit 75), then `verify --deep`; read `report.json`.
 6. Platform parity: `ledger --week 117` vs an independent platform replay, then
    `compare-ledgers` (trading-platform adapter and `platform-costs.json` sidecar).
-7. Merge research-python `integrate/all` into `main` (still at Nov 17).
+7. ~~Merge research-python `integrate/all` into `main`~~: done via PR #5. Still to push: the local `JC` branch (`rm9/no-mmap` and `exp-backtest` merged on top), then merge it into `main`.
 8. Platform side still open from the Nov 18 list: P2-1 and P2-7 never run against Alpaca,
-   paper demo, dashboard on real results. The artifact upload script now exists (`npm --prefix backend run momentum:upload`, see `docs/guides/live-paper-trading.md`); it has not been run against a deployed API.
+   the momentum runtime wiring (artifact, sizer, session guard, audit recorder; see the status table), paper demo, dashboard on real results. The artifact upload script now exists (`npm --prefix backend run momentum:upload`, see `docs/guides/live-paper-trading.md`); it has not been run against a deployed API.
 
 Status below is as of Nov 18.
 
@@ -161,10 +161,10 @@ Task IDs are the original packet IDs (0-A … P3-3); their full text is in git h
 | Calibration | D1 to D9: score, weights, search, surrogate, acceptance, week-chunk cache, mask dedup, strategy registry, weekend calibrator, walk-forward with reserved-period guard | `calibration/`, `shpe momentum calibrate` and `walkforward` | Runs on stand-ins: `StaticUniverseProvider` (until A5), `PanelProxyDescriptors` (until A7), default `AccountConfig` (until 0-G rest). Never run on real data |
 | Benchmark | E1 harness on the real engine; E6 compute intake | `scripts/momentum/bench.py`, `studies/momentum/rm9-weekly-calibration/bench/` | The prepare-once fix is in the code, but `e1_table.md` still holds the **inflated** pre-fix numbers (10 to 15 times too slow). Not rerun |
 | Platform strategy | P1-1 indicators, P1-2 weekly config loader, P1-3 strategy and manifest, P1-4 batch allocator, P1-5 funded sizer, P1-6 golden parity (indicators, signals, ranked and sized orders) | trading-platform `backend/src/strategies/momentum/`, `services/indicators/`, `core/sizing/fundedAccountSizer.ts` | none known |
-| Platform execution | P2-2 quote-gated entry, P2-3 exit state machine, P2-4 daily halt, P2-5 session guard, P2-6 audit recorder (migration 0020), P2-8 shadow policies; P2-1 and P2-7 scripts and docs | `core/execution/`, `core/live/`, `runtime/verify/` | **P2-1 and P2-7 have never been run**: every Alpaca claim in their docs is unverified |
+| Platform execution | P2-2 quote-gated entry, P2-3 exit state machine, P2-4 daily halt, P2-5 session guard, P2-6 audit recorder (migration 0020), P2-8 shadow policies; P2-1 and P2-7 scripts and docs | `core/execution/`, `core/live/`, `runtime/verify/` | **Built and unit-tested, not wired into the runtime**: nothing in `runtime/` or `app/` calls `MomentumAuditRecorder`, `SessionGuard`, `submitArtifact` or `setSizer`, so a running momentum strategy has no artifact, sizer, session guard or audit trail. **P2-1 and P2-7 have never been run**: every Alpaca claim in their docs is unverified |
 | Dashboard | P3-1 API and artifact storage (migration 0021), P3-2 live page, P3-3 results view | `app/routes/momentum.ts`, `frontend/features/momentum/` | Results view reads a mock E2 summary |
 
-research-python work is on branch `JC` (D1 to D9 merged into it Nov 17), not yet on `main`.
+research-python: `origin/main` has `integrate/all` (PR #5). The local `JC` branch has since been fast-forwarded to `integrate/all` plus `rm9/no-mmap` and has `exp-backtest` merged in; that local `JC` is **not pushed**, so `rm9/no-mmap` and `exp-backtest` are not on `main` yet.
 
 ### Not built
 
@@ -181,7 +181,7 @@ end-to-end paper demo, and scheduling of the weekly calibration job.
 | 2 | Weekly universe for the freeze: real A5 schedule, or the static interim pool if A2 to A5 slip | Teammate 2's first real runs | Decide on Nov 20 from Teammate 1's status; the static pool has survivor bias that must be stated |
 | 3 | Quote replay (C6) in or out | Teammate 3's scope | Out for Nov 30; report the 20 bps scenario instead |
 | 4 | Which policy runs live (the other two are shadows) | Teammate 4's demo | Pick after the first dev walk-forward |
-| 5 | Merge research-python `JC` into `main`; accept ADR 0013 | clean branches for four people | Before Nov 20 |
+| 5 | Push research-python `JC` (now `integrate/all` + `rm9/no-mmap` + `exp-backtest`, local only) and merge it into `main` (`integrate/all` is already there via PR #5); accept ADR 0013 | clean branches for four people | Before Nov 20 |
 | 6 | Confirm the 0-B subset rule against Appendix A | the frozen grid | Whoever has the guide; a correction is a new grid version |
 | 7 | Whether the ORB studies (RM3, RM5, RM7) are shared | protocol text | Separate programs; say so in the protocol |
 

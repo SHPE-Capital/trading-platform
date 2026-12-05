@@ -9,7 +9,7 @@ An event-driven algorithmic trading platform built for pairs trading, backtestin
 - [Architecture Overview](#architecture-overview)
 - [Project Structure](#project-structure)
 - [Pairs Trading Strategy](#pairs-trading-strategy)
-- [Future Strategies](#future-strategies)
+- [Other Strategies](#other-strategies)
 - [Setup Instructions](#setup-instructions)
 - [Running the Platform](#running-the-platform)
 - [API Routes](#api-routes)
@@ -223,14 +223,29 @@ The strategy tracks its own `PairsPositionState` independently of the order laye
 
 ---
 
-## Future Strategies
+## Other Strategies
 
-The `strategies/` directory is structured to accept new strategies by extending `BaseStrategy` and implementing the `IStrategy` interface. Placeholder files exist for each:
+Every tradable strategy is registered in one place,
+[backend/src/config/strategyCatalog.ts](backend/src/config/strategyCatalog.ts); its
+`status` gates what it may do ([backend/src/config/strategyPolicy.ts](backend/src/config/strategyPolicy.ts)).
+`ready` strategies can be saved, backtested and started anywhere. `experimental` ones can be
+saved and backtested, but new trading runs only start on a development profile with the `sim`
+or `alpaca-paper` target (the shared AWS profile cannot trade them). `hidden` keeps a strategy
+out of the frontend picker. See [docs/guides/adding-a-strategy.md](docs/guides/adding-a-strategy.md).
 
-- **Momentum** (`strategies/momentum/`) — Enter in the direction of a strong price trend, exit when momentum fades. Planned indicators: RSI, EMA crossovers, ATR-based stops.
-- **Statistical Arbitrage** (`strategies/arbitrage/`) — Generalization of pairs trading to baskets of instruments; multi-leg spread with cointegration testing.
-- **Market Making** (`strategies/marketMaking/`) — Post resting limit orders on both sides of the book; profit from the bid-ask spread. Requires Level 2 quote data.
-- **Neural Network** — ML-based signal generation; planned as a separate inference service that publishes signals to the EventBus rather than living inside the engine directly.
+| Strategy | Type | Catalog status | Notes |
+|---|---|---|---|
+| Pairs Trading (`strategies/pairs/`) | `pairs_trading` | ready | Described above; has its own frontend form. |
+| Minute Reversal (`strategies/minuteReversal/`) | `minute_reversal` | ready | Order-path test strategy; not offered in the frontend picker. |
+| Beginner Reversal (`strategies/beginnerReversal/`) | `beginner_reversal` | ready | Course example: fade each 1-minute bar with a per-symbol share cap. |
+| Team 3 VWAP Reversion (`strategies/team3Reversal/`) | `team3_reversal` | ready | Intraday VWAP reversion with SPY divergence; see [docs/strategies/team3-vwap-reversion.md](docs/strategies/team3-vwap-reversion.md). |
+| Mcarrasco Reversal (`strategies/mcarrasco_reversal/`) | `mcarrasco_reversal` | experimental | Sell after an up bar, buy after a down bar. |
+| Breakout Momentum (`strategies/momentum/`) | `momentum` | experimental, hidden | Minute-bar breakout driven by a weekly configuration artifact; the weekly runtime pieces are not wired yet ([docs/momentum-strategy-plan/README.md](docs/momentum-strategy-plan/README.md)). |
+| Correlation Continuation (`strategies/correlationContinuation/`) | `correlation_continuation` | not in the catalog | Research only: a tick-level experiment runner (`runtime/correlationContinuation.ts`), not tradable through the platform. See [docs/strategies/qqq-spy-correlation-continuation.md](docs/strategies/qqq-spy-correlation-continuation.md). |
+| Market Making (`strategies/marketMaking/`) | `market_making` | not in the catalog | Avellaneda-Stoikov and imbalance-forecast research code ([docs/strategies/avellaneda-stoikov.md](docs/strategies/avellaneda-stoikov.md)). |
+| JCavallin tutorial (`strategies/jcavallin_tutorial/`) | `tutorial` | not in the catalog | Tutorial code; excluded from the backend build. |
+| Arbitrage (`strategies/arbitrage/`) | `arbitrage` | not in the catalog | Placeholder only, no implementation. |
+| Neural Network | `neural_network` | not in the catalog | Type name only; planned as a separate inference service that publishes signals to the EventBus. |
 
 ---
 

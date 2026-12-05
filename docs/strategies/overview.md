@@ -273,3 +273,28 @@
   - this strategy should likely have a separate training workflow from live execution workflow
   - training can occur offline, while live trading only loads the trained model and computes current features
   - to keep architecture clean, the model-training pipeline can be treated as a research module that outputs a deployable strategy configuration and trained weights
+---
+
+### **Correlation Continuation (research only, not in the catalog)**
+- **Status:**
+  - research code only: `backend/src/strategies/correlationContinuation/` plus the experiment runner `backend/src/runtime/correlationContinuation.ts`
+  - not registered in `backend/src/config/strategyCatalog.ts`, so it cannot be saved, backtested or started through the platform; the `correlation_continuation` strategy type is used only by the research runner's simulated signals
+  - results and how to rerun them: [qqq-spy-correlation-continuation.md](qqq-spy-correlation-continuation.md) and [correlation-continuation-status-report.md](correlation-continuation-status-report.md)
+
+- **Uses:**
+  - a traded fund and a closely related confirming fund (spec: QQQ traded, SPY confirming)
+  - a morning range box per fund
+  - trend/regime votes (EMA 20/50 and slope, ADX, MACD, VWAP, market structure)
+  - 1,000-trade candles for confirmation and ATR
+  - an economic-news calendar and an optional local Ollama assessment
+
+- **Typical logic:**
+  - draw each fund's range before 10:00 ET
+  - require both funds to trend the same way and pull back to the trend-side edge of their box within a short window
+  - wait for the confirming fund to turn back first
+  - enter the traded fund with a 1 ATR stop and equal target, sized to a fixed dollar risk
+  - trade 10:00 to 15:00 only, with daily trade and loss limits and no entries around scheduled releases
+
+- **Notes on implementation:**
+  - the runner's economic calendar is hard-coded and only covers the dates it lists; sessions outside it are blocked as `news_calendar_missing` while the news filter is on (the runner prints a warning naming the covered range)
+  - the AI gate is on by default but Ollama is only contacted when the runner is given `ollama`; otherwise entries use recorded assessments or are rejected

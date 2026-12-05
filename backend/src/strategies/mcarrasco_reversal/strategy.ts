@@ -11,7 +11,7 @@ export interface ReversalConfig extends BaseStrategyConfig {
 
 export class McarrascoReversalStrategy extends BaseStrategy {
   readonly type: StrategyType = "mcarrasco_reversal";
-  static readonly VERSION = 4;
+  static readonly VERSION = 5;
   readonly version = McarrascoReversalStrategy.VERSION;
   readonly triggers: readonly MarketEventKind[] = ["bar"];
 
