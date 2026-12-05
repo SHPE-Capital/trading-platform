@@ -52,6 +52,21 @@ import type {
  */
 const HEARTBEAT_INTERVAL_MS = 30_000;
 
+/**
+ * Reconnect backoff: 1 s doubling to a 60 s cap, with up to 25% random jitter
+ * so a fleet of runners does not reconnect in lockstep after an outage. The
+ * attempt count resets once a socket authenticates.
+ */
+const RECONNECT_BASE_MS = 1_000;
+const RECONNECT_MAX_MS = 60_000;
+const RECONNECT_JITTER = 0.25;
+
+/** Delay before reconnect attempt `attempt` (0-based); `random` is in [0, 1). */
+export function reconnectDelayMs(attempt: number, random: () => number = Math.random): number {
+  const base = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** attempt);
+  return Math.round(base * (1 - RECONNECT_JITTER * random()));
+}
+
 export interface MarketDataAdapterOptions {
   /** Stream URL. Defaults to ALPACA_DATA_STREAM_URL. */
   url?: string;
@@ -74,6 +89,9 @@ export class AlpacaMarketDataAdapter {
   private subscribed: Set<Symbol> = new Set();
   private isConnected = false;
   private reconnectTimeout: NodeJS.Timeout | null = null;
+  private reconnectAttempts = 0;
+  /** When the stream last stopped being authenticated (construction counts); null while connected. */
+  private disconnectedAt: number | null = Date.now();
   private heartbeatTimer: NodeJS.Timeout | null = null;
   private alive = false;
   /** Increments on every connect so frames from different sockets stay distinguishable. */
@@ -103,6 +121,11 @@ export class AlpacaMarketDataAdapter {
   /** True while the socket is open and authenticated. */
   get connected(): boolean {
     return this.isConnected;
+  }
+
+  /** Epoch ms since which the stream has not been authenticated, or null while it is. Read by /ready. */
+  get disconnectedSince(): number | null {
+    return this.isConnected ? null : this.disconnectedAt;
   }
 
   /**
@@ -147,7 +170,7 @@ export class AlpacaMarketDataAdapter {
         if (this.ws !== ws) return;
         logger.warn("AlpacaMarketDataAdapter: WebSocket closed — scheduling reconnect");
         this._lifecycle("closed");
-        this.isConnected = false;
+        this._markDisconnected();
         this._stopHeartbeat();
         this._scheduleReconnect();
       });
@@ -209,7 +232,7 @@ export class AlpacaMarketDataAdapter {
     const ws = this.ws;
     this.ws = null;
     ws?.close();
-    this.isConnected = false;
+    this._markDisconnected();
     this._lifecycle("disconnect_requested");
     logger.info("AlpacaMarketDataAdapter: disconnected");
   }
@@ -289,6 +312,8 @@ export class AlpacaMarketDataAdapter {
         case "success":
           if (m["msg"] === "authenticated") {
             this.isConnected = true;
+            this.disconnectedAt = null;
+            this.reconnectAttempts = 0;
             this._startHeartbeat();
             logger.info("AlpacaMarketDataAdapter: authenticated");
             this._lifecycle("authenticated");
@@ -465,16 +490,26 @@ export class AlpacaMarketDataAdapter {
   private _startHeartbeat(): void {
     this._stopHeartbeat();
     this.alive = true;
+    const ws = this.ws;
     this.heartbeatTimer = setInterval(() => {
-      const ws = this.ws;
-      if (!ws) return;
+      // The socket this heartbeat was started for is gone (closed, replaced or
+      // disconnected): stop, rather than ping whatever replaced it or nothing.
+      if (!ws || this.ws !== ws || typeof ws.ping !== "function") {
+        this._stopHeartbeat();
+        return;
+      }
       if (!this.alive) {
         logger.warn("AlpacaMarketDataAdapter: missed a heartbeat — reconnecting");
         ws.terminate(); // emits close, which reconnects
         return;
       }
       this.alive = false;
-      ws.ping();
+      try {
+        ws.ping();
+      } catch (err) {
+        // ping() throws if the socket is not open; the close handler reconnects.
+        logger.warn("AlpacaMarketDataAdapter: heartbeat ping failed", { err: String(err) });
+      }
     }, HEARTBEAT_INTERVAL_MS);
     this.heartbeatTimer.unref?.();
   }
@@ -486,10 +521,17 @@ export class AlpacaMarketDataAdapter {
     }
   }
 
+  private _markDisconnected(): void {
+    if (this.isConnected || this.disconnectedAt === null) this.disconnectedAt = Date.now();
+    this.isConnected = false;
+  }
+
   private _scheduleReconnect(): void {
-    const RECONNECT_DELAY_MS = 5_000;
     if (this.reconnectTimeout) return;
-    this._lifecycle("reconnect_scheduled", { delayMs: RECONNECT_DELAY_MS });
+    const delayMs = reconnectDelayMs(this.reconnectAttempts);
+    this.reconnectAttempts++;
+    logger.info("AlpacaMarketDataAdapter: reconnect scheduled", { delayMs, attempt: this.reconnectAttempts });
+    this._lifecycle("reconnect_scheduled", { delayMs, attempt: this.reconnectAttempts });
     this.reconnectTimeout = setTimeout(async () => {
       this.reconnectTimeout = null;
       logger.info("AlpacaMarketDataAdapter: reconnecting...");
@@ -498,6 +540,6 @@ export class AlpacaMarketDataAdapter {
       } catch (err) {
         logger.error("AlpacaMarketDataAdapter: reconnect failed", { err });
       }
-    }, RECONNECT_DELAY_MS);
+    }, delayMs);
   }
 }
