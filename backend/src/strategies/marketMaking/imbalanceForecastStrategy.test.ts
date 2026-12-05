@@ -70,7 +70,7 @@ function setup() {
   const strategy = new ImbalanceForecastStrategy({
     id: 'team3-test',
     name: 'Team 3 test',
-    type: 'market_making',
+    type: 'market_making_imbalance',
     symbols: ['SPY'],
     rollingWindowMs: 60_000,
     maxPositionSizeUsd: 10_000,

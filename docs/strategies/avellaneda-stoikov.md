@@ -4,6 +4,8 @@
 
 The `AvellanedaStoikovStrategy` (`src/strategies/marketMaking/avellanedaStoikovStrategy.ts`) is an inventory-aware market-making strategy that continuously quotes a bid and an ask around a **reservation price** computed from the current mid, the signed inventory, and a short-term volatility estimate. The model is the canonical formulation from Avellaneda & Stoikov (2008), *"High-frequency trading in a limit order book"*.
 
+**Catalog:** type `market_making`, status `experimental`, backtestable (manifest: `src/strategies/marketMaking/manifest.ts`). A saved config quotes exactly one symbol (`symbols: [X]`) and may name a `preset` (`conservative`, `balanced`, `aggressive`); saved fields override the preset. It is not a release candidate while it has no cancel-on-refresh (see [Remaining caveats](#remaining-caveats)): on a paper runtime every refresh leaves another pair of resting day orders. The teaching `ImbalanceForecastStrategy` in the same folder has its own type, `market_making_imbalance`, and is not catalogued because it decides on quote sizes and the historical engine is bar-driven.
+
 It plugs into the standard `IStrategy` interface (`evaluate(context) → StrategySignal | null`) and uses a small orchestrator extension (see [Two-sided quoting integration](#two-sided-quoting-integration)) to emit paired limit orders without disturbing existing single-direction strategies.
 
 ```
