@@ -21,7 +21,22 @@ const ECONOMIC_EVENTS: Record<string, string[]> = {
   "2026-10-02": ["08:30"], "2026-10-14": ["08:30"], "2026-10-28": ["14:00"],
   "2026-11-06": ["08:30"], "2026-11-10": ["08:30"],
 };
+/**
+ * Dates ECONOMIC_EVENTS is known to be complete for. A session outside it is
+ * marked newsComplete: false, which (with newsFilter on, the default) blocks
+ * every entry that day as news_calendar_missing. Extend both from the official
+ * BLS and Fed calendars; never guess dates.
+ */
 const EVENTS_COVER = { start: "2026-05-25", end: "2026-11-30" };
+
+/** Names the sessions the economic calendar does not cover, or null when all are covered. */
+function calendarGapWarning(dates: string[]): string | null {
+  const uncovered = dates.filter((date) => date < EVENTS_COVER.start || date > EVENTS_COVER.end);
+  if (!uncovered.length) return null;
+  return `Economic calendar covers ${EVENTS_COVER.start}..${EVENTS_COVER.end} only; ${uncovered.length} session(s) ` +
+    `outside it (${uncovered[0]}..${uncovered.at(-1)}) are marked newsComplete=false, so with newsFilter on every entry ` +
+    `those days is blocked as news_calendar_missing. Add the real BLS/FOMC dates to ECONOMIC_EVENTS and extend EVENTS_COVER.`;
+}
 
 function eventTimes(date: string): number[] {
   return (ECONOMIC_EVENTS[date] ?? []).map((hm) => {
@@ -160,6 +175,8 @@ async function main() {
     const missing = pairs.flatMap((pair) => calendar
       .filter((day) => !hasDay(pair, day.date, mode === "alpaca" ? 0 : 570)).map((day) => `${pair.trade}/${pair.confirm} ${day.date}`));
     const symbols = [...new Set(pairs.flatMap((pair) => [pair.trade, pair.confirm]))].join(", ");
+    const calendarGap = calendarGapWarning(days.map((day) => day.date));
+    if (calendarGap) console.warn(`WARNING: ${calendarGap}`);
     input = {
       source: {
         kind: "historical",
@@ -172,6 +189,7 @@ async function main() {
           "Historical halt and short-sale-restriction status is unavailable; the traded fund is treated as shortable and unhalted. Missing prints still trip the stale-data gate.",
           "Fills are simulated as IOC market orders at the observed bid/ask plus 0.5 bp slippage and $0.005/share commission; no queue position or market impact.",
           "Economic calendar: BLS CPI and Employment Situation (08:30 ET) and FOMC statements (14:00 ET) confirmed on bls.gov and federalreserve.gov.",
+          ...(calendarGap ? [calendarGap] : []),
           ...(missing.length ? [`Sessions without a cached tape (pull failed or pending): ${missing.join(", ")}.`] : []),
         ],
       },

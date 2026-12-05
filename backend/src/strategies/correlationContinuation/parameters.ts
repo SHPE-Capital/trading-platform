@@ -60,6 +60,9 @@ export const continuationDefaults: ContinuationConfig = {
   liquidityFilter: true,
   volatilityFilter: true,
   allowShort: true,
+  // The spec's AI gate stays on by default: the "Ollama required" and "SPY + Ollama"
+  // experiments rely on it. Ollama itself is only called when the CLI is given
+  // `ollama`; otherwise entries use recorded assessments or fail closed.
   aiEnabled: true,
   aiConfidence: 75,
   aiTimeoutMs: 5_000,
