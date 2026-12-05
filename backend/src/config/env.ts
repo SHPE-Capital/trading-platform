@@ -230,6 +230,15 @@ export const env = {
   momentumIngestToken: optional("MOMENTUM_INGEST_TOKEN", ""),
   /** A weekly artifact whose decision cutoff is older than this is stale (entries disabled). */
   momentumArtifactMaxAgeHours: optionalNumber("MOMENTUM_ARTIFACT_MAX_AGE_HOURS", 216),
+  /** How often a trading runtime re-reads the weekly artifact and re-runs the session guard. */
+  momentumArtifactPollSeconds: optionalNumber("MOMENTUM_ARTIFACT_POLL_SECONDS", 60),
+
+  // Book-wide daily halt in the risk engine: new buys stop once equity falls this
+  // fraction below the session's opening equity, reset at each session open
+  // (which also makes the intraday drawdown check per session). 0 = off, the
+  // default, which leaves every strategy's behaviour as before. Momentum has its
+  // own halt from its weekly artifact (account.daily_halt_pct) either way.
+  riskDailyHaltPct: optionalNumber("RISK_DAILY_HALT_PCT", 0),
 
   // Feature flags
   enableLiveTrading: optionalBool("ENABLE_LIVE_TRADING", false),

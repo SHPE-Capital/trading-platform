@@ -296,3 +296,48 @@ describe('LiveRunCoordinator', () => {
     });
   });
 });
+
+describe('LiveRunCoordinator: changing a held run\'s symbols (momentum universe)', () => {
+  it('updates the strategy in place, subscribes the new and drops the unused, keeping shared ones', () => {
+    const { coordinator, deps } = setup();
+    const momentum = strategyOn([]);
+    coordinator.activate('m', momentum);
+    coordinator.activate('p', strategyOn(['SPY']));
+    deps.subscribe.mockClear();
+
+    expect(coordinator.setRunSymbols('m', momentum, ['AAPL', 'MSFT', 'SPY'])).toBe(true);
+    expect(momentum.config.symbols).toEqual(['AAPL', 'MSFT', 'SPY']);
+    expect(deps.subscribe).toHaveBeenCalledWith(['AAPL', 'MSFT']); // SPY is already streamed for p
+
+    coordinator.setRunSymbols('m', momentum, ['MSFT']);
+    expect(deps.unsubscribe).toHaveBeenCalledWith(['AAPL']); // SPY stays: p still uses it
+    expect(momentum.config.symbols).toEqual(['MSFT']);
+  });
+
+  it('refuses a run it does not hold and releases the latest set on stop', async () => {
+    const { coordinator, deps } = setup();
+    const momentum = strategyOn([]);
+    expect(coordinator.setRunSymbols('m', momentum, ['AAPL'])).toBe(false);
+    expect(deps.subscribe).not.toHaveBeenCalled();
+    coordinator.activate('m', momentum);
+    coordinator.setRunSymbols('m', momentum, ['AAPL']);
+    await coordinator.deactivate('m');
+    expect(deps.unsubscribe).toHaveBeenCalledWith(['AAPL']);
+  });
+
+  it('calls the lifecycle hooks on activate, deactivate, lease loss and release, and survives a throwing hook', async () => {
+    const onActivated = jest.fn(() => { throw new Error('hook bug'); });
+    const onDeactivated = jest.fn();
+    const { coordinator, deps } = setup();
+    Object.assign(deps, { onActivated, onDeactivated });
+    const s = strategyOn(['XOM']);
+    expect(() => coordinator.activate('a', s)).not.toThrow();
+    coordinator.activate('b', strategyOn(['CVX']));
+    coordinator.activate('c', strategyOn(['SPY']));
+    expect(onActivated).toHaveBeenCalledWith('a', s);
+    await coordinator.deactivate('a');
+    coordinator.forget('b');
+    await coordinator.releaseAll();
+    expect(onDeactivated.mock.calls.map((c) => c[0])).toEqual(['a', 'b', 'c']);
+  });
+});

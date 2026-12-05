@@ -31,6 +31,7 @@ const REQUIRED_RELATIONS = [
   "portfolio_snapshots", "pending_approvals", "proposal_timeline", "proposal_summaries",
   "member_contention_daily", "broker_accounts", "broker_fees", "broker_sync_state", "broker_drift",
   "signals", "ledger_run_positions", "run_snapshots", "strategy_run_stats", "run_events",
+  "momentum_audit_bars", "momentum_audit_events", "momentum_bar_corrections", "momentum_artifacts",
 ];
 
 const BACKEND_FUNCTIONS = [

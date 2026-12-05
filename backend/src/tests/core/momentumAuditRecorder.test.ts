@@ -6,6 +6,7 @@ import {
   type AuditBarRow,
   type AuditEventRow,
   type BarCorrectionRow,
+  orderChains,
 } from "../../core/live/momentumAuditRecorder";
 import type { TradingEvent } from "../../types/events";
 
@@ -100,5 +101,64 @@ describe("MomentumAuditRecorder", () => {
     const { recorder, pub } = setup();
     expect(() => pub({ type: "BAR_RECEIVED", payload: undefined })).not.toThrow();
     await recorder.flush();
+  });
+});
+
+describe("MomentumAuditRecorder in a shared runtime (track filter) and the dashboard chains", () => {
+  function tracked() {
+    const bars: AuditBarRow[] = [];
+    const events: AuditEventRow[] = [];
+    const recorder = new MomentumAuditRecorder(
+      {
+        runId: () => "run-m",
+        insertBars: async (r) => { bars.push(...r); },
+        insertEvents: async (r) => { events.push(...r); },
+        insertCorrections: async () => {},
+        track: { run: (id) => id === "run-m", symbol: (s) => s === "AAA" },
+      },
+      { flushMs: 1000, maxBuffered: 100, maxTracked: 100, recentLimit: 3 },
+    );
+    const bus = new EventBus();
+    recorder.attach(bus);
+    const pub = (e: Record<string, unknown>) => bus.publish({ id: "e", mode: "paper", ts: T0 + 1000, ...e } as unknown as TradingEvent);
+    return { recorder, pub, bars, events };
+  }
+
+  it("records only the momentum run's chain and streamed symbols", async () => {
+    const { recorder, pub, bars, events } = tracked();
+    pub({ type: "BAR_RECEIVED", payload: bar(1.5) });
+    pub({ type: "BAR_RECEIVED", payload: { ...bar(3), symbol: "XOM" } });
+    // Another strategy's chain on the same bus.
+    pub({ type: "STRATEGY_SIGNAL_CREATED", runKey: "run-p", signalId: "sig-p", payload: { id: "sig-p", symbol: "XOM", qty: 1 } });
+    pub({ type: "ORDER_INTENT_CREATED", payload: { id: "int-p", signalId: "sig-p", runId: "run-p", symbol: "XOM", qty: 1 } });
+    pub({ type: "ORDER_SUBMITTED", payload: { id: "ord-p", intentId: "int-p", runId: "run-p", symbol: "XOM", qty: 1 } });
+    pub({ type: "ORDER_FILLED", orderId: "ord-p", fill: { symbol: "XOM", qty: 1, price: 3 } });
+    // The momentum chain.
+    pub({ type: "STRATEGY_SIGNAL_CREATED", runKey: "run-m", signalId: "sig-m", payload: { id: "sig-m", symbol: "AAA", qty: 10 } });
+    pub({ type: "ORDER_INTENT_CREATED", payload: { id: "int-m", signalId: "sig-m", runId: "run-m", symbol: "AAA", qty: 10, side: "buy", orderType: "limit" } });
+    pub({ type: "ORDER_SUBMITTED", payload: { id: "ord-m", intentId: "int-m", signalId: "sig-m", runId: "run-m", symbol: "AAA", qty: 10 } });
+    pub({ type: "ORDER_FILLED", orderId: "ord-m", fill: { symbol: "AAA", qty: 10, price: 1.55 } });
+    await recorder.flush();
+    expect(bars.map((b) => b.symbol)).toEqual(["AAA"]);
+    expect(bars[0].run_id).toBe("run-m");
+    expect(events.map((e) => e.stage)).toEqual(["signal", "order_request", "submitted", "fill"]);
+    expect(events.every((e) => e.run_id === "run-m")).toBe(true);
+    expect(recorder.recentEvents().map((e) => e.stage)).toEqual(["order_request", "submitted", "fill"]); // recentLimit 3
+  });
+
+  it("orderChains groups rows per intent, newest first, with status", async () => {
+    const { pub, recorder } = tracked();
+    pub({ type: "STRATEGY_SIGNAL_CREATED", runKey: "run-m", signalId: "s1", payload: { id: "s1", symbol: "AAA", qty: 10, direction: "long", triggerLabel: "breakout_momentum_entry" } });
+    pub({ type: "ORDER_INTENT_CREATED", payload: { id: "i1", signalId: "s1", runId: "run-m", symbol: "AAA", qty: 10, side: "buy", orderType: "limit", limitPrice: 11.02 } });
+    pub({ type: "ORDER_SUBMITTED", payload: { id: "o1", intentId: "i1", signalId: "s1", runId: "run-m", symbol: "AAA", qty: 10 } });
+    pub({ type: "ORDER_FILLED", orderId: "o1", fill: { symbol: "AAA", qty: 10, price: 11 } });
+    pub({ type: "RISK_REJECTED", reason: "stale", failedCheck: "STALE_QUOTE", rejectedIntent: { id: "i2", runId: "run-m", symbol: "AAA", qty: 5, side: "sell" } });
+    const rows = (recorder as unknown as { events: { rows: AuditEventRow[] } }).events.rows;
+    const chains = orderChains(rows, "run-m", 10);
+    expect(chains.map((c) => [c.id, c.status, c.side])).toEqual([["i2", "rejected", "sell"], ["i1", "filled", "buy"]]);
+    expect(chains[1].audit.map((s) => s.stage)).toEqual(["signal", "order_request", "submitted", "fill"]);
+    expect(chains[1].audit[3].detail).toBe("10 @ 11");
+    expect(chains[0].audit[0].detail).toMatch(/STALE_QUOTE/);
+    expect(orderChains(rows, "other", 10)).toEqual([]);
   });
 });
