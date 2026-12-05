@@ -190,14 +190,18 @@ trading runtime (`runtime/momentum/momentumLiveRuntime.ts`, wired in `runtime/bo
   research fills are not quote-gated and live entries match them.
 - **Exits:** in the strategy on completed bars, sent as market `close_long`: initial stop,
   trailing stop, max hold, session exit (early closes from the Alpaca calendar), daily halt.
-  Positions found after a restart are adopted (current ATR, hold clock restarts) or closed if
-  no config is in force. **The P2-3 broker resting-stop machine is not wired** because the T4-2
+  Positions come from the strategy's own book (fills of its own orders only), never the
+  shared account book, so another strategy's shares are never managed or sold. After a restart
+  the run's positions are restored from its persisted fills and adopted (current ATR, hold
+  clock restarts; with no config in force they are held to the session exit). Held names and
+  symbols with working orders stay streamed whatever the artifact says. **The P2-3 broker resting-stop machine is not wired** because the T4-2
   broker spike never ran; bar exits lag up to a minute and do not protect against gaps.
-- **Daily halt:** `account.daily_halt_pct` on the strategy's share of equity, reset at each
-  session. The global RiskEngine `dailyHaltPct` plus session reset is opt-in
+- **Daily halt:** trips when the strategy's own P&L (realized + unrealized) since the session's
+  first bar reaches `account.daily_halt_pct` of the capital allocated to it (book equity x risk
+  budget share), reset at each session. Other strategies' P&L never counts. The global RiskEngine `dailyHaltPct` plus session reset is opt-in
   (`RISK_DAILY_HALT_PCT`, default off) so other strategies keep their behaviour.
-- **Session guard (P2-5):** checked on every poll against the run's own symbols; a failure
-  blocks entries and shows its reasons.
+- **Session guard (P2-5):** checked on every poll against the run's own symbols (broker open
+  orders in one `status=open` request); a failure blocks entries and shows its reasons.
 - **Audit (P2-6):** `MomentumAuditRecorder` writes `momentum_audit_bars`, `_events` and
   `momentum_bar_corrections` (migration 0020) in batches every 5 s, filtered to momentum runs
   and their symbols; failures retry and never block trading. No new migration was needed.
@@ -206,7 +210,7 @@ trading runtime (`runtime/momentum/momentumLiveRuntime.ts`, wired in `runtime/bo
 
 Open risks: live bars are IEX while warm-up history is SIP (RVOL and the liquidity cap see
 different volume), IEX's sparse bars, the 30-symbol stream shared with other strategies, and
-positions netted per symbol across strategies.
+the guard reconciling account-wide positions in the run's symbols.
 
 ### Not built
 

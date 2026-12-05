@@ -48,6 +48,8 @@ import {
 } from "../../core/live/sessionGuard";
 import type { IStrategy } from "../../strategies/base/strategy";
 import type { Bar } from "../../types/market";
+import type { SeedPosition } from "../../strategies/momentum/momentumBook";
+import type { OrderStateManager } from "../../core/state/orderState";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
@@ -78,6 +80,11 @@ export interface MomentumLiveRuntimeDeps {
   getInternalOpenOrders(): OrderSnapshot[];
   getDataStatus(): { connected: boolean; lastDataAtMs: number | null };
   getOrderConnectionStatus(): { connected: boolean };
+  /**
+   * The run's positions restored from its own persisted fills (RunBooks), and
+   * the order book, so a restarted run keeps managing and streaming what it holds.
+   */
+  getRunSeed?(runId: string): { positions: SeedPosition[]; orderState: OrderStateManager | null };
   /** Where a run's shadow records go; omitted, shadows are not run. */
   shadowSink?(runId: string): ShadowSignalSink;
   now(): number;
@@ -102,7 +109,7 @@ export interface MomentumRunStatus {
   symbols: string[];
   positions: {
     symbol: string; qty: number; entryPrice: number; lastPrice: number; stopPrice: number | null;
-    enteredAt: string; exitDueAt: string; trailing: boolean; adopted: boolean;
+    enteredAt: string; exitDueAt: string | null; trailing: boolean; adopted: boolean;
   }[];
   halt: { dayPnl: number; dayPnlPct: number; halted: boolean; haltPct: number | null };
   lastBarAt: string | null;
@@ -170,6 +177,17 @@ export class MomentumLiveRuntime {
     };
     state.guard = this.buildGuard(state);
     state.guard.markRestart();
+    if (this.deps.getRunSeed) {
+      try {
+        const seed = this.deps.getRunSeed(runId);
+        strategy.seedBook(seed.positions, seed.orderState);
+        if (seed.positions.length > 0) {
+          logger.info("momentum: restored the run's own positions", { runId, symbols: seed.positions.map((p) => p.symbol) });
+        }
+      } catch (err) {
+        logger.error("momentum: could not seed the run's positions; held names may not be managed", { runId, err: String(err) });
+      }
+    }
     // Fail closed: no entry until the guard has passed once for this process.
     strategy.setEntryGate(() => (state.guard.entriesAllowed() ? null : "session_guard"));
     this.runs.set(runId, state);
@@ -465,10 +483,10 @@ export class MomentumLiveRuntime {
   // Status
   // ------------------------------------------------------------------
 
-  /** Live state of the run trading `policy` (or the first momentum run). Null when none is held. */
+  /** Live state of the run trading `policy` (any momentum run without one). Null when no such run is held. */
   status(policy?: string): MomentumRunStatus | null {
     const states = [...this.runs.values()];
-    const state = (policy ? states.find((s) => s.strategy.momentumConfig.policy === policy) : undefined) ?? states[0];
+    const state = policy ? states.find((s) => s.strategy.momentumConfig.policy === policy) : states[0];
     if (!state) return null;
     const s = state.strategy;
     const guard = state.guard.lastDecision;
@@ -492,7 +510,7 @@ export class MomentumLiveRuntime {
       symbols: [...state.symbols],
       positions: s.tradeViews().map((t) => ({
         symbol: t.symbol, qty: t.qty, entryPrice: t.entryPrice, lastPrice: t.lastPrice, stopPrice: t.stopPrice,
-        enteredAt: iso(t.enteredAt), exitDueAt: iso(t.exitDueAt), trailing: t.trailing, adopted: t.adopted,
+        enteredAt: iso(t.enteredAt), exitDueAt: t.exitDueAt !== null ? iso(t.exitDueAt) : null, trailing: t.trailing, adopted: t.adopted,
       })),
       halt: { dayPnl: halt.dayPnl ?? 0, dayPnlPct: halt.dayPnlPct ?? 0, halted: halt.halted, haltPct: halt.haltPct },
       lastBarAt: s.lastBarAt !== null ? iso(s.lastBarAt) : null,

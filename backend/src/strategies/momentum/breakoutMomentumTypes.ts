@@ -185,7 +185,7 @@ export interface ExitPlan {
  */
 export type EntrySizer = (intent: EntryIntent) => number;
 
-export type MomentumExitReason = "initial_stop" | "trailing_stop" | "time_exit" | "session_exit" | "daily_halt" | "unmanaged";
+export type MomentumExitReason = "initial_stop" | "trailing_stop" | "time_exit" | "session_exit" | "daily_halt";
 
 /** A position the strategy opened (or adopted on restart) and is managing exits for. */
 export interface MomentumTradeView {
@@ -199,7 +199,7 @@ export interface MomentumTradeView {
   /** Unix ms the hold clock started (decision bar end, or first sighting after a restart). */
   enteredAt: number;
   /** Unix ms the max-hold exit is due. */
-  exitDueAt: number;
+  exitDueAt: number | null;
   /** Set once an exit order has been sent for the current bar. */
   exitReason: MomentumExitReason | null;
   /** True when the position was found on restart rather than opened by this instance. */

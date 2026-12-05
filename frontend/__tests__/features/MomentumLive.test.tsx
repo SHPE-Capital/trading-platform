@@ -113,6 +113,14 @@ describe("API snapshot", () => {
     expect(screen.getByText("No momentum run in the trading runtime")).toBeInTheDocument();
     expect(screen.getByText(/halt line —/)).toBeInTheDocument();
   });
+
+  it("shows a restored position with no hold limit as exiting at the session exit", () => {
+    const s = toSnapshot(statusBody());
+    s.positions = [{ ...s.positions[0], exitDueAt: null, stopPrice: null, adopted: true }];
+    render(<MomentumLiveView snapshot={s} now={new Date(s.asOf)} />);
+    expect(screen.getByText("at session exit")).toBeInTheDocument();
+    expect(screen.getByText("AAPL (adopted)")).toBeInTheDocument();
+  });
 });
 
 describe("MomentumPage", () => {

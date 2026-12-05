@@ -435,16 +435,18 @@ describe('engine adapter (evaluate)', () => {
     expect(day1('AAPL').map((b) => onBar(b)).every((s) => s === null)).toBe(true);
   });
 
-  it('a held position blocks entries and counts as entered today', () => {
-    const { onBar, portfolioState } = setup(artifact(BREAKOUT_ONLY));
+  it("a position of its own (restored) blocks entries and is managed; the account's other positions are not", () => {
+    const { onBar, strategy, portfolioState } = setup(artifact(BREAKOUT_ONLY));
     const b = day1('AAPL');
     b.slice(0, 5).forEach((x) => onBar(x));
+    // Another strategy's 10 AAPL in the shared account book: not momentum's.
     portfolioState.applyFill({
       id: 'f', orderId: 'o', symbol: 'AAPL', side: 'buy', qty: 10, price: 11, notional: 110, commission: 0,
       ts: b[5].ts, isoTs: b[5].isoTs,
     });
-    // No new entry; the position found (adopted) is managed instead: low 10 <= stop 11 - 1.5 x 0.5.
-    expect(onBar(b[5])).toMatchObject({ direction: 'close_long', qty: 10, meta: { exitReason: 'initial_stop', adopted: true } });
+    strategy.seedBook([{ symbol: 'AAPL', qty: 4, avgEntryPrice: 11 }], null);
+    // No new entry; its own 4 shares are managed: low 10 <= stop 11 - 1.5 x 0.5.
+    expect(onBar(b[5])).toMatchObject({ direction: 'close_long', qty: 4, meta: { exitReason: 'initial_stop', adopted: true } });
   });
 });
 

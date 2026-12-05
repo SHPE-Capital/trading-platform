@@ -69,6 +69,8 @@ import type { UniverseMember, WeeklyConfig } from "./weeklyConfig";
 import { WeeklyConfigManager, type ConfigResolution } from "./weeklyConfigLoader";
 import { allocateBatch } from "./batchAllocator";
 import type { Position } from "../../types/portfolio";
+import type { OrderStateManager } from "../../core/state/orderState";
+import { MomentumBook, type SeedPosition } from "./momentumBook";
 
 const NEW_YORK_CLOCK = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -169,10 +171,21 @@ interface Trade {
 
 interface HaltState {
   sessionDate: string | null;
+  /** Capital allocated to this run at the session's first bar (book equity x risk budget share). */
   startEquity: number | null;
+  /** startEquity plus this strategy's own P&L since then. */
   equity: number | null;
+  /** This strategy's own realized + unrealized P&L at the session's first bar. */
+  startPnl: number;
   halted: boolean;
 }
+
+/**
+ * Exit for a position of this run found after a restart while no weekly
+ * config is in force (so no artifact exit plan): held to this many minutes
+ * before the close, the research default session exit.
+ */
+const FALLBACK_SESSION_EXIT_MINUTES = 5;
 
 export class BreakoutMomentumStrategy extends BaseStrategy {
   readonly type: StrategyType = "momentum";
@@ -191,7 +204,9 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
   private readonly seenTs = new Map<string, number>();
   private resolvedParams: { key: string; params: BreakoutParams | null } | null = null;
   private readonly trades = new Map<string, Trade>();
-  private readonly halt: HaltState = { sessionDate: null, startEquity: null, equity: null, halted: false };
+  private readonly halt: HaltState = { sessionDate: null, startEquity: null, equity: null, startPnl: 0, halted: false };
+  /** This strategy's own positions and P&L (never another strategy's). */
+  private readonly book: MomentumBook;
   /** Live-only: returns why entries are blocked (session guard), or null to allow. */
   private entryGate: (() => string | null) | null = null;
   private sessionCloseOverride: { date: string; closeMinute: number } | null = null;
@@ -213,6 +228,16 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
     validateBreakoutMomentumConfig(momentumConfig);
     this.requestedSymbols = new Set(momentumConfig.symbols);
     this.manager.submit(momentumConfig.weeklyConfigArtifact);
+    this.book = new MomentumBook(this.id);
+  }
+
+  /**
+   * Restart hook: the run's positions restored from its own persisted fills
+   * (RunBooks), so held names stay managed and streamed. Fills of this
+   * strategy's orders already in `orderState` are not counted again.
+   */
+  seedBook(positions: readonly SeedPosition[], orderState: OrderStateManager | null): void {
+    this.book.seed(positions, orderState, nowMs());
   }
 
   /** Replaces the sizer (P1-5 hook). */
@@ -247,9 +272,11 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
     return cfg.universe.filter((u) => this.requestedSymbols.has(u.symbol));
   }
 
-  /** Symbols with a position or entry this instance must keep receiving bars for. */
+  /** Symbols with an own position, working order or unreconciled entry this instance must keep receiving bars for. */
   heldSymbols(): string[] {
     const out = new Set(this.trades.keys());
+    for (const p of this.book.positions()) out.add(p.symbol);
+    for (const sym of this.book.openOrderSymbols()) out.add(sym);
     for (const [sym, st] of this.states) if (st.pending !== null) out.add(sym);
     return [...out].sort();
   }
@@ -282,7 +309,7 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
       stopPrice: Number.isFinite(t.stop) ? t.stop : null,
       trailing: t.trailing,
       enteredAt: t.enteredAt,
-      exitDueAt: t.enteredAt + t.plan.maxHoldMinutes * BAR_MS,
+      exitDueAt: Number.isFinite(t.plan.maxHoldMinutes) ? t.enteredAt + t.plan.maxHoldMinutes * BAR_MS : null,
       exitReason: t.exitReason,
       adopted: t.adopted,
     }));
@@ -299,7 +326,7 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
       startEquity: h.startEquity,
       equity: h.equity,
       dayPnl,
-      dayPnlPct: dayPnl !== null && h.startEquity ? dayPnl / (h.startEquity * this.capitalShare()) : null,
+      dayPnlPct: dayPnl !== null && h.startEquity ? dayPnl / h.startEquity : null,
       halted: h.halted,
     };
   }
@@ -310,7 +337,7 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
   }
 
   private isFlat(): boolean {
-    if (this.trades.size > 0) return false;
+    if (this.trades.size > 0 || this.book.positions().length > 0 || this.book.openOrderSymbols().length > 0) return false;
     for (const st of this.states.values()) if (st.pending !== null) return false;
     return true;
   }
@@ -530,7 +557,10 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
     this.seenTs.set(symbol, bar.ts);
     this.lastBarTs = bar.ts;
 
-    const position = context.portfolioState.getPosition(symbol);
+    // Only this strategy's own fills: the shared book nets every strategy per symbol.
+    this.book.sync(context.orderState);
+    this.book.updatePrice(symbol, bar.close);
+    const position = this.book.position(symbol);
     const positionQty = position?.qty ?? 0;
     const local = localTime(bar.ts);
     const inSession = this.inSession(local);
@@ -575,21 +605,27 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
   }
 
   /**
-   * Daily halt (P2-4): latches for the session once equity (cash plus marked
-   * positions) is account.daily_halt_pct below the first in-session equity.
+   * Daily halt (P2-4): latches for the session once this strategy's own P&L
+   * since the session's first bar (realized + unrealized, from its own book)
+   * is account.daily_halt_pct of the capital allocated to it at that bar
+   * (book equity x risk budget share). Other strategies' P&L never counts.
    */
-  private updateHalt(sessionDate: string, equity: number): void {
+  private updateHalt(sessionDate: string, bookEquity: number): void {
     const h = this.halt;
+    const pnl = this.book.pnl();
     if (h.sessionDate !== sessionDate) {
       h.sessionDate = sessionDate;
-      h.startEquity = Number.isFinite(equity) && equity > 0 ? equity : null;
+      const allocated = bookEquity * this.capitalShare();
+      h.startEquity = Number.isFinite(allocated) && allocated > 0 ? allocated : null;
+      h.startPnl = pnl;
       h.halted = false;
     }
-    if (!Number.isFinite(equity)) return;
-    h.equity = equity;
+    if (h.startEquity === null) return;
+    h.equity = h.startEquity + (pnl - h.startPnl);
     const haltPct = this.manager.activeConfig?.account.daily_halt_pct;
-    if (h.halted || h.startEquity === null || !(haltPct !== undefined && haltPct > 0)) return;
-    if ((h.startEquity - equity) / (h.startEquity * this.capitalShare()) >= haltPct) h.halted = true;
+    if (h.halted || !(haltPct !== undefined && haltPct > 0)) return;
+    // The epsilon keeps a loss of exactly the halt line (in decimal) from missing it by float rounding.
+    if ((h.startPnl - pnl) / h.startEquity >= haltPct - 1e-12) h.halted = true;
   }
 
   /**
@@ -599,13 +635,6 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
    */
   private manageTrade(bar: Bar, local: LocalTime, position: Position, decision: BarDecision): StrategySignal | null {
     const t = this.tradeFor(bar, local, position, decision);
-    if (t === null) {
-      // Found on restart with no weekly config in force: nothing defines its exits, so close it.
-      return this.buildSignal({
-        symbol: bar.symbol, direction: "close_long", qty: position.qty, triggerValue: bar.close,
-        triggerLabel: "breakout_momentum_exit_unmanaged", meta: { exitReason: "unmanaged", adopted: true }, cancelWorkingOrders: true,
-      });
-    }
     t.qty = position.qty;
     t.lastPrice = bar.close;
     const barEnd = bar.ts + BAR_MS;
@@ -641,13 +670,13 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
   }
 
   /**
-   * The trade for a held symbol: opened from this instance's own entry, or
-   * adopted after a restart (exit plan from the config in force, ATR from the
-   * current indicators, hold clock from now; without an ATR there is no stop
-   * and only the time and session exits apply). Null when no config is in
-   * force to manage it: the caller then closes the position.
+   * The trade for a position in this strategy's own book: opened from this
+   * instance's entry, or this run's position restored after a restart (exit
+   * plan from the config in force, ATR from the current indicators, hold clock
+   * from now; without an ATR there is no stop and only the time and session
+   * exits apply). With no config in force it is held to the session exit only.
    */
-  private tradeFor(bar: Bar, local: LocalTime, position: Position, decision: BarDecision): Trade | null {
+  private tradeFor(bar: Bar, local: LocalTime, position: Position, decision: BarDecision): Trade {
     const existing = this.trades.get(bar.symbol);
     if (existing) return existing;
     const st = this.stateOf(bar.symbol);
@@ -661,18 +690,18 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
       enteredAt = own.barTs + BAR_MS;
     } else {
       const ex = this.manager.activeConfig?.account.exit;
-      if (!ex) return null;
       const current = decision.indicators?.atr ?? NaN;
-      atr = Number.isFinite(current) && current > 0 ? current : NaN;
+      atr = ex && Number.isFinite(current) && current > 0 ? current : NaN;
       const closeMinute = this.closeMinuteFor(local.date);
+      const sessionExit = ex?.session_exit_minutes_before_close ?? FALLBACK_SESSION_EXIT_MINUTES;
       plan = {
         entryAtr: atr,
-        initialStopAtr: ex.initial_stop_atr,
-        trailActivationAtr: ex.trail_activation_atr,
-        trailDistanceAtr: ex.trail_distance_atr,
-        maxHoldMinutes: ex.max_hold_minutes,
-        sessionExitMinutesBeforeClose: ex.session_exit_minutes_before_close,
-        sessionExitMinuteOfDay: closeMinute - ex.session_exit_minutes_before_close,
+        initialStopAtr: ex?.initial_stop_atr ?? Number.POSITIVE_INFINITY,
+        trailActivationAtr: ex?.trail_activation_atr ?? Number.POSITIVE_INFINITY,
+        trailDistanceAtr: ex?.trail_distance_atr ?? Number.POSITIVE_INFINITY,
+        maxHoldMinutes: ex?.max_hold_minutes ?? Number.POSITIVE_INFINITY,
+        sessionExitMinutesBeforeClose: sessionExit,
+        sessionExitMinuteOfDay: closeMinute - sessionExit,
       };
       enteredAt = bar.ts;
     }
@@ -697,11 +726,12 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
     const account = this.manager.activeConfig?.account;
     if (!account) return 0;
     const view = context.portfolioState.getRiskView();
+    const own = this.book.positions();
     let exposure = 0;
-    for (const t of this.trades.values()) exposure += Math.abs(t.qty * t.lastPrice);
+    for (const p of own) exposure += Math.abs(p.qty * p.currentPrice);
     let pending = 0;
     for (const [sym, st] of this.states) {
-      if (st.pending === null || this.trades.has(sym)) continue;
+      if (st.pending === null || this.book.position(sym)) continue;
       pending += 1;
       exposure += st.pendingNotional;
     }
@@ -711,7 +741,7 @@ export class BreakoutMomentumStrategy extends BaseStrategy {
         equity: view.equity * this.capitalShare(),
         cashFree: view.cash,
         exposureUsed: exposure,
-        openPositions: this.trades.size,
+        openPositions: own.length,
         pendingOrders: pending,
         enteredToday: new Set(),
       },
