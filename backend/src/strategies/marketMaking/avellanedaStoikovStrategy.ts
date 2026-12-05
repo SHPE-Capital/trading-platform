@@ -233,7 +233,11 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
     if (makerQuotes.length === 0) {
       if (this._debugEnabled) this._debug.noQuote++;
       this.state.lastQuoteTs = ts;
-      return null;
+      // Nothing to quote: pull the resting pair once on this transition, then stay silent
+      // until quoting resumes (same pattern as the kill switch).
+      if (!this.lastEmitted || this.lastEmitted.quotes.length === 0) return null;
+      this.lastEmitted = null;
+      return this._emitCancelOnlySignal(mid, sigma, inventory, suppression);
     }
 
     this.state.lastQuoteTs = ts;
@@ -457,6 +461,35 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
       triggerValue: sigma,
       triggerLabel: "as_kill_switch",
       // Pull every resting quote while the kill switch is active.
+      cancelWorkingOrders: true,
+      meta: meta as unknown as Record<string, unknown>,
+    });
+  }
+
+  /** One signal with no quotes that cancels this run's resting quotes on the symbol. */
+  private _emitCancelOnlySignal(
+    mid: number,
+    sigma: number,
+    inventory: number,
+    suppression: MakerQuotesMeta["suppression"] | undefined,
+  ): StrategySignal {
+    const meta: MakerQuotesMeta = {
+      kind: "maker_quotes",
+      makerQuotes: [],
+      timeInForce: "day",
+      reservationPrice: mid,
+      halfSpread: 0,
+      sigma,
+      inventory,
+      midPrice: mid,
+      suppression,
+    };
+    return this.buildSignal({
+      symbol: this.asConfig.symbol,
+      direction: "flat",
+      qty: 0,
+      triggerValue: inventory,
+      triggerLabel: "as_pull_quotes",
       cancelWorkingOrders: true,
       meta: meta as unknown as Record<string, unknown>,
     });

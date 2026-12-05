@@ -531,6 +531,33 @@ describe('request-rate control', () => {
     expect(s.evaluate(makeContext(100, portfolio))).not.toBeNull();
   });
 
+  it('pulls the resting quotes once when no side can be quoted, then stays silent until quoting resumes', () => {
+    // A $0.50 stock with a $1 half-spread: the bid is always <= 0, so only the ask is quoted.
+    const portfolio = new PortfolioStateManager(100_000);
+    const s = makeStrategy({ minHalfSpread: 1, maxHalfSpread: 2, inventoryLimit: 10 });
+    warmUp(s, [0.5, 0.51, 0.5, 0.51, 0.5]);
+    currentTs += 1000;
+    const askOnly = s.evaluate(makeContext(0.5, portfolio))!;
+    expect((askOnly.meta as unknown as MakerQuotesMeta).makerQuotes.map((q) => q.side)).toEqual(['sell']);
+    // Short at the cap: the ask is suppressed too, so nothing can be quoted.
+    setInventory(portfolio, -10);
+    currentTs += 1000;
+    const pull = s.evaluate(makeContext(0.5, portfolio))!;
+    expect(pull.cancelWorkingOrders).toBe(true);
+    expect(pull.triggerLabel).toBe('as_pull_quotes');
+    const meta = pull.meta as unknown as MakerQuotesMeta;
+    expect(meta.makerQuotes).toHaveLength(0);
+    expect(meta.suppression).toBe('inventory_cap_short');
+    for (let i = 0; i < 3; i++) {
+      currentTs += 1000;
+      expect(s.evaluate(makeContext(0.5, portfolio))).toBeNull();
+    }
+    // Back to flat: the ask comes back.
+    setInventory(portfolio, 10);
+    currentTs += 1000;
+    expect((s.evaluate(makeContext(0.5, portfolio))!.meta as unknown as MakerQuotesMeta).makerQuotes).toHaveLength(1);
+  });
+
   it('emits the kill-switch cancel once on entering the kill state, then resumes quoting after it clears', () => {
     const portfolio = new PortfolioStateManager(100_000);
     const s = makeStrategy({ inventoryLimit: 10, killSwitchInventoryMult: 1.5 });
