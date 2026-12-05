@@ -445,7 +445,11 @@ export class RiskEngine {
     return { failedCheck: "KILL_SWITCH", reason: "Global kill switch is active — all orders blocked" };
   }
 
-  /** Blocks new buys once equity is `dailyHaltPct` below session-start equity; sells always pass. */
+  /**
+   * Blocks new buys once equity is `dailyHaltPct` below session-start equity. Sells always
+   * pass, and so does a buy that only covers an existing short (qty <= |short position|),
+   * so a halted account can still get flat.
+   */
   private _checkDailyHalt(
     intent: OrderIntent,
     portfolio: PortfolioRiskView,
@@ -458,6 +462,8 @@ export class RiskEngine {
       if (fall >= limit) this.dailyHaltTripped = true;
     }
     if (!this.dailyHaltTripped) return null;
+    const held = portfolio.positions.find((p) => p.symbol === intent.symbol)?.qty ?? 0;
+    if (held < 0 && intent.qty <= -held) return null;   // buy-to-cover reduces risk
     return { failedCheck: "DAILY_HALT", reason: `Daily halt: equity fell at least ${(limit * 100).toFixed(2)}% from session start; new entries blocked` };
   }
 
