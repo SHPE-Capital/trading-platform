@@ -34,6 +34,11 @@ export class RunBooks {
     }
   }
 
+  /** A run's open positions (empty when it has no book). */
+  positions(runId: string): { symbol: string; qty: number; avgEntryPrice: number }[] {
+    return (this.books.get(runId)?.getAllPositions() ?? []).map((p) => ({ symbol: p.symbol, qty: p.qty, avgEntryPrice: p.avgEntryPrice }));
+  }
+
   has(runId: string): boolean {
     return this.books.has(runId);
   }

@@ -85,6 +85,11 @@ export class SimBroker implements IBroker {
     return { accountId: this.accountId, status: "ACTIVE", cash, equity, lastEquity: equity, buyingPower: Math.max(0, cash) };
   }
 
+  /** Orders of the last day not yet closed (the sim book closes its orders within seconds). */
+  async listOpenOrders(): Promise<BrokerOrder[]> {
+    return (await this.listOrders(Date.now() - 24 * 3_600_000)).filter((o) => o.closedAt === null);
+  }
+
   async listOrders(afterMs: number): Promise<BrokerOrder[]> {
     const out: BrokerOrder[] = [];
     for (let from = 0; ; from += READ_PAGE) {

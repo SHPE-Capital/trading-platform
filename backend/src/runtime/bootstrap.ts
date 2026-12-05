@@ -434,10 +434,13 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
       getSession: (d) => sessionCalendar.getSession(d),
       brokerAccount,
       getBrokerPositions: async () => (await broker.getPositions()).map((p) => ({ symbol: p.symbol, qty: p.qty })),
-      getBrokerOpenOrders: async () => (await broker.listOrders(nowMs() - 24 * 3_600_000))
+      // One request per check: listOrders pages through a day of history (Alpaca rate limit).
+      getBrokerOpenOrders: async () => (await broker.listOpenOrders())
         .filter((o) => o.closedAt === null && !TERMINAL_BROKER_STATUSES.has(o.status))
         .map((o) => ({ orderId: o.brokerOrderId, symbol: o.symbol })),
       getInternalPositions: () => portfolioState.getAllPositions().map((p) => ({ symbol: p.symbol, qty: p.qty })),
+      // Restored before activation (restorePositions), so an adopted run starts knowing what it holds.
+      getRunSeed: (runId) => ({ positions: runBooks.positions(runId), orderState }),
       // Orders not yet acknowledged have no broker id to compare; the next check sees them.
       getInternalOpenOrders: () => orderState.getOpenOrders()
         .filter((o) => !!o.brokerOrderId)

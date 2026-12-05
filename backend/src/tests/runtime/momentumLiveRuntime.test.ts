@@ -226,6 +226,60 @@ describe('session guard', () => {
   });
 });
 
+describe('restart: the run keeps what it holds', () => {
+  it('keeps restored positions streamed with no artifact, and exits them at the session exit', async () => {
+    const { runtime, symbolsByRun } = setup({
+      row: null,
+      over: { getRunSeed: () => ({ positions: [{ symbol: 'TSLA', qty: 3, avgEntryPrice: 200 }], orderState: null }) },
+    });
+    const s = strategy();
+    await attachAndRefresh(runtime, 'run-1', s);
+    expect(runtime.status()!.entriesBlocked?.code).toBe('no_artifact');
+    expect(symbolsByRun.get('run-1')).toEqual(['TSLA']);
+    const symbolState = new SymbolStateManager();
+    const portfolioState = new PortfolioStateManager(100_000);
+    const orderState = new OrderStateManager();
+    const run = (b: Bar) => {
+      symbolState.onBar(b);
+      return s.evaluate({ symbol: b.symbol, symbolState, portfolioState, orderState });
+    };
+    expect(run(bar('TSLA', 900, 201, 199, 200))).toBeNull();
+    expect(runtime.status()!.positions).toEqual([expect.objectContaining({ symbol: 'TSLA', qty: 3, adopted: true, exitDueAt: null })]);
+    expect(run(bar('TSLA', 954, 201, 199, 200))).toMatchObject({ direction: 'close_long', qty: 3, meta: { exitReason: 'session_exit' } });
+  });
+
+  it('keeps a held name subscribed after it falls out of the ranked universe', async () => {
+    const universe = ['AAA', 'BBB', 'CCC'].map((symbol, i) => ({ asset_id: `a-${i}`, symbol }));
+    const { runtime, deps, symbolsByRun } = setup({
+      row: artifact((a) => { a.universe = universe; }),
+      over: { getRunSeed: () => ({ positions: [{ symbol: 'CCC', qty: 1, avgEntryPrice: 1 }], orderState: null }) },
+    });
+    const dollar: Record<string, number> = { AAA: 50, BBB: 40, CCC: 1 };
+    deps.loadBars.mockImplementation(async (symbols: string[], _s: string, _e: string, tf: string) =>
+      tf === '1Day' ? symbols.map((sym) => ({ ...bar(sym, OPEN, 1, 1, 1), volume: dollar[sym] })) : []);
+    await attachAndRefresh(runtime, 'run-1', strategy({ maxSymbols: 2 }));
+    expect(symbolsByRun.get('run-1')).toEqual(['AAA', 'BBB', 'CCC']);
+  });
+
+  it('a seeding failure is logged and does not stop the run', async () => {
+    const { runtime } = setup({ over: { getRunSeed: () => { throw new Error('boom'); } } });
+    const error = jest.spyOn(logger, 'error');
+    await attachAndRefresh(runtime, 'run-1', strategy());
+    expect(runtime.isMomentumRun('run-1')).toBe(true);
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/could not seed/), expect.anything());
+  });
+});
+
+describe('status lookup', () => {
+  it('returns null for a policy no held run trades (no fallback to another run)', async () => {
+    const { runtime } = setup();
+    await attachAndRefresh(runtime, 'run-1', strategy({ policy: 'similarity' }));
+    expect(runtime.status('similarity')?.runId).toBe('run-1');
+    expect(runtime.status('uniform')).toBeNull();
+    expect(runtime.status()?.runId).toBe('run-1');
+  });
+});
+
 describe('shadows, detach, other strategies', () => {
   it('runs the other two policies signal-only when a live policy is set', async () => {
     const records: unknown[] = [];

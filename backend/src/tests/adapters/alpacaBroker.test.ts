@@ -27,6 +27,14 @@ describe("AlpacaBroker", () => {
     expect(String(fetchImpl.mock.calls[1][0])).toContain(encodeURIComponent(new Date(Date.parse(rawOrder(499).submitted_at) - 1).toISOString()));
   });
 
+  it("lists open orders in one request (session guard polls it every minute)", async () => {
+    const fetchImpl = jest.fn().mockResolvedValueOnce(json([rawOrder(1, { status: "new", filled_qty: "0", filled_at: null })]));
+    const orders = await new AlpacaBroker("A", "https://paper", { key: "k", secret: "s" }, fetchImpl).listOpenOrders();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(String(fetchImpl.mock.calls[0][0])).toContain("status=open");
+    expect(orders[0]).toMatchObject({ brokerOrderId: "alp-1", symbol: "TSLA", closedAt: null });
+  });
+
   it("maps fills, treating short sales as sells", async () => {
     const fetchImpl = jest.fn().mockResolvedValueOnce(json([
       { id: "act-1", order_id: "alp-1", symbol: "MU", side: "sell_short", qty: "2", price: "1069.8", transaction_time: "2026-10-07T14:00:01Z" },

@@ -314,6 +314,16 @@ describe('LiveRunCoordinator: changing a held run\'s symbols (momentum universe)
     expect(momentum.config.symbols).toEqual(['MSFT']);
   });
 
+  it("never edits the strategy's original symbols array (it may be the stored run config's)", () => {
+    const { coordinator } = setup();
+    const stored = ['AAPL'];
+    const momentum = { id: 'm', config: { symbols: stored } } as unknown as IStrategy;
+    coordinator.activate('m', momentum);
+    coordinator.setRunSymbols('m', momentum, ['MSFT', 'NVDA']);
+    expect(stored).toEqual(['AAPL']);
+    expect(momentum.config.symbols).toEqual(['MSFT', 'NVDA']);
+  });
+
   it('refuses a run it does not hold and releases the latest set on stop', async () => {
     const { coordinator, deps } = setup();
     const momentum = strategyOn([]);

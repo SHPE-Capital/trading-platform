@@ -121,7 +121,7 @@ export function MomentumLiveView({ snapshot, now }: { snapshot: MomentumLiveSnap
                     <td>{p.entryPrice.toFixed(2)}</td>
                     <td>{p.lastPrice.toFixed(2)}</td>
                     <td>{p.stopPrice === null ? "—" : `${p.stopPrice.toFixed(2)}${p.trailing ? " (trailing)" : ""}`}</td>
-                    <td>{left > 0 ? `${left} min` : "exit due"}</td>
+                    <td>{p.exitDueAt === null ? "at session exit" : left > 0 ? `${left} min` : "exit due"}</td>
                   </tr>
                 );
               })}

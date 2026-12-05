@@ -137,7 +137,7 @@ export class LiveRunCoordinator {
   /**
    * Replaces a held run's symbol set while it trades (a strategy whose universe
    * changes, e.g. momentum's weekly artifact). The strategy's config.symbols is
-   * updated in place, so the orchestrator routes the new symbols to it from the
+   * replaced (a new array), so the orchestrator routes the new symbols to it from the
    * next event on; the feed subscribes the new ones and drops those no held run
    * still uses. Call between events (a timer or promise callback), never from a
    * handler, so dispatch stays in order. Returns false if the run is not held.
@@ -149,7 +149,8 @@ export class LiveRunCoordinator {
     const others = new Set([...this.runSymbols.entries()].filter(([id]) => id !== runId).flatMap(([, s]) => s));
     const added = next.filter((s) => !prev.includes(s) && !others.has(s));
     const removed = prev.filter((s) => !next.includes(s) && !others.has(s));
-    strategy.config.symbols.splice(0, strategy.config.symbols.length, ...next);
+    // A fresh array, never the old one edited: it may be the stored run config's.
+    strategy.config.symbols = [...next];
     this.runSymbols.set(runId, next);
     if (added.length > 0) this.deps.subscribe(added);
     if (removed.length > 0) this.deps.unsubscribe(removed);

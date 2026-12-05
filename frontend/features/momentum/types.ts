@@ -45,7 +45,7 @@ export interface MomentumPosition {
   /** ISO timestamp of the entry. */
   enteredAt: string;
   /** ISO timestamp of the max-hold exit, when the runtime reports it. */
-  exitDueAt?: string;
+  exitDueAt?: string | null;
   trailing?: boolean;
   /** Found at the broker after a restart rather than opened by this run. */
   adopted?: boolean;

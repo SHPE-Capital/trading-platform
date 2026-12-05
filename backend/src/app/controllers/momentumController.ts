@@ -41,7 +41,7 @@ export interface MomentumRuntimeStatus {
   symbols: string[];
   positions: {
     symbol: string; qty: number; entryPrice: number; lastPrice: number; stopPrice: number | null; enteredAt: string;
-    exitDueAt?: string; trailing?: boolean; adopted?: boolean;
+    exitDueAt?: string | null; trailing?: boolean; adopted?: boolean;
   }[];
   halt: { dayPnl: number; dayPnlPct: number; halted: boolean; haltPct?: number | null };
   lastBarAt: string | null;

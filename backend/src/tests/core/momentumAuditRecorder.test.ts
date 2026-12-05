@@ -97,6 +97,37 @@ describe("MomentumAuditRecorder", () => {
     expect(events.map((e) => e.order_id)).toEqual(["b", "c"]);
   });
 
+  it("after repeated batch failures writes row by row and drops only the rows the database rejects", async () => {
+    const events: AuditEventRow[] = [];
+    const insertEvents = jest.fn(async (rows: AuditEventRow[]) => {
+      if (rows.some((r) => r.order_id === "bad")) throw new Error("violates check constraint");
+      events.push(...rows);
+    });
+    const recorder = new MomentumAuditRecorder(
+      { runId: "run-1", insertBars: async () => {}, insertEvents, insertCorrections: async () => {} },
+      { flushMs: 1000, maxBuffered: 100, maxTracked: 100 },
+    );
+    const bus = new EventBus();
+    recorder.attach(bus);
+    for (const id of ["a", "bad", "c"]) bus.publish({ id: "e", mode: "paper", ts: T0, type: "ORDER_REJECTED", orderId: id, reason: "x" } as unknown as TradingEvent);
+    for (let i = 0; i < 3; i++) await recorder.flush(); // three whole-batch attempts
+    expect(events).toHaveLength(0);
+    await recorder.flush(); // row by row
+    expect(events.map((e) => e.order_id)).toEqual(["a", "c"]);
+    insertEvents.mockClear();
+    await recorder.flush();
+    expect(insertEvents).not.toHaveBeenCalled(); // the bad row is gone, not retried forever
+  });
+
+  it("keeps every row when the row-by-row pass fails entirely (database down)", async () => {
+    const { recorder, pub, events, setFail } = setup({ failEvents: true });
+    for (const id of ["a", "b"]) pub({ type: "ORDER_REJECTED", orderId: id, reason: "x" });
+    for (let i = 0; i < 5; i++) await recorder.flush();
+    setFail(false);
+    await recorder.flush();
+    expect(events.map((e) => e.order_id)).toEqual(["a", "b"]);
+  });
+
   it("does not let one handler failure reach the bus caller", async () => {
     const { recorder, pub } = setup();
     expect(() => pub({ type: "BAR_RECEIVED", payload: undefined })).not.toThrow();
