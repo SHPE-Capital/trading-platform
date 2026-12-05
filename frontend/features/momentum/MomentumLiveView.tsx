@@ -13,28 +13,36 @@ const h2 = "text-sm font-semibold text-zinc-900 dark:text-zinc-50";
 const muted = "text-xs text-zinc-500 dark:text-zinc-400";
 
 export function MomentumLiveView({ snapshot, now }: { snapshot: MomentumLiveSnapshot; now: Date }) {
-  const { config, universe, entries, halt, positions, orders } = snapshot;
-  const stale = isArtifactStale(config, now);
+  const { config, universe, entries, halt, positions, orders, runtime } = snapshot;
+  const stale = config !== null && isArtifactStale(config, now);
   const usage = haltUsage(halt.dayPnlPct, halt.haltPct);
 
   return (
     <div className="flex flex-col gap-4">
       <section className={card} aria-label="Active configuration">
         <h2 className={h2}>Active weekly configuration</h2>
-        {config.noDeploymentReason ? (
+        {config === null ? (
           <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
-            No deployment this week: {config.noDeploymentReason}
+            No usable weekly configuration is in force{entries.reason ? `: ${entries.reason}` : "."}
           </p>
         ) : (
-          <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{describeConfig(config)}</p>
+          <>
+            {config.noDeploymentReason ? (
+              <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
+                No deployment this week: {config.noDeploymentReason}
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{describeConfig(config)}</p>
+            )}
+            <p className={`mt-2 ${muted}`}>
+              Config <span className="font-mono">{config.configId ?? "none"}</span> · active since week of {config.activationWeek} · exits after{" "}
+              {config.exit.maxHoldMinutes} min, initial stop {config.exit.initialStopAtr} ATR
+            </p>
+            <p className={`mt-1 text-xs ${stale ? "font-medium text-red-600 dark:text-red-400" : "text-zinc-500 dark:text-zinc-400"}`}>
+              {stale ? "Stale artifact" : "Artifact fresh"}: {artifactAgeHours(config, now).toFixed(1)}h old (limit {config.freshnessLimitHours}h)
+            </p>
+          </>
         )}
-        <p className={`mt-2 ${muted}`}>
-          Config <span className="font-mono">{config.configId}</span> · active since week of {config.activationWeek} · exits after{" "}
-          {config.exit.maxHoldMinutes} min, initial stop {config.exit.initialStopAtr} ATR
-        </p>
-        <p className={`mt-1 text-xs ${stale ? "font-medium text-red-600 dark:text-red-400" : "text-zinc-500 dark:text-zinc-400"}`}>
-          {stale ? "Stale artifact" : "Artifact fresh"}: {artifactAgeHours(config, now).toFixed(1)}h old (limit {config.freshnessLimitHours}h)
-        </p>
       </section>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -47,12 +55,22 @@ export function MomentumLiveView({ snapshot, now }: { snapshot: MomentumLiveSnap
           <p className={`mt-2 ${muted}`}>
             Last bar {snapshot.lastBarAt ? new Date(snapshot.lastBarAt).toLocaleTimeString() : "—"}
           </p>
+          <p className={`mt-1 ${muted}`}>
+            {runtime.connected
+              ? `Run active · session guard ${runtime.guardPassed === null ? "pending" : runtime.guardPassed ? "passed" : "failed"}`
+              : "No momentum run in the trading runtime"}
+          </p>
+          {runtime.shadows.length > 0 && (
+            <p className={`mt-1 ${muted}`}>
+              Shadows: {runtime.shadows.map((x) => `${x.policy} ${x.signals}`).join(", ")}
+            </p>
+          )}
         </section>
 
         <section className={card} aria-label="Daily PnL">
           <h2 className={h2}>Today&apos;s PnL</h2>
           <p className="mt-2 font-mono text-sm text-zinc-900 dark:text-zinc-50">
-            {money(halt.dayPnl)} ({pct(halt.dayPnlPct)})
+            {halt.dayPnl === null || halt.dayPnlPct === null ? "—" : `${money(halt.dayPnl)} (${pct(halt.dayPnlPct)})`}
           </p>
           <div
             role="progressbar"
@@ -65,7 +83,7 @@ export function MomentumLiveView({ snapshot, now }: { snapshot: MomentumLiveSnap
             <div className={`h-2 rounded ${halt.halted ? "bg-red-600" : "bg-amber-500"}`} style={{ width: `${usage * 100}%` }} />
           </div>
           <p className={`mt-1 ${muted}`}>
-            {halt.halted ? "HALTED" : "Trading"} · halt line -{pct(halt.haltPct)}
+            {halt.halted ? "HALTED" : "Trading"} · halt line {halt.haltPct === null ? "—" : `-${pct(halt.haltPct)}`}
           </p>
         </section>
 
@@ -76,6 +94,9 @@ export function MomentumLiveView({ snapshot, now }: { snapshot: MomentumLiveSnap
             {universe.sample.join(", ")}
             {universe.size > universe.sample.length ? ", …" : ""}
           </p>
+          {runtime.connected && (
+            <p className={`mt-1 ${muted}`}>Streaming {runtime.symbols.length} (most liquid first)</p>
+          )}
         </section>
       </div>
 
@@ -92,14 +113,14 @@ export function MomentumLiveView({ snapshot, now }: { snapshot: MomentumLiveSnap
             </thead>
             <tbody>
               {positions.map((p) => {
-                const left = minutesLeft(p, config.exit.maxHoldMinutes, now);
+                const left = minutesLeft(p, config?.exit.maxHoldMinutes ?? 0, now);
                 return (
                   <tr key={p.symbol} className="border-t border-zinc-100 dark:border-zinc-800">
-                    <td className="py-1 font-medium">{p.symbol}</td>
+                    <td className="py-1 font-medium">{p.symbol}{p.adopted ? " (adopted)" : ""}</td>
                     <td>{p.qty}</td>
                     <td>{p.entryPrice.toFixed(2)}</td>
                     <td>{p.lastPrice.toFixed(2)}</td>
-                    <td>{p.stopPrice.toFixed(2)}</td>
+                    <td>{p.stopPrice === null ? "—" : `${p.stopPrice.toFixed(2)}${p.trailing ? " (trailing)" : ""}`}</td>
                     <td>{left > 0 ? `${left} min` : "exit due"}</td>
                   </tr>
                 );

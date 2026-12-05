@@ -44,6 +44,9 @@ export const config = {
   /** WebSocket endpoint for live engine updates */
   wsBaseUrl: process.env.NEXT_PUBLIC_WS_BASE_URL ?? "ws://localhost:8080",
 
+  /** Momentum pages show mock data instead of calling the API (UI work without a backend). */
+  momentumMock: process.env.NEXT_PUBLIC_MOMENTUM_MOCK === "true",
+
   /** App name for display */
   appName: process.env.NEXT_PUBLIC_APP_NAME ?? "SHPE Capital Trading Platform",
 } as const;
