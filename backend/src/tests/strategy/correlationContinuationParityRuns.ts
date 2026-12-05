@@ -108,7 +108,7 @@ export const parityRuns: ParityRun[] = [
   { name: "shorts disabled", tape: () => [...setupTape({ short: true }), ...move(100.6, true), ...close(true)], config: { ...smallConfig, allowShort: false } },
   { name: "halted", tape: () => [...setupTape({ status: { halted: true } }), ...move(100.6), ...close()], config: smallConfig },
   { name: "no buying power", tape: () => [...setupTape({ status: { buyingPower: 0 } }), ...move(100.6), ...close()], config: smallConfig },
-  { name: "no status", tape: () => setupTape().filter((r) => r.kind !== "status").concat(move(100.6), close()), config: smallConfig },
+  { name: "no status", tape: (): TapeRecord[] => [...setupTape().filter((r) => r.kind !== "status"), ...move(100.6), ...close()], config: smallConfig },
   { name: "news calendar missing", tape: () => [...setupTape(), ...move(100.6), ...close()], config: smallConfig, calendar: [{ ...smallCalendar[0], newsComplete: false }] },
   { name: "news blackout", tape: () => [...setupTape(), ...move(100.6), ...close()], config: smallConfig, calendar: [{ ...smallCalendar[0], news: [at("10:05:00")] }] },
   { name: "news filter off", tape: () => [...setupTape(), ...move(100.6), ...close()], config: { ...smallConfig, newsFilter: false }, calendar: [{ ...smallCalendar[0], newsComplete: false }] },
