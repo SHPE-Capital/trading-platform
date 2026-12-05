@@ -177,6 +177,11 @@ export const env = {
   benchmarkSymbol: optional("BENCHMARK_SYMBOL", "SPY"),
   /** How often a trading runtime copies its broker's orders and fills into the ledger. */
   brokerSyncIntervalMs: optionalNumber("BROKER_SYNC_INTERVAL_MS", 60_000),
+  /**
+   * /ready answers 503 once the market-data stream has been down this long
+   * during the regular session (app/controllers/readinessController.ts).
+   */
+  readyMaxDisconnectMinutes: optionalNumber("READY_MAX_DISCONNECT_MINUTES", 5),
   /** Gap between ledger passes while the market is closed. */
   brokerSyncOffHoursIntervalMs: optionalNumber("BROKER_SYNC_OFF_HOURS_INTERVAL_MS", 900_000),
 
