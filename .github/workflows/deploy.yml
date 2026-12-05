@@ -90,8 +90,13 @@ jobs:
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: GHCR_TOKEN,GHCR_USER,IMAGE,SHA,DEPLOY_MODE
-          script_stop: true
+          # Not script_stop: drone-ssh implements it by inserting an exit-code
+          # check after every script line, which also fires inside the
+          # multi-line functions below (e.g. the first failed probe in
+          # wait_healthy would abort the deploy). set -e gives the same
+          # fail-fast at top level and leaves if/&&/|| conditions alone.
           script: |
+            set -e
             cd ~/app
             test -f .env || { echo "~/app/.env missing"; exit 1; }
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin

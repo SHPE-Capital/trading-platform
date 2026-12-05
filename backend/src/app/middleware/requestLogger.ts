@@ -13,7 +13,7 @@ import type { Request, Response, NextFunction } from "express";
 import { logger } from "../../utils/logger";
 
 /** Probed by the container healthcheck and uptime monitors; logged only when they fail. */
-const HEALTH_PATHS = new Set(["/health", "/api/system/health"]);
+const HEALTH_PATHS = new Set(["/health", "/ready", "/api/system/health"]);
 
 /**
  * Express middleware that logs each incoming request and its response status/duration.
