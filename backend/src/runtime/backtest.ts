@@ -15,6 +15,7 @@ import { BacktestEngine } from "../core/backtest/backtestEngine";
 import { BacktestLoader } from "../core/backtest/backtestLoader";
 import { getBarCache } from "../adapters/barCacheFactory";
 import { createTickSource } from "../adapters/alpaca/historicalData";
+import { fetchMarketCalendar } from "../adapters/alpaca/calendar";
 import { buildBacktestStrategies } from "../core/backtest/strategyFactory";
 import { STRATEGY_DEFINITIONS } from "../config/strategyDefaults";
 import { insertBacktestResult, insertBacktestOrders, insertBacktestFills } from "../adapters/supabase/repositories";
@@ -47,7 +48,7 @@ async function main(): Promise<void> {
     description: "Initial SPY/QQQ pairs backtest",
   };
 
-  const engine = new BacktestEngine(new BacktestLoader({ cache: getBarCache() }), { tickSource: createTickSource });
+  const engine = new BacktestEngine(new BacktestLoader({ cache: getBarCache() }), { tickSource: createTickSource, sessionCalendar: fetchMarketCalendar });
   const result = await engine.run(config, () => buildBacktestStrategies(config));
 
   logger.info("runtime/backtest: completed", {
