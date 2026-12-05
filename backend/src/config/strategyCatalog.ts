@@ -25,6 +25,7 @@ import type { MinuteReversalConfig } from "../strategies/minuteReversal/minuteRe
 import { beginnerReversalManifest } from "../strategies/beginnerReversal/manifest";
 import { breakoutMomentumManifest } from "../strategies/momentum/manifest";
 import { team3ReversalManifest } from "../strategies/team3Reversal/manifest";
+import { tutorialManifest } from "../strategies/jcavallin_tutorial/manifest";
 import { asProblem, type StrategyManifest } from "./strategyManifest";
 
 
@@ -97,6 +98,7 @@ export const STRATEGY_CATALOG: readonly StrategyManifest[] = [
   mcarrascoReversalManifest,
   breakoutMomentumManifest,
   team3ReversalManifest,
+  tutorialManifest,
 ];
 
 const seen = new Set<string>();
