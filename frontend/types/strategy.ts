@@ -9,9 +9,8 @@ import type { StrategyRunStats } from "./analytics";
 export type StrategyType =
   | "pairs_trading"
   | "momentum"
-  | "arbitrage"
   | "market_making"
-  | "neural_network"
+  | "market_making_imbalance"
   | "minute_reversal"
   | "beginner_reversal"
   | "tutorial"
