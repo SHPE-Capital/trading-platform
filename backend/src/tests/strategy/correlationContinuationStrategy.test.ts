@@ -146,6 +146,30 @@ describe("CorrelationContinuationStrategy (platform path)", () => {
     expect(strategy.roundTrips[0].pnl).toBeCloseTo(25 * (100.595 - 100.015) - 50 * 0.005, 6);
   });
 
+  it("manages an entry the broker acknowledged after the ack timeout and flattens it at the close", () => {
+    jest.spyOn(Date, "now").mockImplementation(() => at("10:01:30"));
+    setMarketContext({
+      sessionCloseAt: () => at("10:02:00"),
+      tradingStatus: () => ({ ts: at("10:00:40"), halted: false, shortable: true, shortRestricted: false, buyingPower: 1e5 }),
+    });
+    const { strategy, feed, signals, book, applyFills } = harness({}, { liveTape: true });
+    feed(setupTape());
+    const [entry] = signals;
+    // The submit is slow: no order exists for over 10 s, so the signal times out.
+    feed([quote("QQQ", "10:00:52", 100.02)]);
+    expect(strategy.hasPosition).toBe(false);
+    // The order then shows up and fills.
+    const order = book(entry, at("10:00:53"));
+    applyFills(order, [entry.qty], 100.015, at("10:00:53"));
+    feed([quote("QQQ", "10:00:54", 100.03)]);
+    expect(strategy.hasPosition).toBe(true);
+    expect(strategy.openQuantity).toBe(entry.qty);
+    // Its exits run: flat at the (early) session close.
+    feed([quote("QQQ", "10:01:00", 100.03)]);
+    expect(signals).toHaveLength(2);
+    expect(signals[1]).toMatchObject({ direction: "close_long", qty: entry.qty, triggerLabel: "session_close" });
+  });
+
   it("flattens at an early close the platform clock reports", () => {
     // Alpaca's clock says today's session closes at 10:02 ET.
     setMarketContext({ sessionCloseAt: () => at("10:02:00") });

@@ -381,10 +381,14 @@ export class CorrelationContinuationStrategy extends BaseStrategy {
   syncOrders(orderState: OrderStateManager | null = this.orderState, portfolio: PortfolioStateManager | null = this.portfolio): void {
     if (orderState) this.orderState = orderState;
     if (portfolio) this.portfolio = portfolio;
-    if (!this.outstanding || !this.orderState) {
+    if (!this.orderState || (!this.outstanding && !this.liveTape)) {
       this.reconcileExternalClose();
       return;
     }
+    // Live, every evaluation scans this strategy's unsettled orders, not only
+    // while a signal is outstanding: an order acknowledged after the ack
+    // timeout (a slow broker submit) still fills, and that fill must open or
+    // close the strategy's position so its exits keep running.
     let open = false;
     let found = false;
     for (const order of this.orderState.getAllOrders()) {
@@ -400,12 +404,16 @@ export class CorrelationContinuationStrategy extends BaseStrategy {
         open = true;
       }
     }
-    // A simulated order exists as soon as the signal is routed, so none means the
-    // risk engine refused it. Live, submission is asynchronous: wait a while.
-    if (!open && (found || !this.liveTape || this.clock - this.outstanding.since > ORDER_ACK_TIMEOUT_MS)) {
+    // A working order (including one that showed up after the timeout) blocks new signals.
+    if (open) {
+      this.outstanding ??= { since: this.clock };
+    } else if (this.outstanding && (found || !this.liveTape || this.clock - this.outstanding.since > ORDER_ACK_TIMEOUT_MS)) {
+      // A simulated order exists as soon as the signal is routed, so none means the
+      // risk engine refused it. Live, submission is asynchronous: wait a while.
+      // pendingEntry stays: it is the stop/target plan a late entry fill opens with.
       this.outstanding = null;
-      this.pendingEntry = null;
     }
+    if (!this.outstanding) this.reconcileExternalClose();
   }
 
   /** A fill the strategy did not order that reduces its position (the platform's kill-switch liquidation). */
