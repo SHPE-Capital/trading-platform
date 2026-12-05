@@ -146,6 +146,67 @@ describe("CorrelationContinuationStrategy (platform path)", () => {
     expect(strategy.roundTrips[0].pnl).toBeCloseTo(25 * (100.595 - 100.015) - 50 * 0.005, 6);
   });
 
+  it("manages an entry the broker acknowledged after the ack timeout and flattens it at the close", () => {
+    jest.spyOn(Date, "now").mockImplementation(() => at("10:01:30"));
+    setMarketContext({
+      sessionCloseAt: () => at("10:02:00"),
+      tradingStatus: () => ({ ts: at("10:00:40"), halted: false, shortable: true, shortRestricted: false, buyingPower: 1e5 }),
+    });
+    const { strategy, feed, signals, book, applyFills } = harness({}, { liveTape: true });
+    feed(setupTape());
+    const [entry] = signals;
+    // The submit is slow: no order exists for over 10 s, so the signal times out.
+    feed([quote("QQQ", "10:00:52", 100.02)]);
+    expect(strategy.hasPosition).toBe(false);
+    // The order then shows up and fills.
+    const order = book(entry, at("10:00:53"));
+    applyFills(order, [entry.qty], 100.015, at("10:00:53"));
+    feed([quote("QQQ", "10:00:54", 100.03)]);
+    expect(strategy.hasPosition).toBe(true);
+    expect(strategy.openQuantity).toBe(entry.qty);
+    // Its exits run: flat at the (early) session close.
+    feed([quote("QQQ", "10:01:00", 100.03)]);
+    expect(signals).toHaveLength(2);
+    expect(signals[1]).toMatchObject({ direction: "close_long", qty: entry.qty, triggerLabel: "session_close" });
+  });
+
+  it("blocks a second entry while a timed-out entry is still unacknowledged, until its order settles", () => {
+    jest.spyOn(Date, "now").mockImplementation(() => at("10:01:30"));
+    setMarketContext({ tradingStatus: () => ({ ts: at("10:00:40"), halted: false, shortable: true, shortRestricted: false, buyingPower: 1e5 }) });
+    const { strategy, feed, signals, book, orderState } = harness({}, { liveTape: true });
+    feed(setupTape());
+    const [entry] = signals;
+    feed([quote("QQQ", "10:00:52", 100.005)]); // ack timeout passes with no order
+    // A second setup shows up (fresh candidate key) while the first order may still reach the broker.
+    (strategy as unknown as { evaluations: Map<string, Set<string>> }).evaluations.clear();
+    feed([trade("SPY", "10:00:53", 100.35), trade("QQQ", "10:00:53", 100.005)]);
+    expect(signals).toHaveLength(1);
+    expect(strategy.gates).toMatchObject({ unacknowledged_order: 1 });
+    const blocked = () => (strategy as unknown as { unacked: unknown }).unacked !== null;
+    expect(blocked()).toBe(true);
+    // Exits are not held back meanwhile, and the block lifts once the order settles (here: appears, canceled unfilled).
+    const order = book(entry, at("10:00:55"));
+    feed([quote("QQQ", "10:00:55", 100.005)]);
+    expect(blocked()).toBe(true); // working: it is the outstanding order now
+    orderState.markCanceled(order.id);
+    feed([quote("QQQ", "10:00:56", 100.005)]);
+    expect(blocked()).toBe(false);
+  });
+
+  it("unblocks entries with a warning when no order ever appears within the grace period", () => {
+    jest.spyOn(Date, "now").mockImplementation(() => at("10:01:30"));
+    setMarketContext({ tradingStatus: () => ({ ts: at("10:00:40"), halted: false, shortable: true, shortRestricted: false, buyingPower: 1e5 }) });
+    const { strategy, feed } = harness({}, { liveTape: true });
+    const blocked = () => (strategy as unknown as { unacked: unknown }).unacked !== null;
+    feed(setupTape());
+    feed([quote("QQQ", "10:00:52", 100.005)]);
+    expect(blocked()).toBe(true);
+    feed([quote("QQQ", "10:02:30", 100.005)]);
+    expect(blocked()).toBe(true);
+    feed([quote("QQQ", "10:02:41", 100.005)]);
+    expect(blocked()).toBe(false);
+  });
+
   it("flattens at an early close the platform clock reports", () => {
     // Alpaca's clock says today's session closes at 10:02 ET.
     setMarketContext({ sessionCloseAt: () => at("10:02:00") });

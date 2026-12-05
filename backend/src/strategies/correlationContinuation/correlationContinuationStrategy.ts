@@ -97,6 +97,11 @@ export const EXCLUDED_TRADE_CONDITIONS: ReadonlySet<string> = new Set(["W", "4",
 const TERMINAL: ReadonlySet<Order["status"]> = new Set(["filled", "canceled", "expired", "rejected"]);
 /** Live only: a signal with no order after this long was rejected before submission. */
 const ORDER_ACK_TIMEOUT_MS = 10_000;
+/**
+ * Live only: after the ack timeout, entries stay blocked until the timed-out
+ * signal's order settles, or this long passes with no order ever appearing.
+ */
+const UNACKED_ENTRY_GRACE_MS = 120_000;
 
 function quoteIsValid(quote: Quote): boolean {
   return Number.isFinite(quote.bidPrice) && Number.isFinite(quote.askPrice) &&
@@ -162,6 +167,8 @@ export class CorrelationContinuationStrategy extends BaseStrategy {
   private position: OpenPosition | null = null;
   private pendingEntry: { distance: number; target: number } | null = null;
   private outstanding: { since: number } | null = null;
+  /** Live: a signal timed out with no order yet; no new entry may stack on it. */
+  private unacked: { since: number } | null = null;
   private readonly fillsSeen = new Map<string, number>();
   private readonly doneOrders = new Set<string>();
   private exitQuote: Quote | undefined;
@@ -381,12 +388,17 @@ export class CorrelationContinuationStrategy extends BaseStrategy {
   syncOrders(orderState: OrderStateManager | null = this.orderState, portfolio: PortfolioStateManager | null = this.portfolio): void {
     if (orderState) this.orderState = orderState;
     if (portfolio) this.portfolio = portfolio;
-    if (!this.outstanding || !this.orderState) {
+    if (!this.orderState || (!this.outstanding && !this.liveTape)) {
       this.reconcileExternalClose();
       return;
     }
+    // Live, every evaluation scans this strategy's unsettled orders, not only
+    // while a signal is outstanding: an order acknowledged after the ack
+    // timeout (a slow broker submit) still fills, and that fill must open or
+    // close the strategy's position so its exits keep running.
     let open = false;
     let found = false;
+    let settled = false;
     for (const order of this.orderState.getAllOrders()) {
       if (order.strategyId !== this.id || this.doneOrders.has(order.id)) continue;
       found = true;
@@ -395,17 +407,32 @@ export class CorrelationContinuationStrategy extends BaseStrategy {
       this.fillsSeen.set(order.id, order.fills.length);
       if (TERMINAL.has(order.status)) {
         this.doneOrders.add(order.id);
+        settled = true;
         this.fillsSeen.delete(order.id);
       } else {
         open = true;
       }
     }
-    // A simulated order exists as soon as the signal is routed, so none means the
-    // risk engine refused it. Live, submission is asynchronous: wait a while.
-    if (!open && (found || !this.liveTape || this.clock - this.outstanding.since > ORDER_ACK_TIMEOUT_MS)) {
+    // A working order (including one that showed up after the timeout) blocks new signals.
+    if (open) {
+      this.outstanding ??= { since: this.clock };
+    } else if (this.outstanding && (found || !this.liveTape || this.clock - this.outstanding.since > ORDER_ACK_TIMEOUT_MS)) {
+      // A simulated order exists as soon as the signal is routed, so none means the
+      // risk engine refused it. Live, submission is asynchronous: wait a while.
+      // pendingEntry stays: it is the stop/target plan a late entry fill opens with.
+      // Live with no order yet, exits may run again but entries stay blocked.
+      if (this.liveTape && !found) this.unacked ??= { since: this.outstanding.since };
       this.outstanding = null;
-      this.pendingEntry = null;
     }
+    if (this.unacked && (settled || this.clock - this.unacked.since > UNACKED_ENTRY_GRACE_MS)) {
+      if (!settled) {
+        logger.warn("CorrelationContinuation: no order ever appeared for a timed-out signal; entries unblocked", {
+          strategyId: this.id, symbol: this.tradeSymbol, signalAt: this.unacked.since,
+        });
+      }
+      this.unacked = null;
+    }
+    if (!this.outstanding) this.reconcileExternalClose();
   }
 
   /** A fill the strategy did not order that reduces its position (the platform's kill-switch liquidation). */
@@ -561,6 +588,8 @@ export class CorrelationContinuationStrategy extends BaseStrategy {
     if (this.evaluations.get(candidate.key)?.has("submitted")) return;
     // One order at a time: a previous signal's order has not settled yet.
     if (this.outstanding) return;
+    // A timed-out entry may still reach the broker; never stack a second one on it.
+    if (this.unacked) { this.reject(candidate, "unacknowledged_order"); return; }
     const quote = this.freshQuote(this.tradeSymbol);
     const status = this.tradingStatus();
     const blocked = this.entryGate(candidate, quote, session, status);
