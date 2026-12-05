@@ -24,6 +24,13 @@ import type { AvellanedaStoikovConfig } from "./avellanedaStoikovTypes";
 const PRESETS: readonly AvellanedaStoikovPreset[] = ["conservative", "balanced", "aggressive"];
 const ESTIMATORS = ["stddev_returns", "ewma_returns"];
 const DEFAULT_SYMBOL = "SPY";
+/**
+ * Floor on quoteRefreshMs for any config built from the catalog (trading and platform
+ * backtests alike, so both stay the same algorithm). Each re-quote is up to 2 cancels +
+ * 2 new limit orders on the shared Alpaca account; the class's own presets (500-2000 ms)
+ * are only for direct research use.
+ */
+export const MIN_QUOTE_REFRESH_MS = 5_000;
 
 /**
  * Builds the full config a saved config describes: defaults, then the optional
@@ -52,12 +59,17 @@ function asConfigFrom(config: Record<string, unknown>): AvellanedaStoikovConfig 
   if (rest.volEstimator !== undefined && !ESTIMATORS.includes(rest.volEstimator as string)) {
     throw new Error(`market_making: volEstimator must be one of ${ESTIMATORS.join(", ")}`);
   }
+  if (rest.quoteRefreshMs !== undefined && (rest.quoteRefreshMs as number) < MIN_QUOTE_REFRESH_MS) {
+    throw new Error(`market_making: quoteRefreshMs must be >= ${MIN_QUOTE_REFRESH_MS} (got ${String(rest.quoteRefreshMs)})`);
+  }
   // createAvellanedaStoikovConfig layers defaults + preset + overrides and validates the model parameters.
-  return createAvellanedaStoikovConfig(symbol, preset as AvellanedaStoikovPreset, {
+  const built = createAvellanedaStoikovConfig(symbol, preset as AvellanedaStoikovPreset, {
     ...(rest as Partial<AvellanedaStoikovConfig>),
     symbol,
     symbols: [symbol],
   });
+  // A preset's faster refresh never undercuts the floor.
+  return { ...built, quoteRefreshMs: Math.max(built.quoteRefreshMs, MIN_QUOTE_REFRESH_MS) };
 }
 
 export const avellanedaStoikovManifest: StrategyManifest = {
@@ -70,6 +82,7 @@ export const avellanedaStoikovManifest: StrategyManifest = {
   version: AvellanedaStoikovStrategy.VERSION,
   defaultConfig: {
     ...DEFAULT_AVELLANEDA_STOIKOV_CONFIG,
+    quoteRefreshMs: MIN_QUOTE_REFRESH_MS,
     symbol: DEFAULT_SYMBOL,
     symbols: [DEFAULT_SYMBOL],
     name: `Avellaneda-Stoikov: ${DEFAULT_SYMBOL}`,
@@ -85,7 +98,7 @@ export const avellanedaStoikovManifest: StrategyManifest = {
     { key: "inventoryLimit", label: "Inventory cap (shares)", kind: "number", min: 0, step: 10 },
     { key: "minHalfSpread", label: "Min half-spread ($)", kind: "number", min: 0, step: 0.01 },
     { key: "maxHalfSpread", label: "Max half-spread ($)", kind: "number", min: 0.01, step: 0.01 },
-    { key: "quoteRefreshMs", label: "Min ms between quotes", kind: "number", min: 0, step: 100 },
+    { key: "quoteRefreshMs", label: "Min ms between quotes", kind: "number", min: MIN_QUOTE_REFRESH_MS, step: 1000, hint: "At least 5000: each re-quote costs up to 4 broker requests" },
     { key: "killSwitchSigma", label: "Kill switch: per-bar volatility", kind: "number", min: 0, step: 0.01 },
     { key: "maxPositionSizeUsd", label: "Cap: $ per symbol", kind: "number", min: 1, step: 1000 },
   ],

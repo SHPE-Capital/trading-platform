@@ -42,6 +42,10 @@
  * one refresh interval. Every quote and kill-switch signal sets
  * cancelWorkingOrders, so the orchestrator cancels this run's resting
  * quotes on the symbol before placing the new pair (cancel-on-refresh).
+ * To keep broker request rates down, a refresh only re-quotes when a leg's
+ * price moved by at least one tick, a size changed, or inventory changed
+ * since the last emitted pair; the kill-switch cancel is emitted once, on
+ * the transition into the kill state, not on every refresh.
  * Queue-position modeling is still absent (see docs).
  *
  * Inputs:  EvaluationContext with symbol/portfolio state.
@@ -73,6 +77,10 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
   readonly type: StrategyType = "market_making";
 
   private readonly state: AvellanedaStoikovInternalState;
+  /** The pair (and inventory) last sent to the platform; null when nothing is resting. */
+  private lastEmitted: { quotes: MakerQuote[]; inventory: number } | null = null;
+  /** True from the kill-switch signal until the kill condition clears. */
+  private killActive = false;
 
   /** Debug counters; populated when BACKTEST_DEBUG=1 */
   private readonly _debugEnabled = process.env.BACKTEST_DEBUG === "1";
@@ -83,6 +91,7 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
     cooldownSuppressed: 0,
     killSwitchSuppressed: 0,
     twoSidedQuotes: 0,
+    unchangedSuppressed: 0,
     oneSidedQuotes: 0,
     noQuote: 0,
   };
@@ -160,10 +169,16 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
       Math.abs(inventory) >=
       this.asConfig.inventoryLimit * this.asConfig.killSwitchInventoryMult;
     if (sigma >= this.asConfig.killSwitchSigma || inventoryKill) {
-      this.state.killSwitchActivations++;
       if (this._debugEnabled) this._debug.killSwitchSuppressed++;
+      this.state.lastQuoteTs = ts;
+      // Cancel once on entering the kill state; later refreshes have nothing left to pull.
+      if (this.killActive) return null;
+      this.killActive = true;
+      this.lastEmitted = null;
+      this.state.killSwitchActivations++;
       return this._emitKillSwitchSignal(mid, sigma, inventory, ts);
     }
+    this.killActive = false;
 
     // Time-to-close as a fraction of horizonMs
     const ttc = this._timeToCloseFraction(ts);
@@ -222,6 +237,12 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
     }
 
     this.state.lastQuoteTs = ts;
+    // Same pair as the one resting (within a tick, same sizes, same inventory): keep it.
+    if (this._sameAsLastEmitted(makerQuotes, inventory)) {
+      if (this._debugEnabled) this._debug.unchangedSuppressed++;
+      return null;
+    }
+    this.lastEmitted = { quotes: makerQuotes, inventory };
     this.state.lastReservationPrice = reservationPrice;
     this.state.lastHalfSpread = halfSpread;
     this.state.lastSigma = sigma;
@@ -385,6 +406,18 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
   /** Snaps a price down to the nearest tick boundary (for bid quotes). */
   private _snapDown(price: number): number {
     return Math.floor(price / this.asConfig.tickSize) * this.asConfig.tickSize;
+  }
+
+  /** True when `quotes` would replace the resting pair with the same legs (each price within one tick). */
+  private _sameAsLastEmitted(quotes: MakerQuote[], inventory: number): boolean {
+    const last = this.lastEmitted;
+    if (!last || last.inventory !== inventory || last.quotes.length !== quotes.length) return false;
+    // A tolerance just under one tick absorbs floating-point noise from snapping.
+    const tick = this.asConfig.tickSize * (1 - 1e-6);
+    return quotes.every((q, i) => {
+      const p = last.quotes[i];
+      return p.side === q.side && p.qty === q.qty && Math.abs(p.price - q.price) < tick;
+    });
   }
 
   /** Snaps a price up to the nearest tick boundary (for ask quotes). */
