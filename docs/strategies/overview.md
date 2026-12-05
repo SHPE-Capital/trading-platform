@@ -275,10 +275,12 @@
   - to keep architecture clean, the model-training pipeline can be treated as a research module that outputs a deployable strategy configuration and trained weights
 ---
 
-### **Correlation Continuation (research only, not in the catalog)**
+### **Correlation Continuation (`correlation_continuation`, ready)**
 - **Status:**
-  - research code only: `backend/src/strategies/correlationContinuation/` plus the experiment runner `backend/src/runtime/correlationContinuation.ts`
-  - not registered in `backend/src/config/strategyCatalog.ts`, so it cannot be saved, backtested or started through the platform; the `correlation_continuation` strategy type is used only by the research runner's simulated signals
+  - `CorrelationContinuationStrategy` in `backend/src/strategies/correlationContinuation/`, registered in `backend/src/config/strategyCatalog.ts` as `ready` with a generic form
+  - decides on trades and quotes of both symbols; engine backtests replay historical ticks (`core/backtest/tickReplay.ts`), live runs use the runner's market-data subscription
+  - the research runner `backend/src/runtime/correlationContinuation.ts` drives the same class (AI/Ollama experiments stay CLI-only)
+  - platform details: [qqq-spy-correlation-continuation.md#platform-integration](qqq-spy-correlation-continuation.md#platform-integration)
   - results and how to rerun them: [qqq-spy-correlation-continuation.md](qqq-spy-correlation-continuation.md) and [correlation-continuation-status-report.md](correlation-continuation-status-report.md)
 
 - **Uses:**
