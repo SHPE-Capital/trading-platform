@@ -19,6 +19,7 @@ import { BACKTESTABLE_TYPES, buildBacktestStrategies } from '../../core/backtest
 import { BacktestEngine } from '../../core/backtest/backtestEngine';
 import type { BacktestLoader } from '../../core/backtest/backtestLoader';
 import { AvellanedaStoikovStrategy } from '../../strategies/marketMaking/avellanedaStoikovStrategy';
+import { MIN_QUOTE_REFRESH_MS } from '../../strategies/marketMaking/manifest';
 import { ImbalanceForecastStrategy } from '../../strategies/marketMaking/imbalanceForecastStrategy';
 import type { BacktestConfig } from '../../types/backtest';
 import type { Bar } from '../../types/market';
@@ -49,6 +50,14 @@ describe('market_making catalog entry (Avellaneda-Stoikov)', () => {
     });
   });
 
+  it('never refreshes faster than MIN_QUOTE_REFRESH_MS, even with a faster preset', () => {
+    expect(STRATEGY_DEFINITIONS.market_making.defaultConfig.quoteRefreshMs).toBe(MIN_QUOTE_REFRESH_MS);
+    const s = STRATEGY_FACTORY.market_making({ symbols: ['SPY'], preset: 'aggressive' }) as AvellanedaStoikovStrategy;
+    expect(s.asConfig.quoteRefreshMs).toBe(MIN_QUOTE_REFRESH_MS);
+    const slow = STRATEGY_FACTORY.market_making({ symbols: ['SPY'], quoteRefreshMs: 15_000 }) as AvellanedaStoikovStrategy;
+    expect(slow.asConfig.quoteRefreshMs).toBe(15_000);
+  });
+
   it.each([
     [{ symbols: ['SPY', 'QQQ'] }, /exactly one symbol/],
     [{ symbols: [''] }, /non-empty ticker/],
@@ -58,6 +67,7 @@ describe('market_making catalog entry (Avellaneda-Stoikov)', () => {
     [{ minHalfSpread: 0.5, maxHalfSpread: 0.1 }, /maxHalfSpread/],
     [{ baseOrderQty: 10, maxQuoteQty: 5 }, /maxQuoteQty/],
     [{ volEstimator: 'garch' }, /volEstimator/],
+    [{ quoteRefreshMs: 1_000 }, /quoteRefreshMs must be >= 5000/],
   ])('rejects %j at save time', (config, message) => {
     expect(configProblem('market_making', { symbols: ['SPY'], ...config })).toMatch(message);
   });
