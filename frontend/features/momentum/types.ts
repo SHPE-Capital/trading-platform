@@ -1,36 +1,31 @@
 /**
  * features/momentum/types.ts
  *
- * Shape of the momentum live page's data. This is the seam P3-1 fills: the
- * backend GET endpoints (active weekly config, live status) should return this
- * shape, or an adapter in dataSource.ts maps theirs onto it. Every tunable the
- * page displays (hold limit, halt line, grid parameters) arrives in the data
- * from the protocol config; the UI holds no strategy constants.
+ * Shape of the momentum live page's data: GET /api/momentum/status (served by
+ * the paper trading runtime that holds the momentum run) mapped by
+ * apiSource.ts. Every tunable the page displays (hold limit, halt line, grid
+ * parameters) arrives in the data from the weekly artifact; the UI holds no
+ * strategy constants.
  */
 
-export type MomentumPolicy = "similarity" | "recency" | "static";
+export type MomentumPolicy = "similarity" | "recency" | "uniform";
 
 export interface MomentumActiveConfig {
-  /** Protocol config id (hash) of the weekly selection. */
-  configId: string;
+  /** Protocol config id (hash) of the weekly selection; null on a no-deployment week. */
+  configId: string | null;
   policy: MomentumPolicy;
+  /** Signal components the selection uses, e.g. ["adx", "breakout"]. */
+  subset: string[];
+  /** Grid parameters keyed "<component>.<name>", e.g. "breakout.n". */
+  params: Record<string, number>;
   /** ISO date the config became active (Monday of the week). */
   activationWeek: string;
-  /** ISO timestamp the weekly artifact was produced. */
-  artifactCreatedAt: string;
-  /** Artifact older than this many hours is shown as stale. */
+  /** ISO timestamp of the calibration's data cutoff; freshness is measured from it. */
+  decisionCutoff: string;
+  /** Artifact older than this many hours is stale and opens no entries. */
   freshnessLimitHours: number;
   /** Set when the calibration chose not to deploy this week. */
   noDeploymentReason: string | null;
-  params: {
-    breakoutMinutes: number;
-    emaFast: number;
-    emaSlow: number;
-    rvolWindow: number;
-    rvolMin: number;
-    adxPeriod: number | null;
-    adxMin: number | null;
-  };
   exit: { maxHoldMinutes: number; initialStopAtr: number; sessionExitMinutesBeforeClose: number };
 }
 
@@ -45,13 +40,19 @@ export interface MomentumPosition {
   qty: number;
   entryPrice: number;
   lastPrice: number;
-  stopPrice: number;
-  /** ISO timestamp of the entry fill. */
+  /** Current stop (initial or trailed); null when the runtime has none for it. */
+  stopPrice: number | null;
+  /** ISO timestamp of the entry. */
   enteredAt: string;
+  /** ISO timestamp of the max-hold exit, when the runtime reports it. */
+  exitDueAt?: string;
+  trailing?: boolean;
+  /** Found at the broker after a restart rather than opened by this run. */
+  adopted?: boolean;
 }
 
 export interface MomentumOrderAuditStep {
-  /** e.g. signal, risk_check, order, fill, exit. */
+  /** e.g. signal, order_request, submitted, fill, risk_rejected. */
   stage: string;
   at: string;
   detail: string;
@@ -64,29 +65,42 @@ export interface MomentumOrder {
   qty: number;
   status: "filled" | "rejected" | "canceled" | "open";
   at: string;
-  /** Audit chain from P2-6: signal -> risk -> order -> fill. */
+  /** Audit chain (P2-6): signal -> order -> fill. */
   audit: MomentumOrderAuditStep[];
 }
 
+export interface MomentumRuntimeView {
+  /** Whether a momentum run is active in the runtime that answered. */
+  connected: boolean;
+  /** Symbols currently streamed for the run. */
+  symbols: string[];
+  /** Last session-guard result; null before the first check. */
+  guardPassed: boolean | null;
+  /** Signal-only shadow policies. */
+  shadows: { policy: string; signals: number }[];
+}
+
 export interface MomentumLiveSnapshot {
-  config: MomentumActiveConfig;
+  /** Null when no usable weekly artifact is in force. */
+  config: MomentumActiveConfig | null;
   universe: MomentumUniverse;
-  entries: { enabled: boolean; reason: string | null };
+  entries: { enabled: boolean; code: string | null; reason: string | null };
   halt: {
-    /** Day PnL as a fraction of start-of-day equity (negative = loss). */
-    dayPnlPct: number;
-    dayPnl: number;
+    /** Day PnL as a fraction of start-of-day equity (negative = loss); null without a run. */
+    dayPnlPct: number | null;
+    dayPnl: number | null;
     /** Halt triggers when dayPnlPct <= -haltPct (config account.daily_halt_pct). */
-    haltPct: number;
+    haltPct: number | null;
     halted: boolean;
   };
+  runtime: MomentumRuntimeView;
   positions: MomentumPosition[];
   orders: MomentumOrder[];
   lastBarAt: string | null;
   asOf: string;
 }
 
-/** Swap the mock for the P3-1 API client by implementing this. */
+/** Where the page gets its snapshot: the API (apiSource.ts) or the mock (tests, dev). */
 export interface MomentumDataSource {
   getLive(): Promise<MomentumLiveSnapshot>;
 }

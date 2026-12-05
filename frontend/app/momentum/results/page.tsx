@@ -1,13 +1,14 @@
 /**
  * app/momentum/results/page.tsx
  *
- * Momentum research results. Runs on mock data until P3-1's API lands: swap
- * `defaultResultsClient` in features/momentum/results/client.ts.
+ * Momentum research results: the uploaded E2 summary from
+ * GET /api/momentum/results/summary (features/momentum/results/client.ts).
  */
 
 "use client";
 
 import Link from "next/link";
+import { config } from "../../../config";
 import { MomentumResultsView } from "../../../features/momentum/results/MomentumResultsView";
 import { useMomentumResults } from "../../../features/momentum/results/useMomentumResults";
 
@@ -19,7 +20,7 @@ export default function MomentumResultsPage() {
       <header>
         <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Momentum research results</h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Similarity, Recency and Uniform policies over the forward period (mock data).{" "}
+          Similarity, Recency and Uniform policies over the forward period{config.momentumMock ? " (mock data)" : ""}.{" "}
           <Link href="/momentum" className="underline">Back to live status</Link>
         </p>
       </header>

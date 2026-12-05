@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { MomentumResultsView } from "../../features/momentum/results/MomentumResultsView";
 import { buildMockSummary } from "../../features/momentum/results/mockData";
 import { pairedExcludesZero, scale, chartLabel } from "../../features/momentum/results/format";
 import { useMomentumResults } from "../../features/momentum/results/useMomentumResults";
 import MomentumResultsPage from "../../app/momentum/results/page";
+import { createHttpResultsClient } from "../../features/momentum/results/client";
+
+const { apiGet } = vi.hoisted(() => ({ apiGet: vi.fn() }));
+vi.mock("../../services/api", () => ({ apiGet }));
 
 describe("results helpers", () => {
   it("detects whether the primary interval excludes zero", () => {
@@ -39,9 +43,18 @@ describe("MomentumResultsView", () => {
 });
 
 describe("MomentumResultsPage", () => {
-  it("loads the mock summary", async () => {
+  it("loads the summary from the API", async () => {
+    apiGet.mockResolvedValue(buildMockSummary());
     render(<MomentumResultsPage />);
+    expect(apiGet).toHaveBeenCalledWith("/momentum/results/summary");
     await waitFor(() => expect(screen.getByText("Policy comparison")).toBeInTheDocument());
+  });
+
+  it("shows the API's error, e.g. nothing uploaded yet", async () => {
+    apiGet.mockRejectedValue(new Error("No research results summary has been uploaded"));
+    await expect(createHttpResultsClient().getSummary()).rejects.toThrow(/No research results/);
+    render(<MomentumResultsPage />);
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("No research results summary has been uploaded"));
   });
 
   it("surfaces client failures", async () => {

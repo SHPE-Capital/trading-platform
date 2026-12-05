@@ -1,13 +1,14 @@
 /**
  * app/momentum/page.tsx
  *
- * Momentum live page. Runs on mock data until P3-1's API lands: swap the data
- * source passed to useMomentumLive (see features/momentum/types.ts).
+ * Momentum live page: GET /api/momentum/status from the trading runtime,
+ * refreshed every 30 s (features/momentum/useMomentumLive.ts).
  */
 
 "use client";
 
 import Link from "next/link";
+import { config } from "../../config";
 import { MomentumLiveView } from "../../features/momentum/MomentumLiveView";
 import { useMomentumLive } from "../../features/momentum/useMomentumLive";
 
@@ -20,7 +21,7 @@ export default function MomentumPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Momentum</h1>
           <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            Intraday momentum strategy: active weekly configuration, risk state and positions (mock data).
+            Intraday momentum strategy: active weekly configuration, risk state and positions{config.momentumMock ? " (mock data)" : ""}.
           </p>
         </div>
         <Link href="/momentum/results" className="text-xs font-medium text-zinc-600 underline dark:text-zinc-400">
