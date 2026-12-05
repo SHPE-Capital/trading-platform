@@ -10,10 +10,10 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { usePolling } from "./usePolling";
 import { fetchPortfolioSnapshot, fetchEquityCurve } from "../services/portfolioService";
-import { useWebSocket } from "./useWebSocket";
+import { useWsEvent } from "./useWsEvent";
 import type { EquityPoint, PortfolioSnapshot } from "../types/portfolio";
 
 interface PortfolioUpdatedMsg {
@@ -42,17 +42,13 @@ export function usePortfolio(pollIntervalMs = 30_000): UsePortfolioResult {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { lastMessage } = useWebSocket<PortfolioUpdatedMsg>("/ws/events");
-
-  useEffect(() => {
-    if (!lastMessage || lastMessage.type !== "PORTFOLIO_UPDATED") return;
-    const snap = lastMessage.payload;
+  useWsEvent<PortfolioUpdatedMsg>(["PORTFOLIO_UPDATED"], ({ payload: snap }) => {
     setSnapshot(snap);
     setEquityCurve((prev) => {
       if (prev.length > 0 && prev[prev.length - 1]?.ts === snap.ts) return prev;
       return [...prev, snap];
     });
-  }, [lastMessage]);
+  });
 
   const fetchSnapshot = useCallback(async () => {
     try {

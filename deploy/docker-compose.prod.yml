@@ -8,6 +8,18 @@
 #
 # real-trading is intentionally absent. Adding it is its own decision.
 # Backend ports bind to localhost only; Caddy is the sole public entry.
+#
+# Memory: the limits below are sized for a 2 GB instance (t4g.small) with a
+# 2 GB swap file (docs/guides/deployment.md). Each Node heap cap sits below its
+# container limit so a runaway process fails inside Node and restarts, and the
+# kernel's out-of-memory killer picks the worker first and paper trading last.
+#
+# Deploy mode (GitHub variable DEPLOY_MODE, written to .deploy.env by deploy.yml):
+#   full (default)  every service; run with --profile backtests
+#   lean            paper-trading and caddy only. api and backtest-worker sit in
+#                   the `backtests` profile and stay down; BACKTESTS_ENABLED=false
+#                   makes paper-trading refuse new backtests, and members run them
+#                   locally against the club database instead.
 
 x-backend: &backend
   image: ${IMAGE}:${IMAGE_TAG}
@@ -27,6 +39,7 @@ x-backend: &backend
 services:
   api:
     <<: *backend
+    profiles: ["backtests"]
     command: ["node", "dist/index.js"]
     environment:
       STRATEGY_POLICY_PROFILE: shared
@@ -34,8 +47,12 @@ services:
       APP_BUILD_SHA: ${IMAGE_TAG}
       APP_BUILD_DIRTY: "false"
       MARKET_DATA_DIR: /data/marketdata
+      NODE_OPTIONS: --max-old-space-size=256
     ports:
       - "127.0.0.1:8082:8082"
+    mem_limit: 384m
+    memswap_limit: 512m
+    oom_score_adj: 300
 
   paper-trading:
     <<: *backend
@@ -45,14 +62,21 @@ services:
     environment:
       STRATEGY_POLICY_PROFILE: shared
       PORT: "8080"
+      BACKTESTS_ENABLED: ${BACKTESTS_ENABLED:-true}
       APP_BUILD_SHA: ${IMAGE_TAG}
       APP_BUILD_DIRTY: "false"
       MARKET_DATA_DIR: /data/marketdata
+      NODE_OPTIONS: --max-old-space-size=512
     ports:
       - "127.0.0.1:8080:8080"
+    # Measured at ~200-260 MB with one strategy; the headroom is for more
+    # strategies and symbols. The kernel kills it last.
+    mem_limit: 768m
+    oom_score_adj: -500
 
   backtest-worker:
     <<: *backend
+    profiles: ["backtests"]
     command: ["node", "dist/runtime/backtestWorker.js"]
     environment:
       STRATEGY_POLICY_PROFILE: shared
@@ -83,8 +107,9 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    # Not api: it is absent in lean mode. Caddy resolves upstreams per request,
+    # so api.<domain> answers 502 there until the full mode brings api back.
     depends_on:
-      - api
       - paper-trading
 
 volumes:

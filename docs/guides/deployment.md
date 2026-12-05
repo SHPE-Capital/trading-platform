@@ -15,8 +15,10 @@ failure. Vercel deploys the frontend on its own from the same push.
    manual administration but blocks that workflow. The broad-SSH limitation and
    planned replacement are described under [Hardening](#hardening). Do not expose
    backend/database ports publicly.
-3. Disk of 20 GB or more. Run `uname -m`; if it prints `aarch64`, set the GitHub
-   variable `DEPLOY_PLATFORM=linux/arm64`.
+3. Instance: a 2 GB box is enough (t4g.small, "unlimited" CPU credits so paper
+   trading is never throttled). The memory limits in `deploy/docker-compose.prod.yml`
+   assume 2 GB plus the swap file below. Disk of 16 GB or more. Run `uname -m`; if it
+   prints `aarch64`, set the GitHub variable `DEPLOY_PLATFORM=linux/arm64`.
 4. DNS: A records `api.<domain>` and `paper.<domain>` to the Elastic IP. With no
    domain, use `<ip-with-dashes>.sslip.io` as `DOMAIN` and skip DNS.
 
@@ -25,7 +27,15 @@ Docker with the compose plugin installed, then:
 ```bash
 mkdir -p ~/app && cd ~/app
 nano .env && chmod 600 .env     # contents: deploy/server.env.example
+
+# 2 GB swap: headroom so a memory spike swaps instead of killing a process.
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
+Memory per container (`deploy/docker-compose.prod.yml`): api 384 MB (heap 256),
+paper-trading 768 MB (heap 512, killed last), backtest-worker 768 MB (heap 640,
+killed first). Check real use with `docker stats --no-stream` before shrinking the box.
 Append the deploy public key to `~/.ssh/authorized_keys`.
 
 ### Supabase
@@ -52,6 +62,7 @@ Append the deploy public key to `~/.ssh/authorized_keys`.
 - Generate a key: `ssh-keygen -t ed25519 -f deploy_key -N ""`. Public half goes on the server.
 - Secrets: `EC2_HOST` (Elastic IP), `EC2_SSH_KEY` (private key, including BEGIN/END lines).
 - Settings → Actions → General → Workflow permissions: read and write.
+- Optional variable `DEPLOY_MODE`: `full` (default) or `lean`; see [Lean mode](#lean-mode).
 
 ### Vercel
 Import the repo; Root Directory `frontend`; Production Branch `main`. Environment variables:
@@ -61,6 +72,8 @@ NEXT_PUBLIC_BACKTEST_API_BASE_URL=https://api.<DOMAIN>/api
 NEXT_PUBLIC_LIVE_API_BASE_URL=https://live.<DOMAIN>/api     # intentionally not served: live actions fail closed
 NEXT_PUBLIC_WS_BASE_URL=wss://paper.<DOMAIN>
 NEXT_PUBLIC_ENABLE_WEBSOCKET=true
+NEXT_PUBLIC_BACKTEST_QUOTE_FILLS=false                     # the server refuses quote-fill backtests
+NEXT_PUBLIC_BACKTESTS_ENABLED=true                         # false with DEPLOY_MODE=lean
 NEXT_PUBLIC_APP_NAME=SHPE Capital Trading Platform
 NEXT_PUBLIC_SUPABASE_URL=https://<project>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key only, never the service-role key>
@@ -83,6 +96,7 @@ $dc ps
 $dc logs -f paper-trading
 $dc up -d            # re-apply after editing .env
 ```
+- In lean mode add `--profile backtests` to `$dc` only when starting the worker by hand (below).
 - First deploy: Actions → Deploy → Run workflow.
 - Rollback: re-run Deploy on an older commit.
 - Health: `curl https://api.<DOMAIN>/health`, `curl https://paper.<DOMAIN>/health`.
@@ -90,6 +104,36 @@ $dc up -d            # re-apply after editing .env
   `run_events`, and `portfolio_snapshots`; use [broker ledger](../architecture/broker-ledger.md)
   for reconciliation/reporting. `event_logs` is not an automatically populated
   recording pipeline; see [replay limits](replay.md#recorded-event-playback-current-boundary).
+
+## Lean mode
+
+`DEPLOY_MODE=lean` (GitHub → Settings → Variables) runs only `paper-trading` and
+`caddy`. The `api` and `backtest-worker` containers sit in the `backtests` Compose
+profile and stay down, freeing about 1.1 GB of memory limits on a 2 GB box. Backtests
+never run inside `paper-trading`: the deploy writes `BACKTESTS_ENABLED=false`, and
+paper trading answers 503 to running, saving and comparing backtests. Saved
+backtests still open.
+
+To switch:
+1. Set the GitHub variable `DEPLOY_MODE=lean` and re-run Deploy. The roll-out
+   removes the `api` and `backtest-worker` containers and health-checks paper
+   trading only.
+2. In Vercel set `NEXT_PUBLIC_BACKTESTS_ENABLED=false` and redeploy the frontend.
+   The Backtest link and the run comparison buttons disappear.
+3. Back to full: `DEPLOY_MODE=full` (or delete the variable), re-run Deploy, and
+   set the Vercel variable back to `true`.
+
+**Approval evidence in lean mode.** Approvals still need a saved, completed
+backtest of the proposal's exact version on the deployed algorithm version, from
+a clean build. In lean mode it may come from any environment, so a member runs
+it on their own machine:
+- Check out the deployed commit with no uncommitted changes. The backend reads
+  the commit and the clean state from git; leave `APP_BUILD_SHA` and
+  `APP_BUILD_DIRTY` unset.
+- Point the local backend at the club Supabase project (the same `SUPABASE_URL`
+  and keys as production), run the backtest, and save it.
+- It then appears on the proposal and qualifies as evidence. A run from a tree
+  with uncommitted changes is rejected as "uncommitted build".
 
 ## Hardening
 

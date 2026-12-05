@@ -9,7 +9,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { usePolling } from "./usePolling";
 import {
   fetchBrokerAccount,
@@ -18,7 +18,7 @@ import {
   fetchBrokerPositions,
   type HistoryPeriod,
 } from "../services/brokerService";
-import { useWebSocket } from "./useWebSocket";
+import { useWsEvent } from "./useWsEvent";
 import type { BrokerAccount, BrokerHistoryPoint, BrokerPosition, DriftRow } from "../types/analytics";
 
 interface DriftMsg {
@@ -49,12 +49,9 @@ export function useBroker(period: HistoryPeriod = "1M", pollIntervalMs = 30_000)
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { lastMessage } = useWebSocket<DriftMsg>("/ws/events");
-  useEffect(() => {
-    if (lastMessage?.type !== "BROKER_DRIFT" || !lastMessage.rows) return;
-    const rows = lastMessage.rows;
-    queueMicrotask(() => setDrift(rows));
-  }, [lastMessage]);
+  useWsEvent<DriftMsg>(["BROKER_DRIFT"], ({ rows }) => {
+    if (rows) setDrift(rows);
+  });
 
   const onError = useCallback((err: unknown) => {
     const message = err instanceof Error ? err.message : "Failed to load the broker account";

@@ -71,6 +71,34 @@ export interface DriftStore {
   replaceDrift(account: string, rows: DriftRow[], checkedAt: number): Promise<void>;
 }
 
+/**
+ * A DriftStore that skips the write when an account's drift is unchanged and
+ * was written within `heartbeatMs`. The ledger checks every minute; rewriting
+ * identical rows (a delete and an insert) each time was pure database traffic.
+ * The heartbeat keeps `checked_at` fresh enough to show the check still runs.
+ */
+export class DedupDriftStore implements DriftStore {
+  private readonly written = new Map<string, { key: string; at: number }>();
+
+  constructor(private readonly inner: DriftStore, private readonly heartbeatMs = 60 * 60_000) {}
+
+  runPositions(account: string): Promise<RunPositionQty[]> {
+    return this.inner.runPositions(account);
+  }
+
+  runningRunIds(runIds: string[]): Promise<Set<string>> {
+    return this.inner.runningRunIds(runIds);
+  }
+
+  async replaceDrift(account: string, rows: DriftRow[], checkedAt: number): Promise<void> {
+    const key = JSON.stringify(rows);
+    const last = this.written.get(account);
+    if (last && last.key === key && checkedAt - last.at < this.heartbeatMs) return;
+    await this.inner.replaceDrift(account, rows, checkedAt);
+    this.written.set(account, { key, at: checkedAt });
+  }
+}
+
 export async function checkDrift(
   account: string,
   brokerPositions: PositionQty[],

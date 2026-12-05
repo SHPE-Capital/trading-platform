@@ -95,15 +95,22 @@ export interface AlpacaClock {
   next_close: string;
 }
 
+const MIN_REFRESH_MS = 60_000;
+const MAX_REFRESH_MS = 60 * 60_000;
+/** Refresh this long after the reported open/close, so Alpaca reports the new state. */
+const CHANGE_SLACK_MS = 5_000;
+
 export class AlpacaClockHours implements MarketHours {
   private open: boolean | null = null;
   /** Until when `open` holds: the next close while open, the next open while closed. */
   private validUntil = 0;
-  private timer: ReturnType<typeof setInterval> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private stopped = false;
 
   constructor(
     private readonly fetchClock: () => Promise<AlpacaClock>,
     private readonly fallback: MarketHours = regularSessionHours,
+    private readonly now: () => number = Date.now,
   ) {}
 
   isOpen(ts: number): boolean {
@@ -111,25 +118,47 @@ export class AlpacaClockHours implements MarketHours {
     return this.fallback.isOpen(ts);
   }
 
-  async refresh(): Promise<void> {
+  /** Asks Alpaca for the clock; returns whether it answered. */
+  async refresh(): Promise<boolean> {
     try {
       const clock = await this.fetchClock();
       this.open = clock.is_open;
       this.validUntil = new Date(clock.is_open ? clock.next_close : clock.next_open).getTime();
+      return true;
     } catch (err) {
       logger.warn("AlpacaClockHours: clock refresh failed — using the regular session", { err: String(err) });
+      return false;
     }
   }
 
-  /** Refreshes now, then every `intervalMs`. */
-  async start(intervalMs = 60_000): Promise<void> {
-    await this.refresh();
-    this.timer = setInterval(() => void this.refresh(), intervalMs);
-    this.timer.unref?.();
+  /**
+   * Delay until the next refresh: just after the reported open/close (the clock
+   * cannot change before then except for a rare early close, which the hourly
+   * check catches), at least a minute; a minute after a failure.
+   */
+  nextRefreshDelay(refreshed: boolean): number {
+    if (!refreshed || this.open === null) return MIN_REFRESH_MS;
+    const untilChange = this.validUntil - this.now() + CHANGE_SLACK_MS;
+    return Math.min(MAX_REFRESH_MS, Math.max(MIN_REFRESH_MS, untilChange));
+  }
+
+  /** Refreshes now, then again around each open and close (at most hourly apart). */
+  async start(): Promise<void> {
+    this.stopped = false;
+    this._schedule(await this.refresh());
   }
 
   stop(): void {
-    if (this.timer) clearInterval(this.timer);
+    this.stopped = true;
+    if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+  }
+
+  private _schedule(refreshed: boolean): void {
+    if (this.stopped) return;
+    this.timer = setTimeout(() => {
+      void this.refresh().then((ok) => this._schedule(ok));
+    }, this.nextRefreshDelay(refreshed));
+    this.timer.unref?.();
   }
 }

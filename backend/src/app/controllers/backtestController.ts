@@ -41,7 +41,7 @@ import { executionForConfig } from "../../core/execution/quoteFillModel";
 import { getStrategyVersionById } from "../../adapters/supabase/reviewRepositories";
 import { STRATEGY_DEFINITIONS, configProblem } from "../../config/strategyDefaults";
 import { logger } from "../../utils/logger";
-import { env } from "../../config/env";
+import { backtestsDisabledRefusal, quoteFillRefusal, rangeRefusal, type BacktestRefusal } from "./backtestPolicy";
 import { newId } from "../../utils/ids";
 import type { BacktestConfig } from "../../types/backtest";
 
@@ -66,7 +66,7 @@ function runFieldsProblem(body: Record<string, unknown>): string | null {
   const start = Date.parse(body.startDate);
   const end = Date.parse(body.endDate);
   if (!Number.isFinite(start) || !Number.isFinite(end)) return "startDate and endDate must be valid dates";
-  if (end < start) return "endDate must not be before startDate";
+  if (end <= start) return "endDate must be after startDate";
   if (body.initialCapital != null && !(isFiniteNumber(body.initialCapital) && body.initialCapital > 0)) {
     return "initialCapital must be a positive number";
   }
@@ -86,6 +86,13 @@ function runFieldsProblem(body: Record<string, unknown>): string | null {
     }
   }
   return null;
+}
+
+/** Sends `refusal` if there is one; true when the request was refused. */
+function refuse(res: Response, refusal: BacktestRefusal | null): boolean {
+  if (!refusal) return false;
+  res.status(refusal.status).json(refusal.body);
+  return true;
 }
 
 /**
@@ -148,6 +155,7 @@ export async function getBacktest(req: Request, res: Response): Promise<void> {
  */
 export async function saveBacktest(req: Request, res: Response): Promise<void> {
   const id = String(req.params.id);
+  if (refuse(res, backtestsDisabledRefusal())) return;
 
   try {
     if (await backtestResultExists(id)) {
@@ -211,6 +219,7 @@ export async function saveBacktest(req: Request, res: Response): Promise<void> {
 export async function runBacktest(req: Request, res: Response): Promise<void> {
   const { force, ...body } = req.body as Omit<BacktestConfig, "id"> & { force?: boolean };
 
+  if (refuse(res, backtestsDisabledRefusal())) return;
   if (!body.strategyConfig || !body.startDate || !body.endDate) {
     res.status(400).json({ error: "strategyConfig, startDate, and endDate are required" });
     return;
@@ -220,15 +229,7 @@ export async function runBacktest(req: Request, res: Response): Promise<void> {
     res.status(400).json({ error: fieldProblem });
     return;
   }
-  // Production caps the range so one member's run cannot hold the shared box for hours.
-  const spanMs = Date.parse(body.endDate) - Date.parse(body.startDate);
-  if (env.backtestMaxDays > 0 && spanMs > env.backtestMaxDays * 86_400_000) {
-    res.status(400).json({
-      error: `Backtests on this server can cover at most ${env.backtestMaxDays} days`,
-      detail: "Shorten the date range, or run the longer backtest locally.",
-    });
-    return;
-  }
+  if (refuse(res, rangeRefusal(Date.parse(body.startDate), Date.parse(body.endDate)))) return;
   if (!BACKTESTABLE_TYPES.has(body.strategyConfig.type)) {
     res.status(400).json({ error: `Backtesting is not supported for strategy type "${body.strategyConfig.type}"` });
     return;
@@ -280,13 +281,7 @@ export async function runBacktest(req: Request, res: Response): Promise<void> {
     res.status(400).json({ error: (err as Error).message });
     return;
   }
-  if (execution?.model === "quote" && !env.backtestAllowQuoteFills) {
-    res.status(400).json({
-      error: "Quote-fill backtests are disabled on this server",
-      detail: "Use bar fills here, or run quote-fill backtests locally.",
-    });
-    return;
-  }
+  if (refuse(res, quoteFillRefusal(execution))) return;
 
   // Resolve the algorithm version from the strategy class so the config key is
   // stable across requests regardless of what the frontend sends.

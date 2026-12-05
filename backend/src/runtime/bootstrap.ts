@@ -59,6 +59,7 @@ import { SimBroker } from "../adapters/sim/simBroker";
 import { JournaledExecutionSink } from "../core/execution/journaledExecution";
 import { BrokerSyncService } from "../core/ledger/brokerSync";
 import { LedgerMaintainer } from "../core/ledger/ledgerMaintainer";
+import { DedupDriftStore } from "../core/ledger/driftCheck";
 import {
   SupabaseLedgerStore,
   SupabaseOrderJournal,
@@ -70,14 +71,14 @@ import { RunBooks } from "../core/ledger/runBooks";
 import { SignalRecorder } from "../core/live/signalRecorder";
 import { EventRecorder, eventLogFor } from "../core/replay/eventRecorder";
 import { insertEventLog } from "../adapters/supabase/eventLogRepository";
-import { RunStatsService } from "../core/analytics/runStatsService";
+import { RunStatsService, selectRunsToRefresh } from "../core/analytics/runStatsService";
 import { allocatedCapital } from "../core/analytics/runPerformance";
 import {
   insertRunEvent,
   insertRunSnapshots,
   insertSignals,
   pruneSnapshots,
-  loadRunLedger,
+  loadRunStatsLedger,
   runIdsForOrders,
   setSignalOutcome,
   upsertRunStats,
@@ -289,20 +290,30 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   // Each run's own book (the shared one nets every strategy per symbol), and
   // its stats derived from the ledger.
   const runBooks = new RunBooks();
-  const runStats = new RunStatsService({ getRun: getStrategyRunById, loadLedger: loadRunLedger, upsert: upsertRunStats });
+  const runStats = new RunStatsService({ getRun: getStrategyRunById, loadLedger: loadRunStatsLedger, upsert: upsertRunStats });
   const runEvent = (runId: string, type: string, detail: string | null = null): void => {
     insertRunEvent(runId, type, detail).catch((err) => logger.warn("persistence: run event not recorded", { runId, type, err: String(err) }));
   };
   // Runs held at the last pass, so a run that just stopped gets one final refresh.
   let lastHeld: string[] = [];
+  // Runs with fills since their last stats refresh (a sim book's own fills never
+  // reach the ledger sync), and when each run was last refreshed.
+  const dirtyRuns = new Set<string>();
+  const statsRefreshedAt = new Map<string, number>();
+  // Assigned once the market clock exists, below; until then treat it as open.
+  let marketOpenAt = (_ts: number): boolean => true;
   const ledger = new LedgerMaintainer({
     broker,
     // A sim book writes its own fills; only a real broker needs copying from.
     sync: orderAdapter ? new BrokerSyncService(broker, ledgerStore, { isPaper }) : null,
-    driftStore: ledgerStore,
+    // Rewrites drift only when it changes (or hourly), not on every pass.
+    driftStore: new DedupDriftStore(ledgerStore),
     eventBus,
     mode,
     intervalMs: env.brokerSyncIntervalMs,
+    // Market clock, assigned below; scheduled passes slow down while it is closed.
+    isOpen: (ts) => marketOpenAt(ts),
+    offHoursIntervalMs: env.brokerSyncOffHoursIntervalMs,
     afterPass: async (positions, touchedOrderIds) => {
       const marks = new Map<string, number>();
       for (const p of positions) marks.set(p.symbol, p.currentPrice);
@@ -313,7 +324,19 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
       }
       const held = liveRuns.heldRuns();
       const touchedRuns = touchedOrderIds.length > 0 ? await runIdsForOrders(touchedOrderIds) : [];
-      await runStats.refresh([...held, ...lastHeld, ...touchedRuns], marks);
+      const now = nowMs();
+      const changed = [...dirtyRuns, ...touchedRuns];
+      dirtyRuns.clear();
+      const due = selectRunsToRefresh({
+        held, lastHeld, changed, lastRefreshAt: statsRefreshedAt, now, marketOpen: marketOpenAt(now),
+      });
+      const refreshed = new Set((due.length > 0 ? await runStats.refresh(due, marks) : []).map((s) => s.runId));
+      for (const runId of due) {
+        if (refreshed.has(runId)) statsRefreshedAt.set(runId, now);
+        else if (changed.includes(runId)) dirtyRuns.add(runId); // retry next pass
+      }
+      const heldNow = new Set(held);
+      for (const runId of statsRefreshedAt.keys()) if (!heldNow.has(runId)) statsRefreshedAt.delete(runId);
       lastHeld = held;
     },
   });
@@ -333,6 +356,7 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   }
   // The same hours the risk engine uses, so the data watchdog stays quiet when the market is closed.
   const sessionHours: MarketHours = clockHours ?? alwaysOpen;
+  marketOpenAt = (ts) => sessionHours.isOpen(ts);
 
   // What data this runtime receives, for /api/system/status and each run's record.
   const marketData = new MarketDataMonitor({
@@ -542,8 +566,10 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
     if (orderAdapter) {
       ledger.requestSoon();
     } else {
-      insertRuntimeFill(event.fill, order, brokerAccount, isPaper).catch((err) =>
-        logger.error("persistence: insertRuntimeFill failed", { err: String(err) }),
+      insertRuntimeFill(event.fill, order, brokerAccount, isPaper).then(
+        // Marked once the row exists, so the next stats refresh reads it.
+        () => { if (order?.runId) dirtyRuns.add(order.runId); },
+        (err) => logger.error("persistence: insertRuntimeFill failed", { err: String(err) }),
       );
     }
   };

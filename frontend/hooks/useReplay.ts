@@ -19,7 +19,7 @@ import {
   controlReplay,
   fetchReplayAttribution,
 } from "../services/replayService";
-import { useWebSocket } from "./useWebSocket";
+import { useWsEvent, useWsReadyState } from "./useWsEvent";
 import type {
   EventLogRecord,
   ReplayAttribution,
@@ -51,7 +51,7 @@ export function useReplay(): UseReplayResult {
   const [attribution, setAttribution] = useState<ReplayAttribution | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { lastMessage, readyState } = useWebSocket<{ type?: string }>("/ws/events");
+  const readyState = useWsReadyState();
 
   const fetchData = useCallback(async () => {
     try {
@@ -72,15 +72,13 @@ export function useReplay(): UseReplayResult {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   // Live progress from the replay runtime.
-  useEffect(() => {
-    if (lastMessage?.type !== "REPLAY_TICK") return;
-    const tick = lastMessage as ReplayTickEvent;
+  useWsEvent<ReplayTickEvent>(["REPLAY_TICK"], (tick) => {
     setSession((prev) =>
       prev && prev.id === tick.sessionId
         ? { ...prev, cursor: tick.cursor, totalEvents: tick.totalEvents, status: tick.status, speed: tick.speed, simulatedNow: tick.simulatedNow }
         : prev,
     );
-  }, [lastMessage]);
+  });
 
   // Fallback when the socket is not open: poll while playing.
   const isPlaying = session?.status === "playing";

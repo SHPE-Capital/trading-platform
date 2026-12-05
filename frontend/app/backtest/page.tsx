@@ -18,6 +18,7 @@ import PnLChart from "../../components/charts/PnLChart";
 import { useBacktest, type QueueStatus } from "../../hooks/useBacktest";
 import { useEffect, useRef, useState } from "react";
 import type { BacktestConfig } from "../../types/api";
+import { config } from "../../config";
 
 /** A job still queued after this long probably has no worker to run it. */
 const STUCK_QUEUE_MS = 15_000;
@@ -45,6 +46,20 @@ function QueueNotice({ status, queuedAt }: { status: QueueStatus | null; queuedA
           {" "}(<code className="font-mono">npm run dev</code> starts it too).
         </p>
       )}
+    </div>
+  );
+}
+
+/** Shown instead of the form when this server runs no backtests (lean deploy). */
+function BacktestsOffNotice() {
+  return (
+    <div className="rounded-md border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+      <p className="font-medium">This server does not run backtests.</p>
+      <p className="mt-1">
+        Run them locally (<code className="font-mono">npm run dev</code> in <code className="font-mono">backend/</code>,
+        pointed at the club database, from committed code) and save the result. Saved backtests open here from their
+        links and count as approval evidence.
+      </p>
     </div>
   );
 }
@@ -81,6 +96,9 @@ export default function BacktestPage() {
   };
 
   const showComparison = !isRunning && !!selectedResult && !!previousResult;
+  const canRun = config.backtestsEnabled;
+  const onRerun = canRun ? handleRerun : undefined;
+  const onSave = canRun ? handleSave : undefined;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -95,7 +113,7 @@ export default function BacktestPage() {
           <h2 className="mb-3 text-sm font-semibold text-zinc-500 uppercase tracking-wide">
             Configuration
           </h2>
-          <BacktestForm onSubmit={handleRun} isLoading={isRunning} />
+          {canRun ? <BacktestForm onSubmit={handleRun} isLoading={isRunning} /> : <BacktestsOffNotice />}
         </div>
 
         {/* Results */}
@@ -142,14 +160,14 @@ export default function BacktestPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">Previous</p>
-                  <BacktestResults result={previousResult} onSave={handleSave} isSaving={isSaving} showChart={false} />
+                  <BacktestResults result={previousResult} onSave={onSave} isSaving={isSaving} showChart={false} />
                 </div>
                 <div className="rounded-lg border border-blue-200 p-4 dark:border-blue-900">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-blue-500">New run</p>
                   <BacktestResults
                     result={selectedResult}
-                    onRerun={handleRerun}
-                    onSave={handleSave}
+                    onRerun={onRerun}
+                    onSave={onSave}
                     isSaving={isSaving}
                     showChart={false}
                   />
@@ -164,12 +182,12 @@ export default function BacktestPage() {
 
           {/* Single result (no comparison) */}
           {!isRunning && selectedResult && !previousResult && (
-            <BacktestResults result={selectedResult} onRerun={handleRerun} onSave={handleSave} isSaving={isSaving} />
+            <BacktestResults result={selectedResult} onRerun={onRerun} onSave={onSave} isSaving={isSaving} />
           )}
 
           {!isRunning && !selectedResult && !error && (
             <p className="text-sm text-zinc-400">
-              Configure a backtest on the left and click Run.
+              {canRun ? "Configure a backtest on the left and click Run." : "Open a saved backtest from its link to see it here."}
             </p>
           )}
         </div>

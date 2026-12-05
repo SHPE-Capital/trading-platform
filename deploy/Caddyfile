@@ -2,16 +2,21 @@
 # DOMAIN comes from .env on the server (e.g. example.com, or 1-2-3-4.sslip.io
 # when you have no domain yet). Each backend process gets its own subdomain
 # because the frontend addresses them as three independent API bases.
-# Websocket upgrades pass through reverse_proxy untouched.
+# Websocket upgrades pass through reverse_proxy untouched. `encode` compresses
+# JSON responses (reports, fills, histories) for clients that accept it; Caddy
+# does the work, not Node.
 
 api.{$DOMAIN} {
+	encode zstd gzip
 	reverse_proxy api:8082
 }
 
 paper.{$DOMAIN} {
+	encode zstd gzip
 	reverse_proxy paper-trading:8080
 }
 
 # live.{$DOMAIN} {
+# 	encode zstd gzip
 # 	reverse_proxy real-trading:8081
 # }

@@ -15,6 +15,7 @@ jest.mock('../../config/env', () => ({
     supabaseUrl: 'https://test.supabase.co',
     backtestMaxDays: 0,
     backtestAllowQuoteFills: true,
+    backtestsEnabled: true,
     supabaseAnonKey: 'test-anon',
     supabaseServiceRoleKey: 'test-service',
     alpacaApiKey: 'test-key',
@@ -49,6 +50,7 @@ import {
   runBacktest,
   saveBacktest,
 } from '../../app/controllers/backtestController';
+import { env } from '../../config/env';
 import type { BacktestResult, BacktestConfig } from '../../types/backtest';
 import type { BacktestJob } from '../../types/backtestJob';
 import type { AuthenticatedUser } from '../../types/review';
@@ -307,6 +309,26 @@ describe('runBacktest', () => {
     const res = mockRes();
     await runBacktest(mockReq({ body: validBody }), res);
     expect(res.status).toHaveBeenCalledWith(500);
+  });
+});
+
+describe('lean deploy (BACKTESTS_ENABLED=false)', () => {
+  const flags = env as unknown as { backtestsEnabled: boolean };
+  beforeEach(() => { flags.backtestsEnabled = false; });
+  afterEach(() => { flags.backtestsEnabled = true; });
+
+  it('refuses to queue or save a backtest with 503 and says to run it locally', async () => {
+    const run = mockRes();
+    await runBacktest(mockReq({ body: validBody }), run);
+    expect(run.status).toHaveBeenCalledWith(503);
+    expect(run.json.mock.calls[0][0]).toMatchObject({ error: 'Backtests are disabled on this server' });
+    expect(run.json.mock.calls[0][0].detail).toContain('locally');
+
+    const save = mockRes();
+    await saveBacktest(mockReq({ params: { id: 'job-save' }, user: TEST_USER } as never), save);
+    expect(save.status).toHaveBeenCalledWith(503);
+    expect(mockEnqueue).not.toHaveBeenCalled();
+    expect(mockInsertResult).not.toHaveBeenCalled();
   });
 });
 

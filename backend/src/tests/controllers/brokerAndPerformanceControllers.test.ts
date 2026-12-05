@@ -26,6 +26,7 @@ import * as analytics from "../../adapters/supabase/analyticsRepository";
 import { getBrokerAccount, getBrokerHistory, getBrokerDrift } from "../../app/controllers/brokerController";
 import { compareRunWithBacktest, getRunPerformance, getStrategyPerformance } from "../../app/controllers/performanceController";
 import * as jobs from "../../adapters/supabase/backtestJobRepository";
+import { env } from "../../config/env";
 
 function mockRes() {
   const res = { json: jest.fn(), status: jest.fn() };
@@ -129,6 +130,43 @@ describe("compareRunWithBacktest", () => {
       strategyConfig: { type: "pairs_trading", symbols: ["SPY", "QQQ"] },
     });
     expect(repos.updateStrategyRun).toHaveBeenCalledWith("run-p", { meta: { compareBacktestId: config.id } });
+  });
+
+  describe("server backtest rules", () => {
+    const flags = env as unknown as { backtestsEnabled: boolean; backtestMaxDays: number; backtestAllowQuoteFills: boolean };
+    const saved = { ...flags };
+    afterEach(() => Object.assign(flags, {
+      backtestsEnabled: saved.backtestsEnabled, backtestMaxDays: saved.backtestMaxDays, backtestAllowQuoteFills: saved.backtestAllowQuoteFills,
+    }));
+
+    it("refuses a new comparison on a lean deploy but still returns an existing one", async () => {
+      flags.backtestsEnabled = false;
+      (repos.getStrategyRunById as jest.Mock).mockResolvedValue(pairsRun);
+      const res = mockRes();
+      await compareRunWithBacktest(postReq("run-p"), res);
+      expect(res.status).toHaveBeenCalledWith(503);
+      expect(jobs.enqueueBacktestJob).not.toHaveBeenCalled();
+
+      (repos.getStrategyRunById as jest.Mock).mockResolvedValue({ ...pairsRun, meta: { compareBacktestId: "bt-1" } });
+      const reused = mockRes();
+      await compareRunWithBacktest(postReq("run-p"), reused);
+      expect(reused.json).toHaveBeenCalledWith({ backtestId: "bt-1", reused: true });
+    });
+
+    it("applies the date-range and quote-fill limits that POST /backtests/run applies", async () => {
+      (repos.getStrategyRunById as jest.Mock).mockResolvedValue(pairsRun);
+      flags.backtestMaxDays = 1; // the run spans two and a half days
+      const long = mockRes();
+      await compareRunWithBacktest(postReq("run-p"), long);
+      expect(long.status).toHaveBeenCalledWith(400);
+
+      flags.backtestMaxDays = 0;
+      flags.backtestAllowQuoteFills = false;
+      const quote = mockRes();
+      await compareRunWithBacktest(postReq("run-p", { execution: { model: "quote", latencyMs: 300 } }), quote);
+      expect(quote.status).toHaveBeenCalledWith(400);
+      expect(jobs.enqueueBacktestJob).not.toHaveBeenCalled();
+    });
   });
 
   it("reuses the previous comparison unless forced", async () => {

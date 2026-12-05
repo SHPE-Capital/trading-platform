@@ -2,7 +2,8 @@
  * app/providers.tsx
  *
  * Global React context providers wrapper. Wraps all pages with the
- * application-wide state stores (strategy, portfolio, system).
+ * application-wide state stores (strategy, portfolio, system) and the one
+ * shared backend WebSocket (above DataProvider, which reads it).
  * Add any new global providers here.
  *
  * Inputs:  children React nodes.
@@ -32,6 +33,7 @@ import {
 } from "../state/systemStore";
 import { DataProvider } from "../context/DataContext";
 import { AuthProvider } from "../context/AuthContext";
+import { WebSocketProvider } from "../context/WebSocketContext";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [strategyState, strategyDispatch] = useReducer(strategyReducer, strategyInitialState);
@@ -46,9 +48,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           <PortfolioDispatchContext.Provider value={portfolioDispatch}>
             <StrategyStateContext.Provider value={strategyState}>
               <StrategyDispatchContext.Provider value={strategyDispatch}>
-                <DataProvider>
-                  {children}
-                </DataProvider>
+                <WebSocketProvider>
+                  <DataProvider>
+                    {children}
+                  </DataProvider>
+                </WebSocketProvider>
               </StrategyDispatchContext.Provider>
             </StrategyStateContext.Provider>
           </PortfolioDispatchContext.Provider>

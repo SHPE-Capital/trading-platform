@@ -152,6 +152,67 @@ describe('LiveQuoteFills', () => {
     await Promise.all([live.settle(), live.settle()]);
     expect(sink.executionReport().fallbacks).toEqual({ no_quote: 1 });
   });
+
+  describe('settle timer', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+    /**
+     * Fires one timer tick and waits for its settling pass: awaiting settle()
+     * joins the pass in flight, whose follow-up (sleep or not) runs first.
+     */
+    const tick = async (live: { settle(): Promise<void> }) => {
+      await jest.advanceTimersByTimeAsync(100);
+      await live.settle();
+    };
+
+    it('stays asleep until an order is submitted, and sleeps again once it is priced', async () => {
+      const { sink, live, at, quote, fills } = setup();
+      live.start();
+      expect(live.ticking).toBe(false);
+
+      quote(T - 100, 99.99, 100.01);
+      await sink.submitOrder(intent());
+      expect(live.ticking).toBe(true);
+
+      at(T + 300);
+      await tick(live);
+      expect(live.ticking).toBe(true); // still waiting for ticks to settle
+      at(T + 600);
+      await tick(live);
+      expect(fills()).toHaveLength(1);
+      expect(live.ticking).toBe(false);
+      live.stop();
+    });
+
+    it('keeps ticking while a DAY order waits for its session close, then sleeps', async () => {
+      const { sink, live, at, events, quote } = setup();
+      live.start();
+      quote(T - 100, 99.99, 100.01);
+      await sink.submitOrder(intent({ orderType: 'limit', limitPrice: 90, timeInForce: 'day' }));
+      at(T + 600);
+      await tick(live);
+      expect(sink.hasResting()).toBe(true);
+      expect(live.ticking).toBe(true);
+
+      at(Date.parse('2026-10-07T20:00:00Z'));
+      await tick(live);
+      expect(events.some((e) => e.type === 'ORDER_EXPIRED')).toBe(true);
+      expect(live.ticking).toBe(false);
+      live.stop();
+    });
+
+    it('never ticks before start() or after stop()', async () => {
+      const { sink, live } = setup();
+      await sink.submitOrder(intent());
+      expect(live.ticking).toBe(false);
+      live.start();
+      expect(live.ticking).toBe(true);
+      live.stop();
+      expect(live.ticking).toBe(false);
+      await sink.submitOrder(intent());
+      expect(live.ticking).toBe(false);
+    });
+  });
 });
 
 describe('LiveTickBuffer', () => {
