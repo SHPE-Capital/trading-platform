@@ -71,7 +71,7 @@ async function main(): Promise<void> {
     if (isDump(idB)) throw new Error("a dump has no saved baseline to compare with: pass <baseline.trades.json> <row.trades.json>");
     b = await load(idB, stage3);
     const u = universe(b);
-    if (!u) throw new Error(`backtest ${idB}: symbols fit neither Core nor Momentum alone; pass the baseline id explicitly`);
+    if (!u || u === "expanded") throw new Error(`backtest ${idB}: no frozen baseline for this universe (${u ?? "?"}); pass the baseline id explicitly`);
     idA = TEAM3_BASELINES[u];
     a = await load(idA, stage3);
   } else {
