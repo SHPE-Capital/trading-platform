@@ -11,6 +11,7 @@
 
 "use client";
 
+import Link from "next/link";
 import BacktestForm from "../../features/backtest/BacktestForm";
 import BacktestResults from "../../features/backtest/BacktestResults";
 import PnLChart from "../../components/charts/PnLChart";
@@ -83,7 +84,10 @@ export default function BacktestPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="mb-6 text-xl font-semibold text-zinc-900 dark:text-zinc-50">Backtest</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">Backtest</h1>
+        <Link href="/correlation-continuation" className="text-sm font-medium text-blue-800 underline-offset-4 hover:underline dark:text-blue-300">QQQ/SPY continuation reports</Link>
+      </div>
 
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Configuration form */}

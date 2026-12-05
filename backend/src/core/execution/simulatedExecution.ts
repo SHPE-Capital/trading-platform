@@ -159,6 +159,7 @@ export interface ExecutionReport extends ExecutionConfig {
 
 export class SimulatedExecutionSink implements IExecutionSink {
   private readonly pending: Map<Symbol, QueuedIntent[]> = new Map();
+  private readonly consumedQuoteShares = new WeakMap<Quote, { buy: number; sell: number }>();
   private readonly fillModel: FillModelConfig;
   private readonly stats = {
     fills: { quote: 0, trade: 0, bar: 0 },
@@ -627,6 +628,49 @@ export class SimulatedExecutionSink implements IExecutionSink {
       this._fillAtFlush(intent, order, refPrice, ts);
     }
     return queue.length;
+  }
+
+  /**
+   * Prices queued IOC market orders on the last quote already observed by a
+   * tick-driven simulator. The caller enforces quote freshness and order hours.
+   * Displayed liquidity is depleted once per quote, independently on each side.
+   */
+  flushMarketAtQuote(quote: Quote, ts: number, sharesPerSize: number): void {
+    const queue = this.pending.get(quote.symbol);
+    if (!queue?.length || quote.ts > ts) return;
+    const orders = queue.filter(({ intent, stage }) =>
+      stage === "bar" && intent.orderType === "market" && intent.timeInForce === "ioc");
+    if (!orders.length) return;
+    this.pending.set(quote.symbol, queue.filter((entry) => !orders.includes(entry)));
+    const consumed = this.consumedQuoteShares.get(quote) ?? { buy: 0, sell: 0 };
+    this.consumedQuoteShares.set(quote, consumed);
+    for (const { intent, order } of orders) {
+      const buy = order.side === "buy";
+      const displayedSize = (buy ? quote.askSize : quote.bidSize) * sharesPerSize;
+      const qty = Math.min(order.qty, Math.floor(displayedSize) - consumed[order.side]);
+      const price = (buy ? quote.askPrice : quote.bidPrice) *
+        (1 + (buy ? 1 : -1) * this.fillModel.slippageBps / 10_000);
+      if (Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price > 0 &&
+          quote.askPrice >= quote.bidPrice && quote.bidPrice > 0) {
+        consumed[order.side] += qty;
+        this.stats.fills.quote++;
+        const fill: Fill = {
+          id: newId(), orderId: order.id, symbol: order.symbol, side: order.side, qty, price,
+          notional: price * qty, commission: qty * this.fillModel.commissionPerShare,
+          ts, isoTs: msToIso(ts), source: "quote", arrivalBid: quote.bidPrice,
+          arrivalAsk: quote.askPrice, decisionMid: intent.decisionPrice,
+        };
+        if (qty === order.qty) {
+          this.eventBus.publish({ id: newEventId(), type: "ORDER_FILLED", ts, mode: this.mode, orderId: order.id, fill });
+          continue;
+        }
+        this.eventBus.publish({
+          id: newEventId(), type: "ORDER_PARTIAL_FILL", ts, mode: this.mode,
+          orderId: order.id, fill, remainingQty: order.qty - qty,
+        });
+      }
+      this.eventBus.publish({ id: newEventId(), type: "ORDER_EXPIRED", ts, mode: this.mode, orderId: order.id });
+    }
   }
 
   /** Returns the count of queued intents (for diagnostics/tests). */

@@ -30,7 +30,8 @@ export type StrategyType =
   | "beginner_reversal"
   | "tutorial"
   | "mcarrasco_reversal"
-  | "team3_reversal";
+  | "team3_reversal"
+  | "correlation_continuation";
 
 /** Strategy lifecycle status */
 export type StrategyRunStatus = "idle" | "running" | "paused" | "stopped" | "error";
