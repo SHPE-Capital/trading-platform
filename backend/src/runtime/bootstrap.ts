@@ -758,12 +758,15 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   // delivers the signal twice; a second, concurrent pass found no leases left
   // to release and exited before the first pass's release finished, so the
   // successor had to wait out the lease instead of adopting at once.
+  //
+  // The whole pass is bounded by SHUTDOWN_DEADLINE_MS, below Compose's
+  // stop_grace_period, so a hung await exits with a log naming the step instead
+  // of running into SIGKILL. Leases not released by then lapse after
+  // RUN_LEASE_SECONDS and the successor adopts the runs.
   // ------------------------------------------------------------------
   let shuttingDown = false;
-  const shutdown = async (): Promise<void> => {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    logger.warn(`bootstrap: shutting down [${mode} mode]`);
+  let shutdownStep = "start";
+  const steps = async (): Promise<void> => {
     clearInterval(snapshotTimer);
     clearInterval(pruneTimer);
     clearInterval(leaseTimer);
@@ -774,14 +777,37 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
     orderAdapter?.disconnect();
     clockHours?.stop();
     ledger.stop();
+    shutdownStep = "rejections.stop";
     await rejections.stop();
+    shutdownStep = "signals.stop";
     await signals.stop();
+    shutdownStep = "latency.stop";
     await latency?.stop();
+    shutdownStep = "saveReplayRecording";
     await saveReplayRecording(replayRecorder, mode);
     // Hand leases back so a successor adopts these runs now instead of after
     // they lapse. The rows stay "running" — they are paused, not stopped.
+    shutdownStep = "liveRuns.releaseAll";
     await liveRuns.releaseAll();
+    shutdownStep = "server.close";
     server.close();
+  };
+  const shutdown = async (): Promise<void> => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logger.warn(`bootstrap: shutting down [${mode} mode]`);
+    let deadline: NodeJS.Timeout | undefined;
+    const timedOut = new Promise<"timeout">((resolve) => {
+      deadline = setTimeout(() => resolve("timeout"), SHUTDOWN_DEADLINE_MS);
+    });
+    const outcome = await Promise.race([steps().then(() => "done" as const), timedOut]);
+    clearTimeout(deadline);
+    if (outcome === "timeout") {
+      logger.error("bootstrap: shutdown deadline exceeded — exiting", {
+        deadlineMs: SHUTDOWN_DEADLINE_MS, step: shutdownStep,
+      });
+      process.exit(1);
+    }
     process.exit(0);
   };
 
@@ -824,6 +850,9 @@ function simOrderBook(
   });
   return { sink, liveFills: quoteModel ? new LiveQuoteFills(eventBus, sink, execution) : null };
 }
+
+/** Hard limit on graceful shutdown; below Compose's stop_grace_period (deploy/docker-compose.prod.yml). */
+const SHUTDOWN_DEADLINE_MS = 25_000;
 
 /** How long a runner keeps closed orders in memory (they are in the ledger). */
 const CLOSED_ORDER_RETENTION_MS = 6 * 3_600_000;
