@@ -29,12 +29,15 @@ import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { env } from "../config/env";
 import { AlpacaHistoricalClient } from "../adapters/alpaca/historicalData";
-import { alpacaGet } from "../adapters/alpaca/rest";
+import { fetchMarketCalendar, type MarketDay } from "../adapters/alpaca/calendar";
 import { normalizeQuote } from "../adapters/alpaca/normalizer";
 import { rfc3339ToEpochMs } from "../core/telemetry/clock";
 import type { Quote, RawTick } from "../types/market";
 import type { TapeRecord } from "../strategies/correlationContinuation/session";
-import { easternTradingTime } from "../strategies/correlationContinuation/analysis";
+import { easternMidnight } from "../strategies/correlationContinuation/economicCalendar";
+
+export { easternMidnight };
+export type { MarketDay };
 
 const MINUTE = 60_000;
 /** Last minute of trades kept per day (15:00 ET): entries stop and positions close there. */
@@ -57,38 +60,14 @@ const tradeFile = (symbol: string, date: string, startMinute: number) =>
 const quoteFile = (symbol: string, minuteStart: number) =>
   path.join(dataRoot(), "quotes", symbol, `${minuteStart}.json`);
 
-export interface MarketDay {
-  date: string;
-  closeMinute: number;
-}
-
 /** Traded instrument and confirming instrument. */
 export interface Pair {
   trade: string;
   confirm: string;
 }
 
-/** Epoch ms of 00:00 America/New_York on `date`, DST-aware. */
-export function easternMidnight(date: string): number {
-  for (const offset of ["-04:00", "-05:00"]) {
-    const ts = Date.parse(`${date}T00:00:00${offset}`);
-    const et = easternTradingTime(ts);
-    if (et.day === date && et.minute === 0) return ts;
-  }
-  throw new Error(`Cannot resolve Eastern midnight for ${date}`);
-}
-
 /** Regular sessions (with early closes) from Alpaca's trading calendar. */
-export async function marketCalendar(start: string, end: string): Promise<MarketDay[]> {
-  const base = env.alpacaPaperBaseUrl.replace(/\/v2\/?$/, "");
-  const days = await alpacaGet<{ date: string; open: string; close: string }[]>(
-    base, `/v2/calendar?start=${start}&end=${end}`, { key: env.alpacaApiKey, secret: env.alpacaApiSecret },
-  );
-  return days.map(({ date, close }) => {
-    const [hour, minute] = close.split(":").map(Number);
-    return { date, closeMinute: hour * 60 + minute };
-  });
-}
+export const marketCalendar = fetchMarketCalendar;
 
 function eligible(record: RawTick): boolean {
   const conditions = record.c as string[] | undefined;

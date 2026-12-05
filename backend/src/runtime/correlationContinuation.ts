@@ -7,43 +7,8 @@ import { assessWithOllama, type AssessmentRecord } from "../strategies/correlati
 import { fixtureCalendar, fixtureDates, syntheticTape } from "../strategies/correlationContinuation/fixture";
 import { continuationConfig, type ContinuationConfig } from "../strategies/correlationContinuation/parameters";
 import { runContinuation, type SessionCalendar, type TapeRecord } from "../strategies/correlationContinuation/session";
-import { dataRoot, easternMidnight, hasDay, historicalTape, quoteStats, type MarketDay, type Pair } from "./correlationContinuationData";
-
-/**
- * Scheduled releases inside the cached history (ET), confirmed against
- * bls.gov/schedule/2026 and federalreserve.gov/monetarypolicy/fomccalendars.htm.
- */
-const ECONOMIC_EVENTS: Record<string, string[]> = {
-  "2026-06-05": ["08:30"], "2026-06-10": ["08:30"], "2026-06-17": ["14:00"],
-  "2026-07-02": ["08:30"], "2026-07-14": ["08:30"], "2026-07-29": ["14:00"],
-  "2026-08-07": ["08:30"], "2026-08-12": ["08:30"],
-  "2026-09-04": ["08:30"], "2026-09-11": ["08:30"], "2026-09-16": ["14:00"],
-  "2026-10-02": ["08:30"], "2026-10-14": ["08:30"], "2026-10-28": ["14:00"],
-  "2026-11-06": ["08:30"], "2026-11-10": ["08:30"],
-};
-/**
- * Dates ECONOMIC_EVENTS is known to be complete for. A session outside it is
- * marked newsComplete: false, which (with newsFilter on, the default) blocks
- * every entry that day as news_calendar_missing. Extend both from the official
- * BLS and Fed calendars; never guess dates.
- */
-const EVENTS_COVER = { start: "2026-05-25", end: "2026-11-30" };
-
-/** Names the sessions the economic calendar does not cover, or null when all are covered. */
-function calendarGapWarning(dates: string[]): string | null {
-  const uncovered = dates.filter((date) => date < EVENTS_COVER.start || date > EVENTS_COVER.end);
-  if (!uncovered.length) return null;
-  return `Economic calendar covers ${EVENTS_COVER.start}..${EVENTS_COVER.end} only; ${uncovered.length} session(s) ` +
-    `outside it (${uncovered[0]}..${uncovered.at(-1)}) are marked newsComplete=false, so with newsFilter on every entry ` +
-    `those days is blocked as news_calendar_missing. Add the real BLS/FOMC dates to ECONOMIC_EVENTS and extend EVENTS_COVER.`;
-}
-
-function eventTimes(date: string): number[] {
-  return (ECONOMIC_EVENTS[date] ?? []).map((hm) => {
-    const [hour, minute] = hm.split(":").map(Number);
-    return easternMidnight(date) + (hour * 60 + minute) * 60_000;
-  });
-}
+import { calendarCovers, calendarGapWarning, eventTimes } from "../strategies/correlationContinuation/economicCalendar";
+import { dataRoot, hasDay, historicalTape, quoteStats, type MarketDay, type Pair } from "./correlationContinuationData";
 
 interface Input {
   source: { kind: "historical" | "synthetic"; description: string; start: string; end: string; limitations?: string[] };
@@ -196,7 +161,7 @@ async function main() {
       sharesPerQuoteSize: 100,
       calendar: days.map((day) => ({
         date: day.date, closeMinute: day.closeMinute,
-        newsComplete: day.date >= EVENTS_COVER.start && day.date <= EVENTS_COVER.end, news: eventTimes(day.date),
+        newsComplete: calendarCovers(day.date), news: eventTimes(day.date),
       })),
       runs,
     };

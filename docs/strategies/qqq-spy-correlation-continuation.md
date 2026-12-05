@@ -181,6 +181,78 @@ assessment:
 5. **Use more history.** 54 sessions cannot measure an edge at 0–4 trades. A paid data plan,
    or a longer pull, would allow a year or more.
 
+## Platform integration
+
+The strategy is a platform strategy now: `correlation_continuation`, catalog status
+`ready`, algorithm `VERSION` 1. It can be saved, backtested and started from the
+Strategies and Backtest pages (generic form from the manifest `params`) or the API,
+and proposals can cite its engine backtests as approval evidence.
+
+**One implementation.** `CorrelationContinuationStrategy`
+(`backend/src/strategies/correlationContinuation/correlationContinuationStrategy.ts`)
+extends `BaseStrategy` and holds the entry gates, $25 risk sizing, stop/target/session-close
+exits and the AI gate. `config.symbols` is `[traded, confirming]` (default `QQQ, SPY`)
+and sets the analysis pair. It declares `triggers: ["trade", "quote"]`: trades feed
+the analysis (1,000-print candles, ranges, regime, confirmation), quotes price entries
+and exits. Its round trips come from its own orders' fills (order state), including
+partial fills. The research runner (`runContinuation` in `session.ts`) registers the
+same class with its Orchestrator and only hands it the tape records a live feed does
+not carry (status, clock, shutdown). The 24 runs in
+`backend/src/tests/strategy/fixtures/correlationContinuationGolden.json`, recorded from
+the pre-refactor runner, match the current runner exactly
+(`correlationContinuationParity.test.ts`).
+
+**Backtests (common engine).** A strategy without a `bar` trigger makes `BacktestEngine`
+replay historical ticks instead of bars (`backend/src/core/backtest/tickReplay.ts`):
+each session's trades for both symbols from the tick cache / Alpaca, from 09:30 ET (or
+the range start, 04:00 at the earliest) to the entry-window close plus one minute, and
+quotes fetched one minute at a time while the strategy asks for them (a setup is live,
+an order is pending or a position is open). Market IOC orders fill at the latest replayed
+quote (bid/ask plus `slippageBps`, displayed size x 100 shares as the cap, rest expires).
+Holidays and early closes come from Alpaca's calendar (`adapters/alpaca/calendar.ts`);
+without it every weekday is replayed with a 16:00 close and the result carries a warning.
+Choose the bar fill model in the form: the quote fill model is refused because this
+strategy already fills at replayed quotes. Halt and short-sale status are not available
+historically, so backtests treat the symbol as tradable and shortable, with the book's
+cash as buying power. Tick replays are much heavier than bar runs (hundreds of thousands
+of prints per symbol-day); keep ranges to weeks or a few months.
+
+**Live / paper.** The runner subscribes both symbols' quotes, trades and bars
+(`LiveRunCoordinator` -> `AlpacaMarketDataAdapter.subscribe`). Inputs the feed lacks come
+from the runtime's market context (`core/market/marketContext.ts`, installed in
+`runtime/bootstrap.ts`):
+
+- session close: the Alpaca clock's `next_close`, so early closes flatten earlier;
+- trading status: `core/live/tradingStatusFeed.ts` polls Alpaca `/v2/assets/{symbol}`
+  every 30 s (not `tradable` or not `active` -> halted; `shortable` and `easy_to_borrow`
+  -> shortable) and the account's buying power. Without a status answer no less than
+  `maxStatusAgeMs` (60 s) old, entries are blocked (`market_status_missing`). Intraday
+  LULD halts and SSR are not in that endpoint; halts surface as missing prints, which
+  the stale-data gate blocks;
+- economic calendar: `economicCalendar.ts`, shared with the runner (covers 2026-05-25 to
+  2027-12-31). Outside coverage, with `newsFilter` on, entries are blocked as
+  `news_calendar_missing` and the run logs why once per day.
+
+A live run should start before 09:30 ET: the strategy has no warm-up, so a run started
+after the opening range sits out that day. One order is in flight at a time; a position
+the book no longer holds (kill-switch liquidation, manual close) is dropped with an
+`external_close` note. Keep `maxPositionUsd` at or below the risk engine's
+`MAX_POSITION_SIZE_USD` (default 10,000), or orders are rejected; raise both to use the
+full $25 risk budget on QQQ.
+
+**AI gate.** The platform path makes no network calls from the strategy: `validate()`
+refuses `aiEnabled`, and the default config has it off. The Ollama experiments ("Ollama
+required", "SPY + Ollama") stay in the CLI, which awaits each assessment during replay
+(or requests it in the background in `paper` mode with a timeout and fail-closed fallback).
+
+**Defaults.** The platform default config is the improved rule set (09:30-10:00 opening
+range, 1-minute trend bars, 15-minute touch/confirmation windows), AI off, $10,000 max
+position. The original spec (midnight range) needs BOATS overnight prints, which the
+platform's SIP replay and stream do not carry, so it fails its overnight-coverage check
+there; run it through the CLI.
+
+No database migration is needed: `strategy_type` is plain text.
+
 ## Reproduce
 
 ```bash

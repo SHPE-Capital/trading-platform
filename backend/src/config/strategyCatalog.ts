@@ -27,6 +27,7 @@ import { breakoutMomentumManifest } from "../strategies/momentum/manifest";
 import { team3ReversalManifest } from "../strategies/team3Reversal/manifest";
 import { tutorialManifest } from "../strategies/jcavallin_tutorial/manifest";
 import { avellanedaStoikovManifest } from "../strategies/marketMaking/manifest";
+import { correlationContinuationManifest } from "../strategies/correlationContinuation/manifest";
 import { asProblem, type StrategyManifest } from "./strategyManifest";
 
 
@@ -101,6 +102,7 @@ export const STRATEGY_CATALOG: readonly StrategyManifest[] = [
   team3ReversalManifest,
   tutorialManifest,
   avellanedaStoikovManifest,
+  correlationContinuationManifest,
 ];
 
 const seen = new Set<string>();

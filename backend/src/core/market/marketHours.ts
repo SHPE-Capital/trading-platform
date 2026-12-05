@@ -118,6 +118,14 @@ export class AlpacaClockHours implements MarketHours {
     return this.fallback.isOpen(ts);
   }
 
+  /**
+   * Close of the session in progress at `ts` (Alpaca's next_close, so early
+   * closes count), or null when the market is closed or the clock is unknown.
+   */
+  sessionCloseAt(ts: number): number | null {
+    return this.open === true && ts < this.validUntil ? this.validUntil : null;
+  }
+
   /** Asks Alpaca for the clock; returns whether it answered. */
   async refresh(): Promise<boolean> {
     try {

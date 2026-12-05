@@ -15,6 +15,7 @@ The original spec made 0 trades in 54 sessions on QQQ/SPY, so its edge cannot be
 | Any-pair support (QQQ/SPY, XLK/QQQ, SOXX/SMH, IWM/SPY) | Implemented, tested |
 | Tick download, 6 symbols, Jun 1 to Nov 25 2026, paid Alpaca key | Running |
 | Multi-pair backtest, compiled results, screenshots | Next, after the download |
+| Platform strategy (`correlation_continuation`, catalog `ready`): engine backtests, paper/live runs, UI forms | Done, tested (same code as the runner; parity pinned) |
 
 Headline: the spec rules require QQQ and SPY to touch their 00:00 to 10:00 range edge within 5 minutes of each other while trending; that never happened in the sample.
 
@@ -121,17 +122,18 @@ Historical data already works with no changes; live paper or real trading needs 
 | # | Change | Where | Needed for |
 | --- | --- | --- | --- |
 | 1 | Switch the live stream from IEX to SIP: `wss://stream.data.alpaca.markets/v2/sip` | `ALPACA_DATA_STREAM_URL` in `backend/.env` (now `/v2/iex`) | Live data; IEX is about 2 to 3% of volume, so 1,000-trade candles would differ |
-| 2 | Register the strategy in the platform catalog and wire it to the live feed and broker | Backend code (not built yet) | Paper or real trading from the platform; today it runs only through its own backtest runner |
+| 2 | Register the strategy in the platform catalog and wire it to the live feed and broker | Done: `correlation_continuation` is `ready` (engine tick-replay backtests, live trades/quotes, broker status feed) | Paper or real trading from the platform; see the brief's "Platform integration" |
 | 3 | Raise `MAX_POSITION_SIZE_USD` (now 10000) and `MAX_NOTIONAL_EXPOSURE_USD` (now 50000) | `backend/.env` | Live orders large enough for $25 risk; the live risk engine uses these, not the backtest cap |
-| 4 | Keep the economic calendar current (now covers through Nov 30, 2026) | `ECONOMIC_EVENTS` in the runner | After Nov 30 the news filter blocks every entry, by design |
+| 4 | Keep the economic calendar current (now covers through Dec 31, 2027) | `backend/src/strategies/correlationContinuation/economicCalendar.ts` (shared by the runner and the platform) | Outside coverage the news filter blocks every entry, by design, and live runs log why |
 | 5 | `ENABLE_LIVE_TRADING=true` and `ALPACA_TRADING_MODE=live` | `backend/.env` (now false / paper) | Real money only; paper trading needs neither |
-| 6 | Run `ollama serve` with qwen2.5:7b | Local machine | Only if the AI filter is turned on |
+| 6 | Run `ollama serve` with qwen2.5:7b | Local machine | CLI experiments only; the platform path refuses `aiEnabled` |
+| 7 | Start live runs before 09:30 ET | Strategies page | The strategy has no warm-up; a run started after the opening range sits out that day |
 
 Recommendation: run it on paper first for several weeks, and only after the historical results show a measurable edge.
 
 ## Files, verification and how to reproduce
 
-All checks pass on the current code; nothing is committed yet.
+See the brief's "Platform integration" section for the current verification; the table below is from the research phase.
 
 | Check | Result |
 | --- | --- |
