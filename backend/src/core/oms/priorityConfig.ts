@@ -23,15 +23,12 @@
  * Adjust values here to give certain strategy types execution priority.
  *
  * Examples:
- *   - Set arbitrage to 200 to always execute before momentum (100)
- *   - Set market_making to 150 for intermediate priority
+ *   - Set market_making to 150 to execute before momentum (100)
  */
 const STRATEGY_PRIORITY: Record<string, number> = {
   pairs_trading: 100,
   momentum: 100,
-  arbitrage: 100,
   market_making: 100,
-  neural_network: 100,
 };
 
 /** Default priority for any strategy type not in the map */

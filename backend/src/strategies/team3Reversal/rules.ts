@@ -173,6 +173,8 @@ export interface HoldingView {
   entryZ?: number | null;
   /** R4 scale-out: true once half the position was already closed at the partway point. */
   scaledOut?: boolean;
+  /** Defined only when useTrailingStopLoss is on: the trailing stop then replaces the z-score stop. */
+  trailingStopHit?: boolean;
 }
 
 /** R4 partway target: z has come back tpFraction of the way from the entry z toward 0. */
@@ -186,7 +188,7 @@ export function exitReason(h: HoldingView, window: SessionWindow, z: number | nu
   const short = h.qty < 0;
   if (h.fromEarlierDay) return "stale";                                         // safety net: never carry overnight
   if (window === "flatten") return "close";                                     // flat before the bell
-  if (z !== null && (short ? z >= c.stopZ : z <= -c.stopZ)) return "stop";     // stretched further: trend day
+  if (h.trailingStopHit ?? (z !== null && (short ? z >= c.stopZ : z <= -c.stopZ))) return "stop"; // trailing stop, else stretched further: trend day
   if (z !== null && (short ? z <= 0 : z >= 0)) return "target";                 // back to VWAP
   if ((c.usePartwayTarget || (c.useScaleOut && !h.scaledOut)) && z !== null && h.entryZ != null
     && partwayReached(short, z, h.entryZ, c.tpFraction)) return "partway";        // R4: took the fast part of the reversion

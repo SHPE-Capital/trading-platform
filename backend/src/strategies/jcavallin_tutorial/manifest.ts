@@ -1,9 +1,14 @@
-// backend/src/strategies/jcavallinReversal/manifest.ts
-import { config } from "dotenv";
-import type { StrategyManifest } from "../../config/strategyManifest";
-import { TutorialStrategy, type TutorialConfigConfig } from "./jcavallin__tutorial";
+/**
+ * strategies/jcavallin_tutorial/manifest.ts
+ *
+ * How the app shows the tutorial strategy. Experimental and hidden: it is a
+ * worked example of the four strategy edits, not something to trade.
+ */
 
-// Passed to manifest as the default strategy configuration
+import { asProblem, type StrategyManifest } from "../../config/strategyManifest";
+import { TutorialStrategy, validateTutorialConfig, type TutorialConfig } from "./strategy";
+
+// The default configuration: pre-fills a new saved config, and fills fields a saved config omits.
 const DEFAULTS = {
   name: "Tutorial",
   type: "tutorial",
@@ -12,19 +17,24 @@ const DEFAULTS = {
   maxPositionSizeUsd: 10_000,
   cooldownMs: 0,
   enabled: true,
+  maxPositionQty: 1,
 };
 
-// Defines the parameters that can be passed to the strategy. Same in backend and displayed in the UI
-// By default uses the values defined above in Defaults
-export const TutorialManifest: StrategyManifest = {
-    type: "tutorial",
-    status : "experimental",
-    label : "Tutorial Strategy",
-    description : "Sell after the price in bar goes up, buy if the price of bar goes down.", // ?? what type of price from the bar does this use??
-    version: TutorialStrategy.VERSION,
-    defaultConfig: DEFAULTS,
-    create (config) => new TutorialStrategy(...DEFAULTS, ...config as )
+const build = (config: Record<string, unknown>) => ({ ...DEFAULTS, ...config }) as TutorialConfig;
 
-
-
-}
+export const tutorialManifest: StrategyManifest = {
+  type: "tutorial",
+  status: "experimental",
+  hidden: true,
+  label: "Tutorial Strategy",
+  description: "Sell one share after a 1-minute bar closes above its open, buy one after it closes below its open.",
+  version: TutorialStrategy.VERSION,
+  defaultConfig: DEFAULTS,
+  create: (config) => new TutorialStrategy(build(config)),
+  validate: (config) => asProblem(() => validateTutorialConfig(build(config))),
+  // The form fields, in the backend and drawn by the UI.
+  params: [
+    { key: "symbols", label: "Symbols", kind: "symbols" },
+    { key: "maxPositionQty", label: "Max position (shares)", kind: "number", min: 1, step: 1, hint: "Largest absolute share position per symbol" },
+  ],
+};

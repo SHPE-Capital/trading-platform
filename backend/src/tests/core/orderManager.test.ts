@@ -72,7 +72,7 @@ describe('priorityConfig', () => {
   it('returns default priority for all known strategies', () => {
     expect(getStrategyPriority('momentum')).toBe(100);
     expect(getStrategyPriority('pairs_trading')).toBe(100);
-    expect(getStrategyPriority('arbitrage')).toBe(100);
+    expect(getStrategyPriority('market_making')).toBe(100);
   });
 
   it('returns default for unknown strategy types', () => {

@@ -23,9 +23,8 @@ import type { StrategyRiskBudget } from "./risk";
 export type StrategyType =
   | "pairs_trading"
   | "momentum"
-  | "arbitrage"
   | "market_making"
-  | "neural_network"
+  | "market_making_imbalance"
   | "minute_reversal"
   | "beginner_reversal"
   | "tutorial"

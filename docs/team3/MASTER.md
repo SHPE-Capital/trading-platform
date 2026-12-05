@@ -176,7 +176,8 @@ A `stub` filter's switch is refused by config validation. Flip its `status` to
 6. [x] **Stage 3:** frozen OOS run (2026-11-24). F3 not profitable; L2 +27.5 bps/trade on 7 trades, inconclusive (< 10). L2 released for paper trading.
 7. [x] **Volume** written (VERSION 9) and ablated in-sample: not kept.
 8. [x] **Local runner on JC** (no Supabase writes), with L2 reproduced exactly under VERSION 9.
-9. [ ] **Paper trading:** apply the strategy sheet's kill criteria after 20 paper trades.
+9. [x] **Trailing stop switch** (VERSION 10, Alex Rivera): `useTrailingStopLoss`, off by default and off in L2; signals with it off match VERSION 9 exactly ([V10 notes](ablation.md#version-10-trailing-stop-switch-2026-12-05)). Not ablated.
+10. [ ] **Paper trading:** apply the strategy sheet's kill criteria after 20 paper trades.
 
 ## Results summary
 - **Released: L2** (SPY-divergence entry, 150-bar hold), Momentum. IS +14.3 bps/trade on 29 trades; OOS +27.5 on 7 (90% CI +5.1 … +47.2), inconclusive under the 10-trade minimum. It doesn't transfer to Core (OOS −11.6 on 17). See [Stage 3 results](ablation.md#stage-3-results-out-of-sample-2026-10-16--11-20-2026-11-24).

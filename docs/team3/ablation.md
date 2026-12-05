@@ -517,6 +517,13 @@ For context only: L2 beats V4 by +78 to +324 $/day in every cell (share 1.000), 
 - `useVolume` stays off, and L2 is unchanged.
 - Run them: `TEAM3_GROUP=momentum TEAM3_WINDOW=in TEAM3_CONFIG='{"useVolume":true}' TEAM3_DUMP=<dir> npx ts-node --transpile-only src/runtime/team3Backtest.ts` (and `TEAM3_WINDOW=2026-11-23:2026-11-25` for the forward window).
 
+### VERSION 10: trailing stop switch (2026-12-05)
+
+- Adds `useTrailingStopLoss` (default **off**) and `trailingStopLossWidth` (default 0.01), ported from Alex Rivera's commit `4798dba` (team3/research-rivera). When on, the stop exit fires once the close crosses the best favorable close since entry minus (long) or plus (short) `trailingStopLossWidth` x entry fill, and it replaces the `stopZ` exit stop. Entry checks against `stopZ` are unchanged.
+- The bump also covers the research windows (s4a, t1-t4) and the `expanded` group added to `contract/protocol.ts`; the strategy reads only `TEAM3_GROUPS.momentum` and `TEAM3_PROTOCOL`, both unchanged.
+- **Parity:** with the switch off, signals and fills are identical to VERSION 9 on seeded synthetic sessions for the baseline, L2, scale-out, partway + filters and a tight-stop config (`tests/strategy/team3Reversal/trailingStopParity.test.ts`, fixture recorded from the VERSION 9 code). L2 is unchanged.
+- Not ablated yet: no rows. Pre-register a width before running it on real data.
+
 ### Checks
 
 **65/65 target exits (2026-11-23):** Core (A03) and Momentum (A04) both end with 65 `target` exits. This is a coincidence, not shared or overwritten output:

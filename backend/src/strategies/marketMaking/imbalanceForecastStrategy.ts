@@ -1,5 +1,5 @@
 /**
- * strategies/imbalanceForecast/imbalanceForecastStrategy.ts
+ * strategies/marketMaking/imbalanceForecastStrategy.ts
  *
  * TEAM 3 — TEACHING STRATEGY: Order Book Imbalance
  * ==================================================================
@@ -114,9 +114,10 @@ export function isUsableQuote(quote: Quote): boolean {
 
 export class ImbalanceForecastStrategy extends BaseStrategy {
   // ---------------- Contract step 2: who we are ----------------
-  static readonly VERSION = 1;
+  /** v2: own type market_making_imbalance (v1 shared market_making with Avellaneda-Stoikov). */
+  static readonly VERSION = 2;
   readonly version = ImbalanceForecastStrategy.VERSION;
-  readonly type: StrategyType = "market_making";   //left to use via contract
+  readonly type: StrategyType = "market_making_imbalance";
 
   // ---------------- Our own memory between calls ----------------
   /** When we last made a decision, per symbol (quote time, ms) */

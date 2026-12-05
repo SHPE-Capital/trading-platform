@@ -38,6 +38,8 @@
 ---
 
 ### **Arbitrage**
+- **Status:** idea only. There is no implementation and no `arbitrage` strategy type; add the type with the first real implementation.
+
 - **Uses:**
   - cross-instrument pricing relationships
   - spread/relationship validation
@@ -68,6 +70,8 @@
 ---
 
 ### **Avellaneda-Stoikov Inventory-Aware Market Making**
+- **Status:** catalogued as `market_making`, `experimental`, backtestable on bars (`backend/src/strategies/marketMaking/`; see [avellaneda-stoikov.md](avellaneda-stoikov.md)). Not a release candidate: it does not yet cancel its previous quotes on refresh. The order-book imbalance teaching strategy in the same folder has its own type, `market_making_imbalance`, and is not catalogued (it needs a quote feed; the historical engine is bar-driven).
+
 - **Uses:**
   - midprice
   - volatility estimate
@@ -154,6 +158,8 @@
 ---
 
 ### **Neural Network Strategy Based on Technical Indicators**
+- **Status:** idea only. There is no implementation and no `neural_network` strategy type; add the type with the first real implementation.
+
 - **Uses:**
   - derived indicator features instead of HFT-style microstructure signals
   - indicators such as SMA, EMA, ATR, RSI, MACD, Bollinger Bands, returns, and volume-based features
@@ -273,6 +279,12 @@
   - this strategy should likely have a separate training workflow from live execution workflow
   - training can occur offline, while live trading only loads the trained model and computes current features
   - to keep architecture clean, the model-training pipeline can be treated as a research module that outputs a deployable strategy configuration and trained weights
+---
+
+### **Tutorial (`tutorial`, experimental, hidden)**
+- **Status:** `backend/src/strategies/jcavallin_tutorial/`, a worked example of the four strategy edits. Catalogued `experimental` and `hidden`, so it compiles and backtests but is not in the pickers.
+- **Logic:** sell one share after a 1-minute bar closes above its own open, buy one after it closes below, capped by `maxPositionQty` per symbol.
+
 ---
 
 ### **Correlation Continuation (research only, not in the catalog)**
