@@ -26,7 +26,6 @@ import { useStrategyVersions } from "../../hooks/useStrategyVersions";
 import { daysAgoString } from "../../utils/dates";
 import { config } from "../../config";
 import { maxHoldingHint, maxHoldingProblem, MAX_HOLDING_MINS } from "../../utils/holdingTime";
-import { config } from "../../config";
 import RiskBudgetSection, { type RiskBudgetState, defaultRiskBudgetState } from "../shared/RiskBudgetSection";
 
 interface Props {
