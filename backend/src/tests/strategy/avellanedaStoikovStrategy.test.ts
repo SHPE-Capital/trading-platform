@@ -468,6 +468,28 @@ describe('inventory caps', () => {
 // Kill-switch
 // ------------------------------------------------------------------
 
+describe('cancel-on-refresh', () => {
+  it('every quote refresh asks the orchestrator to cancel the previous resting pair', () => {
+    const s = makeStrategy();
+    warmUp(s);
+    currentTs += 1000;
+    const sig = s.evaluate(makeContext(100));
+    expect((sig!.meta as unknown as MakerQuotesMeta).makerQuotes.length).toBeGreaterThan(0);
+    expect(sig!.cancelWorkingOrders).toBe(true);
+  });
+
+  it('a kill-switch signal also cancels every resting quote', () => {
+    const portfolio = new PortfolioStateManager(100_000);
+    const s = makeStrategy({ inventoryLimit: 10, killSwitchInventoryMult: 1.5 });
+    warmUp(s);
+    setInventory(portfolio, 20);
+    currentTs += 1000;
+    const sig = s.evaluate(makeContext(100, portfolio));
+    expect((sig!.meta as unknown as MakerQuotesMeta).suppression).toBe('kill_switch');
+    expect(sig!.cancelWorkingOrders).toBe(true);
+  });
+});
+
 describe('kill-switch', () => {
   it('suppresses BOTH sides when |inventory| exceeds inventoryLimit × killSwitchInventoryMult', () => {
     const portfolio = new PortfolioStateManager(100_000);

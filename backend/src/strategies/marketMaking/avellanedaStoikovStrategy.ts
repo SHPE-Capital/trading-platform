@@ -39,10 +39,10 @@
  *
  * Cooldown / refresh: a single quoteRefreshMs gate prevents the
  * strategy from re-emitting on every tick when many ticks arrive within
- * one refresh interval. Existing resting orders are not canceled by
- * this strategy directly — that is the OMS's responsibility — but a
- * realistic backtest of true market making would also need cancel-on-
- * refresh and queue-position modeling (see docs).
+ * one refresh interval. Every quote and kill-switch signal sets
+ * cancelWorkingOrders, so the orchestrator cancels this run's resting
+ * quotes on the symbol before placing the new pair (cancel-on-refresh).
+ * Queue-position modeling is still absent (see docs).
  *
  * Inputs:  EvaluationContext with symbol/portfolio state.
  * Outputs: StrategySignal with MakerQuotesMeta, or null.
@@ -68,7 +68,7 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
    * behaviour, including the known σ-units issue in docs/history/handoff.md §1.2 — fixing
    * that is a v2 change.
    */
-  static readonly VERSION = 1;
+  static readonly VERSION = 2;
   readonly version = AvellanedaStoikovStrategy.VERSION;
   readonly type: StrategyType = "market_making";
 
@@ -253,6 +253,9 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
       qty: makerQuotes.reduce((s, q2) => s + q2.qty, 0),
       triggerValue: reservationPrice,
       triggerLabel: "as_quote",
+      // Replace, don't stack: each refresh cancels this run's resting quotes
+      // on the symbol before the new pair is placed.
+      cancelWorkingOrders: true,
       meta: meta as unknown as Record<string, unknown>,
     });
   }
@@ -420,6 +423,8 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
       qty: 0,
       triggerValue: sigma,
       triggerLabel: "as_kill_switch",
+      // Pull every resting quote while the kill switch is active.
+      cancelWorkingOrders: true,
       meta: meta as unknown as Record<string, unknown>,
     });
   }

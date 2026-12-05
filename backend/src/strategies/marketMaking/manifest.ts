@@ -4,9 +4,9 @@
  * How the app shows the Avellaneda-Stoikov market maker. Experimental: it quotes
  * through the orchestrator's maker-quote path (two resting limit orders per signal)
  * and backtests through the common engine on bars, where the configurable fill model
- * fills a leg only when the simulated price crosses it. It never cancels its own
- * resting quotes (see docs/strategies/avellaneda-stoikov.md), so it is not a release
- * candidate yet.
+ * fills a leg only when the simulated price crosses it. Each refresh cancels the
+ * run's previous resting quotes (cancelWorkingOrders) before placing the new pair;
+ * queue position is not modeled (see docs/strategies/avellaneda-stoikov.md).
  *
  * ImbalanceForecastStrategy (type market_making_imbalance) is NOT catalogued: it
  * decides on quote sizes, and the historical engine is bar-driven.
