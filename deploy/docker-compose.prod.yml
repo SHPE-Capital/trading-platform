@@ -21,20 +21,26 @@
 #                   makes paper-trading refuse new backtests, and members run them
 #                   locally against the club database instead.
 
+x-logging: &logging
+  # Bounded json-file logs, so a chatty container cannot fill the disk.
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
 x-backend: &backend
   image: ${IMAGE}:${IMAGE_TAG}
   env_file: ./.env
   restart: unless-stopped
+  # tini as PID 1: forwards SIGTERM to node and reaps zombies.
+  init: true
+  # Shutdown bounds itself at 25 s (runtime/bootstrap.ts); this is the backstop.
   stop_grace_period: 60s
   # Bar, quote and trade cache (BAR_CACHE=file), shared by every backend
   # process and kept across deploys.
   volumes:
     - market_data:/data/marketdata
-  logging:
-    driver: json-file
-    options:
-      max-size: "20m"
-      max-file: "5"
+  logging: *logging
 
 services:
   api:
@@ -99,6 +105,9 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *logging
+    # Go, not Node: no heap flag. Typically 20-40 MB.
+    mem_limit: 128m
     env_file: ./.env
     ports:
       - "80:80"
@@ -108,7 +117,8 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     # Not api: it is absent in lean mode. Caddy resolves upstreams per request,
-    # so api.<domain> answers 502 there until the full mode brings api back.
+    # so api.<domain> answers a plain 503 there (Caddyfile) until full mode
+    # brings api back.
     depends_on:
       - paper-trading
 
