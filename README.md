@@ -94,8 +94,7 @@ backend/
 │   │   │   ├── base/            # IStrategy interface, BaseStrategy abstract class
 │   │   │   ├── pairs/           # PairsStrategy (fully implemented)
 │   │   │   ├── momentum/        # Placeholder
-│   │   │   ├── arbitrage/       # Placeholder
-│   │   │   └── marketMaking/    # Placeholder
+│   │   │   └── marketMaking/    # Avellaneda-Stoikov (experimental), imbalance teaching code
 │   │   ├── types/               # Shared TypeScript types (events, orders, portfolio, …)
 │   │   └── utils/               # Logger, ID generation, time helpers
 │   ├── .env.example
@@ -242,10 +241,9 @@ out of the frontend picker. See [docs/guides/adding-a-strategy.md](docs/guides/a
 | Mcarrasco Reversal (`strategies/mcarrasco_reversal/`) | `mcarrasco_reversal` | experimental | Sell after an up bar, buy after a down bar. |
 | Breakout Momentum (`strategies/momentum/`) | `momentum` | experimental, hidden | Minute-bar breakout driven by a weekly configuration artifact; the weekly runtime pieces are not wired yet ([docs/momentum-strategy-plan/README.md](docs/momentum-strategy-plan/README.md)). |
 | Correlation Continuation (`strategies/correlationContinuation/`) | `correlation_continuation` | not in the catalog | Research only: a tick-level experiment runner (`runtime/correlationContinuation.ts`), not tradable through the platform. See [docs/strategies/qqq-spy-correlation-continuation.md](docs/strategies/qqq-spy-correlation-continuation.md). |
-| Market Making (`strategies/marketMaking/`) | `market_making` | not in the catalog | Avellaneda-Stoikov and imbalance-forecast research code ([docs/strategies/avellaneda-stoikov.md](docs/strategies/avellaneda-stoikov.md)). |
-| JCavallin tutorial (`strategies/jcavallin_tutorial/`) | `tutorial` | not in the catalog | Tutorial code; excluded from the backend build. |
-| Arbitrage (`strategies/arbitrage/`) | `arbitrage` | not in the catalog | Placeholder only, no implementation. |
-| Neural Network | `neural_network` | not in the catalog | Type name only; planned as a separate inference service that publishes signals to the EventBus. |
+| Avellaneda-Stoikov Market Making (`strategies/marketMaking/`) | `market_making` | experimental | One-symbol inventory-aware quoting through the maker-quote path; backtestable on bars. No cancel-on-refresh yet ([docs/strategies/avellaneda-stoikov.md](docs/strategies/avellaneda-stoikov.md)). |
+| Imbalance Forecast (`strategies/marketMaking/imbalanceForecastStrategy.ts`) | `market_making_imbalance` | not in the catalog | Teaching code that trades on quote-size imbalance; needs a quote feed the bar-driven backtest engine does not provide. |
+| JCavallin tutorial (`strategies/jcavallin_tutorial/`) | `tutorial` | experimental, hidden | Worked example: fades each 1-minute bar's open-to-close move with a per-symbol share cap. |
 
 ---
 
