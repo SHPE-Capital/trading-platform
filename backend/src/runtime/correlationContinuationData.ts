@@ -34,7 +34,9 @@ import { normalizeQuote } from "../adapters/alpaca/normalizer";
 import { rfc3339ToEpochMs } from "../core/telemetry/clock";
 import type { Quote, RawTick } from "../types/market";
 import type { TapeRecord } from "../strategies/correlationContinuation/session";
-import { easternTradingTime } from "../strategies/correlationContinuation/analysis";
+import { easternMidnight } from "../strategies/correlationContinuation/economicCalendar";
+
+export { easternMidnight };
 
 const MINUTE = 60_000;
 /** Last minute of trades kept per day (15:00 ET): entries stop and positions close there. */
@@ -66,16 +68,6 @@ export interface MarketDay {
 export interface Pair {
   trade: string;
   confirm: string;
-}
-
-/** Epoch ms of 00:00 America/New_York on `date`, DST-aware. */
-export function easternMidnight(date: string): number {
-  for (const offset of ["-04:00", "-05:00"]) {
-    const ts = Date.parse(`${date}T00:00:00${offset}`);
-    const et = easternTradingTime(ts);
-    if (et.day === date && et.minute === 0) return ts;
-  }
-  throw new Error(`Cannot resolve Eastern midnight for ${date}`);
 }
 
 /** Regular sessions (with early closes) from Alpaca's trading calendar. */
