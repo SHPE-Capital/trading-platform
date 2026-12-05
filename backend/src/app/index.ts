@@ -15,6 +15,7 @@ import { env } from "../config/env";
 import { requestLogger } from "./middleware/requestLogger";
 import { errorHandler } from "./middleware/errorHandler";
 import apiRoutes from "./routes/index";
+import { readyCheck } from "./controllers/readinessController";
 import type { AppContext } from "./context";
 
 export function createApp(ctx: AppContext = {}): express.Application {
@@ -52,6 +53,9 @@ export function createApp(ctx: AppContext = {}): express.Application {
 
   // ------ Convenience health check at root ------
   app.get("/health", (_req, res) => res.json({ status: "ok" }));
+  // Readiness (503 while market data has been down too long in market hours);
+  // for external uptime checks, not the container healthcheck.
+  app.get("/ready", readyCheck);
 
   // ------ 404 handler ------
   app.use((_req, res) => {

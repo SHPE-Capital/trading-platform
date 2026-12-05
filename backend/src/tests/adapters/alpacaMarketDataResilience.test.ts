@@ -20,7 +20,7 @@ jest.mock('../../config/env', () => ({
 }));
 
 import WebSocket from 'ws';
-import { AlpacaMarketDataAdapter } from '../../adapters/alpaca/marketData';
+import { AlpacaMarketDataAdapter, reconnectDelayMs } from '../../adapters/alpaca/marketData';
 import { EventBus } from '../../core/engine/eventBus';
 
 const MockWebSocket = WebSocket as unknown as jest.Mock;
@@ -55,6 +55,7 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+  jest.restoreAllMocks();
 });
 
 describe('AlpacaMarketDataAdapter resilience', () => {
@@ -99,5 +100,74 @@ describe('AlpacaMarketDataAdapter resilience', () => {
     socket.emit('close');
     jest.advanceTimersByTime(5_000);
     expect(socketsOpened()).toBe(2);
+  });
+
+  it('backs off exponentially while reconnects fail and resets after authenticating', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0); // no jitter
+    const adapter = new AlpacaMarketDataAdapter(new EventBus(), 'paper');
+    const first = await connected(adapter);
+
+    first.emit('close');
+    jest.advanceTimersByTime(999);
+    expect(socketsOpened()).toBe(1);
+    jest.advanceTimersByTime(1);
+    expect(socketsOpened()).toBe(2); // attempt 1 after 1 s
+
+    latestSocket().emit('close'); // the reconnect failed before authenticating
+    jest.advanceTimersByTime(1_999);
+    expect(socketsOpened()).toBe(2);
+    jest.advanceTimersByTime(1);
+    expect(socketsOpened()).toBe(3); // attempt 2 after 2 s
+
+    const third = latestSocket();
+    third.emit('message', Buffer.from(JSON.stringify([{ T: 'success', msg: 'authenticated' }])));
+    third.emit('close');
+    jest.advanceTimersByTime(1_000);
+    expect(socketsOpened()).toBe(4); // back to 1 s
+  });
+
+  it('reports how long the stream has been down', async () => {
+    jest.setSystemTime(1_000_000);
+    const adapter = new AlpacaMarketDataAdapter(new EventBus(), 'paper');
+    expect(adapter.disconnectedSince).toBe(1_000_000);
+
+    jest.setSystemTime(1_005_000);
+    const socket = await connected(adapter);
+    expect(adapter.disconnectedSince).toBeNull();
+
+    jest.setSystemTime(1_010_000);
+    socket.emit('close');
+    expect(adapter.disconnectedSince).toBe(1_010_000);
+    // A failed reconnect does not move the start of the outage.
+    jest.advanceTimersByTime(1_000);
+    latestSocket().emit('close');
+    expect(adapter.disconnectedSince).toBe(1_010_000);
+  });
+
+  it('stops the heartbeat when the socket closes', async () => {
+    const adapter = new AlpacaMarketDataAdapter(new EventBus(), 'paper');
+    const socket = await connected(adapter);
+    socket.emit('close');
+    expect(jest.getTimerCount()).toBe(1); // only the reconnect timer
+    adapter.disconnect();
+    expect(jest.getTimerCount()).toBe(0);
+    expect(socket.ws.ping).not.toHaveBeenCalled();
+  });
+
+  it('stops a heartbeat whose socket has no ping() instead of throwing', () => {
+    const adapter = new AlpacaMarketDataAdapter(new EventBus(), 'paper');
+    (adapter as unknown as { ws: unknown }).ws = { send: jest.fn() };
+    (adapter as unknown as { _handleMessage: (d: Buffer) => void })
+      ._handleMessage(Buffer.from(JSON.stringify([{ T: 'success', msg: 'authenticated' }])));
+    expect(jest.getTimerCount()).toBe(1);
+    expect(() => jest.advanceTimersByTime(30_000)).not.toThrow();
+    expect(jest.getTimerCount()).toBe(0);
+  });
+});
+
+describe('reconnectDelayMs', () => {
+  it('doubles from 1 s, caps at 60 s and jitters down by at most 25%', () => {
+    expect([0, 1, 2, 5, 6, 20].map((n) => reconnectDelayMs(n, () => 0))).toEqual([1_000, 2_000, 4_000, 32_000, 60_000, 60_000]);
+    expect(reconnectDelayMs(10, () => 0.999_999)).toBe(45_000);
   });
 });

@@ -6,9 +6,14 @@
 # JSON responses (reports, fills, histories) for clients that accept it; Caddy
 # does the work, not Node.
 
+# api is not running in lean mode (DEPLOY_MODE=lean): the upstream does not
+# resolve and the proxy error becomes an explicit 503 instead of a bare 502.
 api.{$DOMAIN} {
 	encode zstd gzip
 	reverse_proxy api:8082
+	handle_errors 502 503 504 {
+		respond "Backtest API unavailable: not running in lean deploy mode, or restarting." 503
+	}
 }
 
 paper.{$DOMAIN} {
