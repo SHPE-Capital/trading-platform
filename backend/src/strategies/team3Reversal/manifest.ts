@@ -6,6 +6,7 @@
  *
  * Released configuration: L2 (SPY-divergence entry, 150-bar hold), frozen at commit 2120a7c.
  * VERSION 9 only adds the volume filter (off in L2), so L2's signals are unchanged from VERSION 8.
+ * VERSION 10 only adds the trailing stop (useTrailingStopLoss, off in L2), so L2's signals are unchanged from VERSION 9.
  * Only the form's pre-fill is L2; DEFAULT_TEAM3_REVERSAL_CONFIG stays the research baseline.
  * Strategy sheet: docs/strategies/team3-vwap-reversion.md
  *
@@ -49,6 +50,8 @@ export const team3ReversalManifest: StrategyManifest = {
     { key: "entryZ", label: "Entry: min VWAP z-score", kind: "number", min: 0, step: 0.1 },
     { key: "minEdgeBps", label: "Entry: min distance to VWAP (bps)", kind: "number", min: 0, step: 1, hint: "Should beat round-trip costs" },
     { key: "stopZ", label: "Exit: stop at VWAP z-score", kind: "number", min: 0, step: 0.1, hint: "Must be above entry z" },
+    { key: "useTrailingStopLoss", label: "Exit: trailing stop instead of the z stop", kind: "boolean" },
+    { key: "trailingStopLossWidth", label: "Trailing stop width (fraction of entry fill)", kind: "number", min: 0.0001, max: 0.9999, step: 0.0001, hint: "0.01 = 1%. Trails favorable 1-minute closes." },
     { key: "maxHoldBars", label: "Exit: max bars held", kind: "number", min: 1, step: 1 },
     { key: "skipOpenMinutes", label: "Session: no entries first N minutes", kind: "number", min: 0, step: 1 },
     { key: "lastEntryMinutesBeforeClose", label: "Session: no entries last N minutes", kind: "number", min: 0, step: 1 },

@@ -63,4 +63,25 @@ jobs:
         with:
           context: backend
           push: false
+          load: true
           tags: shpe-capital-backend:ci
+      # Boots the API entrypoint (no broker, no database calls at startup) with
+      # dummy settings and checks /health and /ready answer.
+      - name: Smoke test the image
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8082:8082 \
+            -e PORT=8082 \
+            -e SUPABASE_URL=https://example.supabase.co \
+            -e SUPABASE_ANON_KEY=test-anon-key \
+            -e SUPABASE_SERVICE_ROLE_KEY=test-service-role-key \
+            -e APP_RUNTIME_ORIGIN=ci \
+            -e APP_BUILD_SHA=${{ github.sha }} \
+            -e APP_BUILD_DIRTY=false \
+            shpe-capital-backend:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8082/health && curl -fsS http://127.0.0.1:8082/ready; then
+              docker rm -f smoke >/dev/null; exit 0
+            fi
+            sleep 1
+          done
+          docker logs smoke; exit 1

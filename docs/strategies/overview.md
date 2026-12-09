@@ -38,6 +38,8 @@
 ---
 
 ### **Arbitrage**
+- **Status:** idea only. There is no implementation and no `arbitrage` strategy type; add the type with the first real implementation.
+
 - **Uses:**
   - cross-instrument pricing relationships
   - spread/relationship validation
@@ -68,6 +70,8 @@
 ---
 
 ### **Avellaneda-Stoikov Inventory-Aware Market Making**
+- **Status:** catalogued as `market_making`, `experimental`, backtestable on bars (`backend/src/strategies/marketMaking/`; see [avellaneda-stoikov.md](avellaneda-stoikov.md)). Not a release candidate: it does not yet cancel its previous quotes on refresh. The order-book imbalance teaching strategy in the same folder has its own type, `market_making_imbalance`, and is not catalogued (it needs a quote feed; the historical engine is bar-driven).
+
 - **Uses:**
   - midprice
   - volatility estimate
@@ -154,6 +158,8 @@
 ---
 
 ### **Neural Network Strategy Based on Technical Indicators**
+- **Status:** idea only. There is no implementation and no `neural_network` strategy type; add the type with the first real implementation.
+
 - **Uses:**
   - derived indicator features instead of HFT-style microstructure signals
   - indicators such as SMA, EMA, ATR, RSI, MACD, Bollinger Bands, returns, and volume-based features
@@ -273,3 +279,36 @@
   - this strategy should likely have a separate training workflow from live execution workflow
   - training can occur offline, while live trading only loads the trained model and computes current features
   - to keep architecture clean, the model-training pipeline can be treated as a research module that outputs a deployable strategy configuration and trained weights
+---
+
+### **Tutorial (`tutorial`, experimental, hidden)**
+- **Status:** `backend/src/strategies/jcavallin_tutorial/`, a worked example of the four strategy edits. Catalogued `experimental` and `hidden`, so it compiles and backtests but is not in the pickers.
+- **Logic:** sell one share after a 1-minute bar closes above its own open, buy one after it closes below, capped by `maxPositionQty` per symbol.
+
+---
+
+### **Correlation Continuation (`correlation_continuation`, ready)**
+- **Status:**
+  - `CorrelationContinuationStrategy` in `backend/src/strategies/correlationContinuation/`, registered in `backend/src/config/strategyCatalog.ts` as `ready` with a generic form
+  - decides on trades and quotes of both symbols; engine backtests replay historical ticks (`core/backtest/tickReplay.ts`), live runs use the runner's market-data subscription
+  - the research runner `backend/src/runtime/correlationContinuation.ts` drives the same class (AI/Ollama experiments stay CLI-only)
+  - platform details: [qqq-spy-correlation-continuation.md#platform-integration](qqq-spy-correlation-continuation.md#platform-integration)
+  - results and how to rerun them: [qqq-spy-correlation-continuation.md](qqq-spy-correlation-continuation.md) and [correlation-continuation-status-report.md](correlation-continuation-status-report.md)
+
+- **Uses:**
+  - a traded fund and a closely related confirming fund (spec: QQQ traded, SPY confirming)
+  - a morning range box per fund
+  - trend/regime votes (EMA 20/50 and slope, ADX, MACD, VWAP, market structure)
+  - 1,000-trade candles for confirmation and ATR
+  - an economic-news calendar and an optional local Ollama assessment
+
+- **Typical logic:**
+  - draw each fund's range before 10:00 ET
+  - require both funds to trend the same way and pull back to the trend-side edge of their box within a short window
+  - wait for the confirming fund to turn back first
+  - enter the traded fund with a 1 ATR stop and equal target, sized to a fixed dollar risk
+  - trade 10:00 to 15:00 only, with daily trade and loss limits and no entries around scheduled releases
+
+- **Notes on implementation:**
+  - the runner's economic calendar is hard-coded and only covers the dates it lists; sessions outside it are blocked as `news_calendar_missing` while the news filter is on (the runner prints a warning naming the covered range)
+  - the AI gate is on by default but Ollama is only contacted when the runner is given `ollama`; otherwise entries use recorded assessments or are rejected

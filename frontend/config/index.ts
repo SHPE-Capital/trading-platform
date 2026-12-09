@@ -30,11 +30,22 @@ export const config = {
    */
   backtestQuoteFills: process.env.NEXT_PUBLIC_BACKTEST_QUOTE_FILLS !== "false",
 
+  /**
+   * Whether the server runs backtests. A lean deploy (DEPLOY_MODE=lean, no
+   * backtest worker) refuses them; set NEXT_PUBLIC_BACKTESTS_ENABLED=false
+   * there and the UI hides running, saving and comparison backtests. Saved
+   * backtests (including members' local runs) still open from their links.
+   */
+  backtestsEnabled: process.env.NEXT_PUBLIC_BACKTESTS_ENABLED !== "false",
+
   /** Whether live WebSocket push updates are enabled */
   enableWebSocket: process.env.NEXT_PUBLIC_ENABLE_WEBSOCKET === "true",
 
   /** WebSocket endpoint for live engine updates */
   wsBaseUrl: process.env.NEXT_PUBLIC_WS_BASE_URL ?? "ws://localhost:8080",
+
+  /** Momentum pages show mock data instead of calling the API (UI work without a backend). */
+  momentumMock: process.env.NEXT_PUBLIC_MOMENTUM_MOCK === "true",
 
   /** App name for display */
   appName: process.env.NEXT_PUBLIC_APP_NAME ?? "SHPE Capital Trading Platform",

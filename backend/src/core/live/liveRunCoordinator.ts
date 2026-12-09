@@ -52,6 +52,13 @@ export interface LiveRunCoordinatorDeps {
   restorePositions?(run: StrategyRun): Promise<number>;
   /** Broker account this runner trades; stamped on every run it inserts. */
   brokerAccount?: string;
+  /**
+   * Called after a run starts trading here (start, adoption, startup) and after
+   * it stops (deactivate, lease loss, fencing). Must not throw; strategy-specific
+   * runtimes (the momentum artifact loader) hang off these.
+   */
+  onActivated?(runId: string, strategy: IStrategy): void;
+  onDeactivated?(runId: string): void;
   now?: () => number;
 }
 
@@ -115,7 +122,7 @@ export class LiveRunCoordinator {
       symbols,
       decidesOn: strategy.triggers ?? "every quote, trade and bar",
     });
-    if (symbols.length === 0) {
+    if (symbols.length === 0 && !this.deps.onActivated) {
       logger.warn("LiveRunCoordinator: run has no symbols, so it will never receive market data", {
         runId, name: strategy.config.name,
       });
@@ -124,6 +131,41 @@ export class LiveRunCoordinator {
     this.runSymbols.set(runId, [...new Set(symbols)]);
     this.held.add(runId);
     if (expiresAt) this.expirations.set(runId, expiresAt);
+    this.notify(() => this.deps.onActivated?.(runId, strategy));
+  }
+
+  /**
+   * Replaces a held run's symbol set while it trades (a strategy whose universe
+   * changes, e.g. momentum's weekly artifact). The strategy's config.symbols is
+   * replaced (a new array), so the orchestrator routes the new symbols to it from the
+   * next event on; the feed subscribes the new ones and drops those no held run
+   * still uses. Call between events (a timer or promise callback), never from a
+   * handler, so dispatch stays in order. Returns false if the run is not held.
+   */
+  setRunSymbols(runId: string, strategy: IStrategy, symbols: readonly string[]): boolean {
+    if (!this.held.has(runId)) return false;
+    const next = [...new Set(symbols)];
+    const prev = this.runSymbols.get(runId) ?? [];
+    const others = new Set([...this.runSymbols.entries()].filter(([id]) => id !== runId).flatMap(([, s]) => s));
+    const added = next.filter((s) => !prev.includes(s) && !others.has(s));
+    const removed = prev.filter((s) => !next.includes(s) && !others.has(s));
+    // A fresh array, never the old one edited: it may be the stored run config's.
+    strategy.config.symbols = [...next];
+    this.runSymbols.set(runId, next);
+    if (added.length > 0) this.deps.subscribe(added);
+    if (removed.length > 0) this.deps.unsubscribe(removed);
+    if (added.length > 0 || removed.length > 0) {
+      logger.info("LiveRunCoordinator: run symbols changed", { runId, added, removed, total: next.length });
+    }
+    return true;
+  }
+
+  private notify(fn: () => void): void {
+    try {
+      fn();
+    } catch (err) {
+      logger.error("LiveRunCoordinator: run lifecycle hook threw", { err: String(err) });
+    }
   }
 
   /** Stops trading a run and gives its lease back. */
@@ -132,6 +174,7 @@ export class LiveRunCoordinator {
     if (!this.held.delete(runId)) return;
     this.expirations.delete(runId);
     this.releaseSymbols(runId);
+    this.notify(() => this.deps.onDeactivated?.(runId));
     await this.deps.leases.release(runId).catch((err) =>
       logger.warn("LiveRunCoordinator: lease release failed — it will lapse on its own", { runId, err: String(err) }),
     );
@@ -140,9 +183,10 @@ export class LiveRunCoordinator {
   /** Drops a run locally without touching its lease row (e.g. its insert never landed). */
   forget(runId: string): void {
     this.deps.registry.deregisterStrategy(runId);
-    this.held.delete(runId);
+    const was = this.held.delete(runId);
     this.expirations.delete(runId);
     this.releaseSymbols(runId);
+    if (was) this.notify(() => this.deps.onDeactivated?.(runId));
   }
 
   isHeld(runId: string): boolean {
@@ -222,6 +266,7 @@ export class LiveRunCoordinator {
     this.held.clear();
     this.expirations.clear();
     this.runSymbols.clear();
+    for (const id of runIds) this.notify(() => this.deps.onDeactivated?.(id));
     await Promise.all(runIds.map((id) => this.deps.leases.release(id).catch(() => false)));
   }
 

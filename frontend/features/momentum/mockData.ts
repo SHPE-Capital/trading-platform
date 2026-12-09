@@ -1,21 +1,28 @@
-/** Mock snapshot for P3-2; replaced by the P3-1 API through dataSource.ts. */
+/** Mock snapshot for tests and UI work without a backend (NEXT_PUBLIC_MOMENTUM_MOCK=true). */
 import type { MomentumDataSource, MomentumLiveSnapshot } from "./types";
 
 export function buildMockSnapshot(now: Date = new Date()): MomentumLiveSnapshot {
   const ago = (min: number) => new Date(now.getTime() - min * 60_000).toISOString();
   return {
     config: {
-      configId: "mom-9f3c2a71",
+      configId: "9f3c2a71d04e5b68",
       policy: "similarity",
+      subset: ["adx", "breakout", "ema", "rvol"],
+      params: { "breakout.n": 20, "breakout.b": 0, "ema.fast": 9, "ema.slow": 21, "ema.d": 0, "rvol.w": 20, "rvol.v": 1.5, "adx.period": 14, "adx.q": 20 },
       activationWeek: "2026-11-09",
-      artifactCreatedAt: ago(60 * 30),
+      decisionCutoff: ago(60 * 30),
       freshnessLimitHours: 72,
       noDeploymentReason: null,
-      params: { breakoutMinutes: 20, emaFast: 9, emaSlow: 21, rvolWindow: 20, rvolMin: 1.5, adxPeriod: 14, adxMin: 20 },
       exit: { maxHoldMinutes: 60, initialStopAtr: 1.5, sessionExitMinutesBeforeClose: 5 },
     },
     universe: { size: 500, sample: ["AAPL", "MSFT", "NVDA", "AMD", "TSLA", "META", "AMZN", "NFLX", "CRM", "UBER"] },
-    entries: { enabled: true, reason: null },
+    entries: { enabled: true, code: null, reason: null },
+    runtime: {
+      connected: true,
+      symbols: ["AAPL", "MSFT", "NVDA", "AMD", "TSLA"],
+      guardPassed: true,
+      shadows: [{ policy: "recency", signals: 3 }, { policy: "uniform", signals: 1 }],
+    },
     halt: { dayPnlPct: -0.0032, dayPnl: -320, haltPct: 0.01, halted: false },
     positions: [
       { symbol: "NVDA", qty: 40, entryPrice: 142.1, lastPrice: 143.4, stopPrice: 139.9, enteredAt: ago(22) },

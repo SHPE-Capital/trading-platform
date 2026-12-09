@@ -58,8 +58,11 @@ USER app
 # Every server process (api/paper/real) mounts the same Express app and
 # therefore the same /health route (app/index.ts) — see runtime/bootstrap.ts.
 # PORT is set per-service in docker/docker-compose.local.yml.
+# busybox wget (part of alpine) instead of `node -e`: starting a Node process
+# every 30 s per container cost more CPU and memory than the check itself.
+# Shell form so $PORT expands; wget exits non-zero on a non-2xx response.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:'+(process.env.PORT||8080)+'/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+  CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-8080}/health" || exit 1
 
 # Default: API-only mode. docker/docker-compose.local.yml overrides `command:` for the
 # paper-trading and real-trading services to run their own dist/ entrypoint.

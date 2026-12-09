@@ -8,6 +8,7 @@
  */
 
 import { getSupabaseClient } from "./client";
+import { runConcurrent } from "../../utils/concurrency";
 import { logger } from "../../utils/logger";
 import type { Order, Fill } from "../../types/orders";
 import type { EquityPoint, PortfolioSnapshot } from "../../types/portfolio";
@@ -673,21 +674,6 @@ export async function getStrategyHistoryCounts(id: UUID): Promise<{ runs: number
 // ------------------------------------------------------------------
 // Backtest Results
 // ------------------------------------------------------------------
-
-// Runs `tasks` with at most `concurrency` in-flight at a time.
-// Rejects immediately if any task throws, mirroring Promise.all behaviour.
-async function runConcurrent<T>(tasks: (() => Promise<T>)[], concurrency: number): Promise<T[]> {
-  const results: T[] = [];
-  let index = 0;
-  async function worker(): Promise<void> {
-    while (index < tasks.length) {
-      const i = index++;
-      results[i] = await tasks[i]();
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(concurrency, tasks.length) }, worker));
-  return results;
-}
 
 const CHUNK_SIZE = 1000;
 const CHUNK_CONCURRENCY = 4;

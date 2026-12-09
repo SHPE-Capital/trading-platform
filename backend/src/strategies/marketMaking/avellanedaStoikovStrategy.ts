@@ -39,10 +39,14 @@
  *
  * Cooldown / refresh: a single quoteRefreshMs gate prevents the
  * strategy from re-emitting on every tick when many ticks arrive within
- * one refresh interval. Existing resting orders are not canceled by
- * this strategy directly — that is the OMS's responsibility — but a
- * realistic backtest of true market making would also need cancel-on-
- * refresh and queue-position modeling (see docs).
+ * one refresh interval. Every quote and kill-switch signal sets
+ * cancelWorkingOrders, so the orchestrator cancels this run's resting
+ * quotes on the symbol before placing the new pair (cancel-on-refresh).
+ * To keep broker request rates down, a refresh only re-quotes when a leg's
+ * price moved by at least one tick, a size changed, or inventory changed
+ * since the last emitted pair; the kill-switch cancel is emitted once, on
+ * the transition into the kill state, not on every refresh.
+ * Queue-position modeling is still absent (see docs).
  *
  * Inputs:  EvaluationContext with symbol/portfolio state.
  * Outputs: StrategySignal with MakerQuotesMeta, or null.
@@ -68,11 +72,15 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
    * behaviour, including the known σ-units issue in docs/history/handoff.md §1.2 — fixing
    * that is a v2 change.
    */
-  static readonly VERSION = 1;
+  static readonly VERSION = 2;
   readonly version = AvellanedaStoikovStrategy.VERSION;
   readonly type: StrategyType = "market_making";
 
   private readonly state: AvellanedaStoikovInternalState;
+  /** The pair (and inventory) last sent to the platform; null when nothing is resting. */
+  private lastEmitted: { quotes: MakerQuote[]; inventory: number } | null = null;
+  /** True from the kill-switch signal until the kill condition clears. */
+  private killActive = false;
 
   /** Debug counters; populated when BACKTEST_DEBUG=1 */
   private readonly _debugEnabled = process.env.BACKTEST_DEBUG === "1";
@@ -83,6 +91,7 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
     cooldownSuppressed: 0,
     killSwitchSuppressed: 0,
     twoSidedQuotes: 0,
+    unchangedSuppressed: 0,
     oneSidedQuotes: 0,
     noQuote: 0,
   };
@@ -160,10 +169,16 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
       Math.abs(inventory) >=
       this.asConfig.inventoryLimit * this.asConfig.killSwitchInventoryMult;
     if (sigma >= this.asConfig.killSwitchSigma || inventoryKill) {
-      this.state.killSwitchActivations++;
       if (this._debugEnabled) this._debug.killSwitchSuppressed++;
+      this.state.lastQuoteTs = ts;
+      // Cancel once on entering the kill state; later refreshes have nothing left to pull.
+      if (this.killActive) return null;
+      this.killActive = true;
+      this.lastEmitted = null;
+      this.state.killSwitchActivations++;
       return this._emitKillSwitchSignal(mid, sigma, inventory, ts);
     }
+    this.killActive = false;
 
     // Time-to-close as a fraction of horizonMs
     const ttc = this._timeToCloseFraction(ts);
@@ -218,10 +233,20 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
     if (makerQuotes.length === 0) {
       if (this._debugEnabled) this._debug.noQuote++;
       this.state.lastQuoteTs = ts;
-      return null;
+      // Nothing to quote: pull the resting pair once on this transition, then stay silent
+      // until quoting resumes (same pattern as the kill switch).
+      if (!this.lastEmitted || this.lastEmitted.quotes.length === 0) return null;
+      this.lastEmitted = null;
+      return this._emitCancelOnlySignal(mid, sigma, inventory, suppression);
     }
 
     this.state.lastQuoteTs = ts;
+    // Same pair as the one resting (within a tick, same sizes, same inventory): keep it.
+    if (this._sameAsLastEmitted(makerQuotes, inventory)) {
+      if (this._debugEnabled) this._debug.unchangedSuppressed++;
+      return null;
+    }
+    this.lastEmitted = { quotes: makerQuotes, inventory };
     this.state.lastReservationPrice = reservationPrice;
     this.state.lastHalfSpread = halfSpread;
     this.state.lastSigma = sigma;
@@ -253,6 +278,9 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
       qty: makerQuotes.reduce((s, q2) => s + q2.qty, 0),
       triggerValue: reservationPrice,
       triggerLabel: "as_quote",
+      // Replace, don't stack: each refresh cancels this run's resting quotes
+      // on the symbol before the new pair is placed.
+      cancelWorkingOrders: true,
       meta: meta as unknown as Record<string, unknown>,
     });
   }
@@ -384,6 +412,18 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
     return Math.floor(price / this.asConfig.tickSize) * this.asConfig.tickSize;
   }
 
+  /** True when `quotes` would replace the resting pair with the same legs (each price within one tick). */
+  private _sameAsLastEmitted(quotes: MakerQuote[], inventory: number): boolean {
+    const last = this.lastEmitted;
+    if (!last || last.inventory !== inventory || last.quotes.length !== quotes.length) return false;
+    // A tolerance just under one tick absorbs floating-point noise from snapping.
+    const tick = this.asConfig.tickSize * (1 - 1e-6);
+    return quotes.every((q, i) => {
+      const p = last.quotes[i];
+      return p.side === q.side && p.qty === q.qty && Math.abs(p.price - q.price) < tick;
+    });
+  }
+
   /** Snaps a price up to the nearest tick boundary (for ask quotes). */
   private _snapUp(price: number): number {
     return Math.ceil(price / this.asConfig.tickSize) * this.asConfig.tickSize;
@@ -420,6 +460,37 @@ export class AvellanedaStoikovStrategy extends BaseStrategy {
       qty: 0,
       triggerValue: sigma,
       triggerLabel: "as_kill_switch",
+      // Pull every resting quote while the kill switch is active.
+      cancelWorkingOrders: true,
+      meta: meta as unknown as Record<string, unknown>,
+    });
+  }
+
+  /** One signal with no quotes that cancels this run's resting quotes on the symbol. */
+  private _emitCancelOnlySignal(
+    mid: number,
+    sigma: number,
+    inventory: number,
+    suppression: MakerQuotesMeta["suppression"] | undefined,
+  ): StrategySignal {
+    const meta: MakerQuotesMeta = {
+      kind: "maker_quotes",
+      makerQuotes: [],
+      timeInForce: "day",
+      reservationPrice: mid,
+      halfSpread: 0,
+      sigma,
+      inventory,
+      midPrice: mid,
+      suppression,
+    };
+    return this.buildSignal({
+      symbol: this.asConfig.symbol,
+      direction: "flat",
+      qty: 0,
+      triggerValue: inventory,
+      triggerLabel: "as_pull_quotes",
+      cancelWorkingOrders: true,
       meta: meta as unknown as Record<string, unknown>,
     });
   }

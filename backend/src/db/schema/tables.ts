@@ -32,7 +32,7 @@ export interface InstrumentsRow {
  */
 export interface StrategiesRow {
   id: string;            // UUID primary key
-  strategy_type: string; // "pairs_trading" | "momentum" | "arbitrage" | "market_making" | "neural_network"
+  strategy_type: string; // a StrategyType (types/strategy.ts); plain text, no DB constraint
   name: string;          // Human-readable label
   config: object;        // Full strategy config (BaseStrategyConfig shape)
   created_at: string;    // ISO timestamp

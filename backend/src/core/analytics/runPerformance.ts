@@ -53,6 +53,12 @@ export interface RunLedger {
   snapshots: RunSnapshotRow[];
 }
 
+/**
+ * What computeRunStats reads. A full RunLedger fits; the stats loader fills
+ * only these, with the signal and rejection totals under a single key each.
+ */
+export type RunStatsLedger = Pick<RunLedger, "runId" | "fills" | "orders" | "signalOutcomes" | "rejectionsByCheck">;
+
 const TRADES_IN_REPORT = 500;
 
 /**
@@ -92,7 +98,7 @@ export function openPositions(fills: LedgerFill[], marks: Map<string, number>): 
   return out.sort((a, b) => a.symbol.localeCompare(b.symbol));
 }
 
-export function computeRunStats(ledger: RunLedger, marks: Map<string, number>, now: number): StrategyRunStats {
+export function computeRunStats(ledger: RunStatsLedger, marks: Map<string, number>, now: number): StrategyRunStats {
   const { trades } = buildTradeLedger(ledger.fills);
   const positions = openPositions(ledger.fills, marks);
   const filledOrderIds = new Set(ledger.fills.map((f) => f.orderId));

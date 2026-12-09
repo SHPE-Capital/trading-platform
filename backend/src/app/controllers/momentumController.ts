@@ -25,16 +25,36 @@ import { validateResultsSummary, validateWeeklyConfig, type WeeklyConfigV1 } fro
 const POLICIES = ["uniform", "recency", "similarity"];
 const HOUR_MS = 3_600_000;
 
-/** Optional live data source; the paper/live runtime registers one when it is wired to the API. */
+/**
+ * Live state of the momentum run a trading runtime holds
+ * (runtime/momentum/momentumLiveRuntime.ts). The paper and live runtimes
+ * register a provider at boot; the API-only process has none, so its status
+ * reports the stored config only, with runtimeConnected false.
+ */
 export interface MomentumRuntimeStatus {
+  runId: string;
+  policy: string | null;
+  artifact: { id: string | null; runId: string | null; code: string | null; reason: string | null };
+  guard: { checkedAt: string | null; passed: boolean; reasons: { code: string; detail: string }[] };
+  /** First reason entries are blocked in the runtime (artifact, daily halt, session guard), or null. */
+  entriesBlocked: { code: string; reason: string } | null;
+  symbols: string[];
   positions: {
-    symbol: string; qty: number; entryPrice: number; lastPrice: number; stopPrice: number; enteredAt: string;
+    symbol: string; qty: number; entryPrice: number; lastPrice: number; stopPrice: number | null; enteredAt: string;
+    exitDueAt?: string | null; trailing?: boolean; adopted?: boolean;
   }[];
-  halt: { dayPnl: number; dayPnlPct: number; halted: boolean };
+  halt: { dayPnl: number; dayPnlPct: number; halted: boolean; haltPct?: number | null };
   lastBarAt: string | null;
+  shadows?: { policy: string; signals: number; errors: number }[];
+  /** Recent order chains from the audit trail (signal -> risk -> order -> fill). */
+  orders?: {
+    id: string; symbol: string; side: "buy" | "sell"; qty: number; status: "filled" | "rejected" | "canceled" | "open";
+    at: string; audit: { stage: string; at: string; detail: string }[];
+  }[];
 }
-let runtimeProvider: (() => Promise<MomentumRuntimeStatus | null>) | null = null;
-export function setMomentumRuntimeProvider(p: (() => Promise<MomentumRuntimeStatus | null>) | null): void {
+type RuntimeProvider = (policy?: string) => Promise<MomentumRuntimeStatus | null>;
+let runtimeProvider: RuntimeProvider | null = null;
+export function setMomentumRuntimeProvider(p: RuntimeProvider | null): void {
   runtimeProvider = p;
 }
 
@@ -45,7 +65,11 @@ export type EntriesDisabledCode =
   | "stale_artifact"
   | "outside_activation_week"
   | "no_deployment"
-  | "daily_halt";
+  | "daily_halt"
+  | "session_guard"
+  | "artifact_unreadable"
+  /** The process answering has no momentum run (API-only process, or no run started). */
+  | "not_running";
 
 interface ResolvedConfig {
   config: WeeklyConfigV1 | null;
@@ -54,7 +78,9 @@ interface ResolvedConfig {
   reason: string | null;
 }
 
-const utcDate = (now: Date): string => now.toISOString().slice(0, 10);
+// Session dates are New York calendar days (activation weeks are trading days).
+const NY_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+const sessionDate = (now: Date): string => NY_DATE.format(now);
 
 function parsePolicy(req: Request): { policy?: string; error?: string } {
   const raw = req.query.policy;
@@ -65,7 +91,7 @@ function parsePolicy(req: Request): { policy?: string; error?: string } {
 
 /** Finds the config for today's session date and decides whether entries may open. */
 async function resolveConfig(policy: string | undefined, now: Date): Promise<ResolvedConfig> {
-  const active = await findActiveWeeklyConfig(utcDate(now), policy);
+  const active = await findActiveWeeklyConfig(sessionDate(now), policy);
   if (!active) {
     const latest = await findLatestWeeklyConfig(policy);
     return latest
@@ -151,24 +177,41 @@ export async function getLiveStatus(req: Request, res: Response): Promise<void> 
     let runtime: MomentumRuntimeStatus | null = null;
     if (runtimeProvider) {
       try {
-        runtime = await runtimeProvider();
+        runtime = await runtimeProvider(p.policy);
       } catch (err) {
         logger.error("momentum runtime provider failed", { err: String(err) });
       }
     }
-    let { code, reason } = r;
-    if (code === null && runtime?.halt.halted) {
-      code = "daily_halt";
-      reason = "Daily loss halt is active";
+    let code: EntriesDisabledCode | null = r.code;
+    let reason = r.reason;
+    if (code === null && runtime === null) {
+      code = "not_running";
+      reason = runtimeProvider
+        ? "No momentum run is active in this trading runtime"
+        : "This server does not trade; ask the paper trading API for live status";
+    } else if (code === null && runtime?.entriesBlocked) {
+      code = runtime.entriesBlocked.code as EntriesDisabledCode;
+      reason = runtime.entriesBlocked.reason;
     }
     res.json({
       asOf: now.toISOString(),
       config: configView(r, now),
       entries: { enabled: code === null, code, reason },
       runtimeConnected: runtime !== null,
+      runtime: runtime
+        ? {
+          runId: runtime.runId,
+          policy: runtime.policy,
+          artifactRunId: runtime.artifact.runId,
+          guard: runtime.guard,
+          symbols: runtime.symbols,
+          shadows: runtime.shadows ?? [],
+        }
+        : null,
       positions: runtime?.positions ?? [],
+      orders: runtime?.orders ?? [],
       halt: {
-        haltPct: r.config?.account.daily_halt_pct ?? null,
+        haltPct: r.config?.account.daily_halt_pct ?? runtime?.halt.haltPct ?? null,
         dayPnl: runtime?.halt.dayPnl ?? null,
         dayPnlPct: runtime?.halt.dayPnlPct ?? null,
         halted: runtime?.halt.halted ?? false,

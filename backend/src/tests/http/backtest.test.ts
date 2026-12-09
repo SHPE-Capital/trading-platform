@@ -100,8 +100,8 @@ describe("Backtest HTTP API", () => {
   describe("submission limits", () => {
     const run = (body: object) =>
       request(app).post("/api/backtests/run").set("Authorization", "Bearer valid").send({ ...payload, ...body });
-    // env is a read-only `as const` object in the app; tests flip these two limits.
-    const limits = env as { backtestMaxDays: number; backtestAllowQuoteFills: boolean };
+    // env is read-only in its type; the tests flip the limits on the mocked object.
+    const limits = env as unknown as { backtestMaxDays: number; backtestAllowQuoteFills: boolean };
     const saved = { maxDays: limits.backtestMaxDays, quotes: limits.backtestAllowQuoteFills };
     afterEach(() => {
       limits.backtestMaxDays = saved.maxDays;
@@ -112,7 +112,7 @@ describe("Backtest HTTP API", () => {
       expect((await run({ startDate: "not-a-date" })).status).toBe(400);
       const backwards = await run({ startDate: "2024-03-01", endDate: "2024-01-01" });
       expect(backwards.status).toBe(400);
-      expect(backwards.body.error).toContain("must not be before startDate");
+      expect(backwards.body.error).toContain("after startDate");
       expect(mockEnqueue).not.toHaveBeenCalled();
     });
 

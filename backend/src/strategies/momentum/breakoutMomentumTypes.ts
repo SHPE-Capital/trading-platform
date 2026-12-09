@@ -13,6 +13,7 @@
 
 import type { BaseStrategyConfig } from "../../types/strategy";
 import type { EntriesDisabledReason } from "./weeklyConfigLoader";
+import type { WeeklyConfigPolicy } from "./weeklyConfig";
 
 /**
  * Signal constants that research keeps in its protocol config (0-G) rather than
@@ -53,6 +54,18 @@ export interface BreakoutMomentumConfig extends BaseStrategyConfig {
   session: SessionClockSettings;
   /** Bars of history kept per symbol to rebuild indicators when the week's parameters change. */
   historyBars: number;
+  /**
+   * Which policy's weekly artifact the live runtime loads (the lead's decision 4).
+   * null: the newest artifact active for the session, whatever its policy. The
+   * other policies run as signal-only shadows when this is set.
+   */
+  policy: WeeklyConfigPolicy | null;
+  /**
+   * Live data limit: at most this many universe symbols are subscribed (the free
+   * IEX stream allows about 30 per connection). The runtime takes the most liquid
+   * ones (median daily dollar volume). Ignored by backtests, which use `symbols`.
+   */
+  maxSymbols: number;
 }
 
 /** Selected parameters of the active week, resolved from `selected.params`. */
@@ -104,7 +117,11 @@ export type BarSkipReason =
   | "entry_window_closed"
   | "already_entered_today"
   | "entry_pending"
-  | "holding";
+  | "holding"
+  /** The live session guard (P2-5) has not passed its pre-open/restart checks. */
+  | "session_guard"
+  /** The strategy's daily loss halt (P2-4, account.daily_halt_pct) tripped this session. */
+  | "daily_halt";
 
 /** What the strategy concluded for one completed bar of one symbol. */
 export interface BarDecision {
@@ -167,3 +184,34 @@ export interface ExitPlan {
  * the default; a quantity of 0 or less means no signal.
  */
 export type EntrySizer = (intent: EntryIntent) => number;
+
+export type MomentumExitReason = "initial_stop" | "trailing_stop" | "time_exit" | "session_exit" | "daily_halt";
+
+/** A position the strategy opened (or adopted on restart) and is managing exits for. */
+export interface MomentumTradeView {
+  symbol: string;
+  qty: number;
+  entryPrice: number;
+  lastPrice: number;
+  /** Current stop level (initial or trailed), null without one; exits are evaluated on completed bars. */
+  stopPrice: number | null;
+  trailing: boolean;
+  /** Unix ms the hold clock started (decision bar end, or first sighting after a restart). */
+  enteredAt: number;
+  /** Unix ms the max-hold exit is due. */
+  exitDueAt: number | null;
+  /** Set once an exit order has been sent for the current bar. */
+  exitReason: MomentumExitReason | null;
+  /** True when the position was found on restart rather than opened by this instance. */
+  adopted: boolean;
+}
+
+export interface MomentumHaltView {
+  sessionDate: string | null;
+  haltPct: number | null;
+  startEquity: number | null;
+  equity: number | null;
+  dayPnl: number | null;
+  dayPnlPct: number | null;
+  halted: boolean;
+}

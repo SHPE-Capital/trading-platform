@@ -74,6 +74,11 @@ export class AlpacaOrderExecutionAdapter {
    */
   private readonly streamFilledQty: Map<string, number> = new Map();
 
+  /** Whether the trade_updates stream is authenticated (read by the momentum session guard). */
+  get tradeStreamConnected(): boolean {
+    return this.isConnected;
+  }
+
   constructor(
     private readonly eventBus: EventBus,
     private readonly mode: ExecutionMode = "paper",

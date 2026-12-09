@@ -37,9 +37,12 @@ the common factory supplies an ID and pins the type. There is no separate
 backtest registration or frontend allowlist.
 
 Declare `readonly triggers: readonly MarketEventKind[]` (for example `["bar"]`)
-on the strategy. The orchestrator evaluates only those event kinds. The current
-historical engine emits bars for decisions; sparse quotes/trades used to price
-fills do not constitute a full quote/trade strategy feed.
+on the strategy. The orchestrator evaluates only those event kinds. The historical
+engine emits bars for decisions; a strategy with no `bar` trigger (only `trade`
+and/or `quote`) is instead replayed tick by tick from historical trades and
+on-demand quotes (`core/backtest/tickReplay.ts`; optional `tickWindow()` and
+`quoteDemand()` hints), with market IOC orders filled at the replayed quote. See
+`correlation_continuation` for the reference tick-driven strategy.
 
 Use `experimental` for a compiling prototype and review the
 [lifecycle/profile eligibility rules](../architecture/strategy-policy.md) before

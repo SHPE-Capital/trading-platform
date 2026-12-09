@@ -82,35 +82,78 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_USER: ${{ github.actor }}
+          # full (default): api + backtest-worker + paper-trading. lean: paper-trading
+          # only, new backtests refused (see deploy/docker-compose.prod.yml).
+          DEPLOY_MODE: ${{ vars.DEPLOY_MODE || 'full' }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: GHCR_TOKEN,GHCR_USER,IMAGE,SHA
-          script_stop: true
+          envs: GHCR_TOKEN,GHCR_USER,IMAGE,SHA,DEPLOY_MODE
+          # Not script_stop: drone-ssh implements it by inserting an exit-code
+          # check after every script line, which also fires inside the
+          # multi-line functions below (e.g. the first failed probe in
+          # wait_healthy would abort the deploy). set -e gives the same
+          # fail-fast at top level and leaves if/&&/|| conditions alone.
           script: |
+            set -e
             cd ~/app
             test -f .env || { echo "~/app/.env missing"; exit 1; }
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
 
+            case "$DEPLOY_MODE" in
+              full) PROFILE="--profile backtests"; BACKTESTS=true;  SERVICES="api paper-trading backtest-worker" ;;
+              lean) PROFILE="";                    BACKTESTS=false; SERVICES="paper-trading" ;;
+              *) echo "DEPLOY_MODE must be full or lean, not '$DEPLOY_MODE'"; exit 1 ;;
+            esac
+            write_env() { printf 'IMAGE=%s\nIMAGE_TAG=%s\nBACKTESTS_ENABLED=%s\n' "$IMAGE" "$1" "$BACKTESTS" > .deploy.env; }
+            dc() { docker compose --env-file .deploy.env -f docker-compose.prod.yml $PROFILE "$@"; }
+            # --remove-orphans leaves running a service that a profile switched off.
+            bring_up() {
+              dc up -d --remove-orphans
+              if [ "$DEPLOY_MODE" = lean ]; then dc rm -sf api backtest-worker || true; fi
+            }
+            # Probes only what this mode runs: api (8082) is absent in lean mode.
+            healthy() {
+              curl -fsS --max-time 5 http://127.0.0.1:8080/health >/dev/null || return 1
+              [ "$DEPLOY_MODE" = lean ] || curl -fsS --max-time 5 http://127.0.0.1:8082/health >/dev/null
+            }
+            # ~90 s: boot adopts runs and warms strategies from history first.
+            wait_healthy() {
+              for i in $(seq 1 45); do
+                healthy && return 0
+                sleep 2
+              done
+              return 1
+            }
+
             PREV=$(grep '^IMAGE_TAG=' .deploy.env 2>/dev/null | cut -d= -f2 || true)
-            printf 'IMAGE=%s\nIMAGE_TAG=%s\n' "$IMAGE" "$SHA" > .deploy.env
-            dc() { docker compose --env-file .deploy.env -f docker-compose.prod.yml "$@"; }
+            write_env "$SHA"
+            echo "deploying $SHA in $DEPLOY_MODE mode (previous: ${PREV:-none})"
 
             dc pull
-            dc up -d --remove-orphans
+            bring_up
 
-            for i in $(seq 1 30); do
-              if curl -fsS http://127.0.0.1:8082/health >/dev/null && curl -fsS http://127.0.0.1:8080/health >/dev/null; then
-                echo "healthy on $SHA"; docker image prune -f >/dev/null; exit 0
-              fi
-              sleep 2
-            done
+            if wait_healthy; then
+              echo "healthy on $SHA"
+              # Unused images older than 3 days; each deploy leaves a full image
+              # behind and dangling-only pruning never reclaims tagged ones.
+              docker image prune -af --filter "until=72h" >/dev/null || true
+              exit 0
+            fi
 
-            echo "health check failed on $SHA"; dc logs --tail=80 api paper-trading backtest-worker
-            if [ -n "$PREV" ]; then
-              echo "rolling back to $PREV"
-              printf 'IMAGE=%s\nIMAGE_TAG=%s\n' "$IMAGE" "$PREV" > .deploy.env
-              dc up -d --remove-orphans
+            echo "::error::health check failed on $SHA"; dc logs --tail=80 $SERVICES
+            if [ -z "$PREV" ] || [ "$PREV" = "$SHA" ]; then
+              echo "::error::no previous release to roll back to (first deploy or redeploy of the same SHA); the stack is left on $SHA, fix forward"
+              exit 1
+            fi
+            echo "rolling back to $PREV"
+            write_env "$PREV"
+            bring_up
+            if wait_healthy; then
+              echo "::error::rolled back to $PREV and it is healthy; $SHA is NOT deployed"
+            else
+              echo "::error::rollback to $PREV is ALSO unhealthy; the stack needs manual attention"
+              dc logs --tail=80 $SERVICES
             fi
             exit 1

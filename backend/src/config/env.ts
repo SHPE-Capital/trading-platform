@@ -10,6 +10,7 @@
  */
 
 import "dotenv/config";
+import { resolveBuild } from "./gitBuild";
 
 function requireEnv(key: string): string {
   const value = process.env[key];
@@ -31,10 +32,20 @@ function optionalNumber(key: string, defaultValue: number): number {
   return parsed;
 }
 
+const TRUE_VALUES = new Set(["true", "1", "yes", "on"]);
+const FALSE_VALUES = new Set(["false", "0", "no", "off"]);
+
+/** true/1/yes/on or false/0/no/off, any case; anything else is a startup error, not a silent false. */
+export function parseBool(key: string, raw: string | undefined, defaultValue: boolean): boolean {
+  if (raw === undefined || raw.trim() === "") return defaultValue;
+  const value = raw.trim().toLowerCase();
+  if (TRUE_VALUES.has(value)) return true;
+  if (FALSE_VALUES.has(value)) return false;
+  throw new Error(`Environment variable ${key} must be true/false (or 1/0, yes/no, on/off), got: "${raw}"`);
+}
+
 function optionalBool(key: string, defaultValue: boolean): boolean {
-  const raw = process.env[key];
-  if (!raw) return defaultValue;
-  return raw.toLowerCase() === "true";
+  return parseBool(key, process.env[key], defaultValue);
 }
 
 /**
@@ -71,6 +82,12 @@ function executionTarget(): ExecutionTarget {
   throw new Error(`EXECUTION_TARGET must be sim, alpaca-paper or alpaca-live, got: "${raw}"`);
 }
 
+function alpacaTradingMode(): "paper" | "live" {
+  const raw = optional("ALPACA_TRADING_MODE", "paper");
+  if (raw === "paper" || raw === "live") return raw;
+  throw new Error(`ALPACA_TRADING_MODE must be paper or live, got: "${raw}"`);
+}
+
 const alpacaApiKey = optional("ALPACA_API_KEY", "");
 const alpacaApiSecret = optional("ALPACA_API_SECRET", "");
 
@@ -83,6 +100,11 @@ function strategyPolicyProfile(): "development" | "shared" {
   return value;
 }
 
+// Explicit APP_BUILD_SHA / APP_BUILD_DIRTY (Docker images), else git (local checkouts).
+const build = resolveBuild({
+  sha: process.env.APP_BUILD_SHA, dirty: process.env.APP_BUILD_DIRTY, nodeEnv: process.env.NODE_ENV,
+});
+
 export const env = {
   // Server
   port: optionalNumber("PORT", 8080),
@@ -90,8 +112,8 @@ export const env = {
   corsOrigin: optional("CORS_ORIGIN", "http://localhost:3000"),
   /** Isolation boundary for queues and live-run adoption (for example local/prod). */
   runtimeOrigin: optional("APP_RUNTIME_ORIGIN", "local"),
-  buildSha: optional("APP_BUILD_SHA", "local"),
-  buildDirty: optionalBool("APP_BUILD_DIRTY", true),
+  buildSha: build.sha,
+  buildDirty: build.dirty,
 
   // Execution
   executionTarget: executionTarget(),
@@ -108,7 +130,7 @@ export const env = {
   alpacaApiSecret,
   alpacaDataKey: optional("ALPACA_DATA_KEY", alpacaApiKey),
   alpacaDataSecret: optional("ALPACA_DATA_SECRET", alpacaApiSecret),
-  alpacaTradingMode: optional("ALPACA_TRADING_MODE", "paper") as "paper" | "live",
+  alpacaTradingMode: alpacaTradingMode(),
   alpacaPaperBaseUrl: optional("ALPACA_PAPER_BASE_URL", "https://paper-api.alpaca.markets"),
   alpacaLiveBaseUrl: optional("ALPACA_LIVE_BASE_URL", "https://api.alpaca.markets"),
   alpacaDataStreamUrl: optional("ALPACA_DATA_STREAM_URL", "wss://stream.data.alpaca.markets/v2/iex"),
@@ -132,6 +154,8 @@ export const env = {
   backtestMaxDays: optionalNumber("BACKTEST_MAX_DAYS", 0),
   /** Whether quote-fill backtests (historical SIP quotes and trades, GBs per run) are accepted here. */
   backtestAllowQuoteFills: optionalBool("BACKTEST_ALLOW_QUOTE_FILLS", true),
+  /** False on a lean deploy (no backtest worker): new backtests are refused; approvals accept saved local ones. */
+  backtestsEnabled: optionalBool("BACKTESTS_ENABLED", true),
 
   // Supabase
   supabaseUrl: requireEnv("SUPABASE_URL"),
@@ -169,6 +193,13 @@ export const env = {
   benchmarkSymbol: optional("BENCHMARK_SYMBOL", "SPY"),
   /** How often a trading runtime copies its broker's orders and fills into the ledger. */
   brokerSyncIntervalMs: optionalNumber("BROKER_SYNC_INTERVAL_MS", 60_000),
+  /**
+   * /ready answers 503 once the market-data stream has been down this long
+   * during the regular session (app/controllers/readinessController.ts).
+   */
+  readyMaxDisconnectMinutes: optionalNumber("READY_MAX_DISCONNECT_MINUTES", 5),
+  /** Gap between ledger passes while the market is closed. */
+  brokerSyncOffHoursIntervalMs: optionalNumber("BROKER_SYNC_OFF_HOURS_INTERVAL_MS", 900_000),
 
   // Sim fills. With live data a sim runtime prices orders on the stream's
   // quotes and trades, assuming SIM_LATENCY_MS from decision to market; a
@@ -199,6 +230,15 @@ export const env = {
   momentumIngestToken: optional("MOMENTUM_INGEST_TOKEN", ""),
   /** A weekly artifact whose decision cutoff is older than this is stale (entries disabled). */
   momentumArtifactMaxAgeHours: optionalNumber("MOMENTUM_ARTIFACT_MAX_AGE_HOURS", 216),
+  /** How often a trading runtime re-reads the weekly artifact and re-runs the session guard. */
+  momentumArtifactPollSeconds: optionalNumber("MOMENTUM_ARTIFACT_POLL_SECONDS", 60),
+
+  // Book-wide daily halt in the risk engine: new buys stop once equity falls this
+  // fraction below the session's opening equity, reset at each session open
+  // (which also makes the intraday drawdown check per session). 0 = off, the
+  // default, which leaves every strategy's behaviour as before. Momentum has its
+  // own halt from its weekly artifact (account.daily_halt_pct) either way.
+  riskDailyHaltPct: optionalNumber("RISK_DAILY_HALT_PCT", 0),
 
   // Feature flags
   enableLiveTrading: optionalBool("ENABLE_LIVE_TRADING", false),
@@ -213,3 +253,48 @@ export const env = {
   startupLeg1: optional("STARTUP_LEG1", ""),
   startupLeg2: optional("STARTUP_LEG2", ""),
 } as const;
+
+/** True when a CORS_ORIGIN entry points at this machine (a dev frontend). */
+function isLocalOrigin(origin: string): boolean {
+  try {
+    const host = new URL(origin).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "0.0.0.0";
+  } catch {
+    return /localhost|127\.0\.0\.1/.test(origin);
+  }
+}
+
+export interface ProdSafetyInput {
+  runtimeOrigin: string;
+  alpacaTradingMode: string;
+  enableLiveTrading: boolean;
+  executionTarget: string;
+  /** Raw CORS_ORIGIN; undefined when unset (the localhost default applies). */
+  corsOrigin: string | undefined;
+}
+
+/**
+ * The production deployment (APP_RUNTIME_ORIGIN=aws-prod) trades paper only and
+ * serves the deployed frontend: refuse to start with live-trading settings or
+ * a development CORS origin rather than discover it later. real-trading is not
+ * deployed there (deploy/docker-compose.prod.yml); adding it is its own change.
+ */
+export function assertProdSafety(input: ProdSafetyInput): void {
+  if (input.runtimeOrigin !== "aws-prod") return;
+  const problems: string[] = [];
+  if (input.alpacaTradingMode !== "paper") problems.push(`ALPACA_TRADING_MODE must be paper (got "${input.alpacaTradingMode}")`);
+  if (input.enableLiveTrading) problems.push("ENABLE_LIVE_TRADING must be false");
+  if (input.executionTarget === "alpaca-live") problems.push("EXECUTION_TARGET must not be alpaca-live");
+  const origins = (input.corsOrigin ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+  if (origins.length === 0) problems.push("CORS_ORIGIN must be set to the deployed frontend origin(s)");
+  else if (origins.some(isLocalOrigin)) problems.push(`CORS_ORIGIN must not include a localhost origin (got "${input.corsOrigin}")`);
+  if (problems.length > 0) throw new Error(`aws-prod refuses to start: ${problems.join("; ")}`);
+}
+
+assertProdSafety({
+  runtimeOrigin: env.runtimeOrigin,
+  alpacaTradingMode: env.alpacaTradingMode,
+  enableLiveTrading: env.enableLiveTrading,
+  executionTarget: env.executionTarget,
+  corsOrigin: process.env.CORS_ORIGIN,
+});

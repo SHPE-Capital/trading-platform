@@ -39,7 +39,7 @@ import { createApp } from "../../app/index";
 import { getSupabaseClient } from "../../adapters/supabase/client";
 import * as review from "../../adapters/supabase/reviewRepositories";
 import * as repo from "../../adapters/supabase/momentumArtifactRepository";
-import { setMomentumRuntimeProvider } from "../../app/controllers/momentumController";
+import { setMomentumRuntimeProvider, type MomentumRuntimeStatus } from "../../app/controllers/momentumController";
 import { validateWeeklyConfig } from "../../app/controllers/momentumValidation";
 
 const fixture = (name: string) =>
@@ -193,20 +193,66 @@ describe("GET /api/momentum/config and /status", () => {
     expect(res.body.active).toBe(false);
   });
 
-  test("status merges runtime positions and a daily halt disables entries", async () => {
+  const runtimeStatus = (over: Partial<MomentumRuntimeStatus> = {}): MomentumRuntimeStatus => ({
+    runId: "11111111-1111-4111-8111-111111111111",
+    policy: "similarity",
+    artifact: { id: "row-1", runId: "r", code: null, reason: null },
+    guard: { checkedAt: "2026-11-24T14:59:30Z", passed: true, reasons: [] },
+    entriesBlocked: null,
+    symbols: ["AAPL", "MSFT"],
+    positions: [{ symbol: "AAPL", qty: 10, entryPrice: 100, lastPrice: 101, stopPrice: 98, enteredAt: "2026-11-24T14:35:00Z" }],
+    halt: { dayPnl: 120, dayPnlPct: 0.0012, halted: false, haltPct: 0.01 },
+    lastBarAt: "2026-11-24T14:59:00Z",
+    shadows: [{ policy: "uniform", signals: 2, errors: 0 }],
+    orders: [{ id: "i1", symbol: "AAPL", side: "buy", qty: 10, status: "filled", at: "2026-11-24T14:34:01Z", audit: [] }],
+    ...over,
+  });
+
+  test("status reports the runtime's real state: positions, orders, guard, universe", async () => {
     signIn();
     findActive.mockResolvedValue(row(selected));
-    setMomentumRuntimeProvider(async () => ({
-      positions: [{ symbol: "AAPL", qty: 10, entryPrice: 100, lastPrice: 101, stopPrice: 98, enteredAt: "2026-11-24T14:35:00Z" }],
-      halt: { dayPnl: -1200, dayPnlPct: -0.012, halted: true },
-      lastBarAt: "2026-11-24T14:59:00Z",
-    }));
-    const res = await request(app).get("/api/momentum/status").set("Authorization", "Bearer t");
+    const provider = jest.fn(async () => runtimeStatus());
+    setMomentumRuntimeProvider(provider);
+    const res = await request(app).get("/api/momentum/status?policy=similarity").set("Authorization", "Bearer t");
+    expect(provider).toHaveBeenCalledWith("similarity");
     expect(res.body.runtimeConnected).toBe(true);
+    expect(res.body.entries).toEqual({ enabled: true, code: null, reason: null });
     expect(res.body.positions).toHaveLength(1);
+    expect(res.body.orders[0]).toMatchObject({ id: "i1", status: "filled" });
+    expect(res.body.runtime).toMatchObject({
+      policy: "similarity", symbols: ["AAPL", "MSFT"], guard: { passed: true }, shadows: [{ policy: "uniform" }],
+    });
+    expect(res.body.halt).toMatchObject({ halted: false, dayPnl: 120, haltPct: selected.account.daily_halt_pct });
+    expect(res.body.lastBarAt).toBe("2026-11-24T14:59:00Z");
+  });
+
+  test("a runtime block (daily halt, session guard) disables entries with its reason", async () => {
+    signIn();
+    findActive.mockResolvedValue(row(selected));
+    setMomentumRuntimeProvider(async () => runtimeStatus({
+      entriesBlocked: { code: "daily_halt", reason: "Daily loss halt is active" },
+      halt: { dayPnl: -1200, dayPnlPct: -0.012, halted: true, haltPct: 0.01 },
+    }));
+    let res = await request(app).get("/api/momentum/status").set("Authorization", "Bearer t");
     expect(res.body.entries).toMatchObject({ enabled: false, code: "daily_halt" });
     expect(res.body.halt).toMatchObject({ halted: true, haltPct: selected.account.daily_halt_pct });
-    expect(res.body.lastBarAt).toBe("2026-11-24T14:59:00Z");
+
+    setMomentumRuntimeProvider(async () => runtimeStatus({
+      entriesBlocked: { code: "session_guard", reason: "position_mismatch: AAPL: broker 10 vs internal 0" },
+    }));
+    res = await request(app).get("/api/momentum/status").set("Authorization", "Bearer t");
+    expect(res.body.entries).toMatchObject({ enabled: false, code: "session_guard", reason: expect.stringMatching(/position_mismatch/) });
+  });
+
+  test("without a momentum run in this process entries are reported not running", async () => {
+    signIn();
+    findActive.mockResolvedValue(row(selected));
+    let res = await request(app).get("/api/momentum/status").set("Authorization", "Bearer t");
+    expect(res.body).toMatchObject({ runtimeConnected: false, runtime: null, entries: { enabled: false, code: "not_running" } });
+
+    setMomentumRuntimeProvider(async () => null);
+    res = await request(app).get("/api/momentum/status").set("Authorization", "Bearer t");
+    expect(res.body.entries).toMatchObject({ enabled: false, code: "not_running", reason: expect.stringMatching(/No momentum run/) });
   });
 
   test("a failing runtime provider degrades to runtimeConnected=false", async () => {

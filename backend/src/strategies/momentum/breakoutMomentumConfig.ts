@@ -38,13 +38,18 @@ export const DEFAULT_BREAKOUT_MOMENTUM_CONFIG: Omit<BreakoutMomentumConfig, "id"
   session: DEFAULT_SESSION,
   // One extra session for the current day on top of the relative-volume history.
   historyBars: (DEFAULT_SIGNALS.rvolHistorySessions + 1) * (DEFAULT_SESSION.closeMinute - DEFAULT_SESSION.openMinute),
+  policy: null,
+  // The free IEX stream's per-connection symbol limit (docs/guides/bar-arrival-timing.md).
+  maxSymbols: 30,
 };
+
+const POLICIES = ["uniform", "recency", "similarity"] as const;
 
 /** Merges overrides over the defaults; nested `signals` and `session` merge field by field. */
 export function createBreakoutMomentumConfig(
   overrides: Partial<BreakoutMomentumConfig> = {},
 ): BreakoutMomentumConfig {
-  return {
+  const merged: BreakoutMomentumConfig = {
     ...DEFAULT_BREAKOUT_MOMENTUM_CONFIG,
     id: newId(),
     symbols: [],
@@ -52,6 +57,9 @@ export function createBreakoutMomentumConfig(
     signals: { ...DEFAULT_SIGNALS, ...overrides.signals },
     session: { ...DEFAULT_SESSION, ...overrides.session },
   };
+  // The generic form stores an empty text field as "": that means "any policy".
+  if ((merged.policy as unknown) === "" || merged.policy === undefined) merged.policy = null;
+  return merged;
 }
 
 const isPosInt = (x: unknown): x is number => typeof x === "number" && Number.isInteger(x) && x >= 1;
@@ -71,6 +79,12 @@ export function validateBreakoutMomentumConfig(config: BreakoutMomentumConfig): 
   }
   if (!isPosInt(config.historyBars)) fail(`historyBars must be a positive whole number (got ${config.historyBars})`);
   if (new Set(config.symbols).size !== config.symbols.length) fail("symbols must be unique");
+  if (config.policy !== null && !(POLICIES as readonly string[]).includes(config.policy)) {
+    fail(`policy must be one of ${POLICIES.join(", ")} or empty (got ${JSON.stringify(config.policy)})`);
+  }
+  if (!isPosInt(config.maxSymbols) || config.maxSymbols > 1000) {
+    fail(`maxSymbols must be a whole number from 1 to 1000 (got ${config.maxSymbols})`);
+  }
 }
 
 const KNOWN_COMPONENTS = ["breakout", "adx", "ema", "rvol", "vwap"] as const;

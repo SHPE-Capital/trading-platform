@@ -11,10 +11,10 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { SystemStatus, ServiceHealth } from "../../types/api";
 import { formatIsoTimestamp } from "../../utils/dates";
-import { useWebSocket } from "../../hooks/useWebSocket";
+import { useWsEvent } from "../../hooks/useWsEvent";
 import { describeFills, describeMarketData } from "../../utils/marketData";
 
 interface Props {
@@ -46,13 +46,9 @@ function ServiceRow({ label, health }: { readonly label: string; readonly health
 
 export default function SystemHealthCard({ status, isLoading }: Props) {
   const [engineRunning, setEngineRunning] = useState<boolean | null>(null);
-  const { lastMessage } = useWebSocket<{ type: string }>("/ws/events");
-
-  useEffect(() => {
-    if (!lastMessage) return;
-    if (lastMessage.type === "ENGINE_STARTED") queueMicrotask(() => setEngineRunning(true));
-    if (lastMessage.type === "ENGINE_STOPPED") queueMicrotask(() => setEngineRunning(false));
-  }, [lastMessage]);
+  useWsEvent(["ENGINE_STARTED", "ENGINE_STOPPED"], ({ type }) => {
+    setEngineRunning(type === "ENGINE_STARTED");
+  });
 
   if (isLoading || !status) {
     return (

@@ -384,6 +384,11 @@ export class WeeklyConfigManager {
     return this.active;
   }
 
+  /** The newest submitted artifact when it parsed, adopted or not (null if missing or refused). */
+  get latestConfig(): WeeklyConfig | null {
+    return this.latest !== null && this.latest.ok ? this.latest.config : null;
+  }
+
   resolve(sessionDate: string, flat: boolean): ConfigResolution {
     const latest = this.latest;
     const latestConfig = latest !== null && latest.ok ? latest.config : null;

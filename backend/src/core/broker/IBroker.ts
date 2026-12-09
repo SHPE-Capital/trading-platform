@@ -78,6 +78,8 @@ export interface IBroker {
   getPositions(): Promise<BrokerPosition[]>;
   /** Every order submitted at or after `afterMs`, oldest first. */
   listOrders(afterMs: number): Promise<BrokerOrder[]>;
+  /** Orders still working at the broker, in one cheap request (frequent reconciliation checks). */
+  listOpenOrders(): Promise<BrokerOrder[]>;
   getOrder(brokerOrderId: string): Promise<BrokerOrder | null>;
   /** Every fill at or after `afterMs`, oldest first. */
   listFills(afterMs: number): Promise<BrokerFill[]>;

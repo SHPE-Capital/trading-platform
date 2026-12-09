@@ -17,6 +17,7 @@
  *   TEAM3_EXCLUDE          comma list of the group's symbols to leave out, e.g. SPY,QQQ (Q2.5)
  *   TEAM3_DUMP             directory: write <backtestId>.trades.json (round trips + every symbol's bars) for offline analysis
  *   TEAM3_COST_SCALE       diagnostic: multiply slippage, half spread and commission by this (e.g. 0.5). Never an ablation row.
+ *   TEAM3_NO_CACHE         1: bars straight from Alpaca, not written to the bar cache (same bars; Stage 4)
  *   TEAM3_DIAGNOSTIC       zero_cost: no slippage, spread or commission. Measures the GROSS edge.
  *                          Diagnostic only: never report it as an ablation row.
  *
@@ -105,9 +106,18 @@ async function main(): Promise<void> {
   const signals: StrategySignal[] = [];
   // Every bar each symbol showed the strategy, for the Stage 2 mechanism metrics (team3Metrics/).
   const barsBySymbol = new Map<string, MetricBar[]>();
-  const engine = new BacktestEngine(new BacktestLoader({ cache: getBarCache() }), { tickSource: createTickSource });
+  // Stage 4: entries the gross cap blocked (the strategy skips them with "no room"), for the cap-binding report.
+  let capBlocked = 0;
+  // TEAM3_NO_CACHE=1: read bars straight from Alpaca (same SIP bars) without writing them to the bar cache (Stage 4: keeps the cache small).
+  const noCache = process.env.TEAM3_NO_CACHE?.trim() === "1";
+  const engine = new BacktestEngine(new BacktestLoader(noCache ? {} : { cache: getBarCache() }), { tickSource: createTickSource });
   const result = await engine.run(config, () => buildBacktestStrategies(config).map((st) => {
     const evaluate = st.evaluate.bind(st);
+    const s = st as unknown as { skip?: (msg: string) => null };
+    if (typeof s.skip === "function") {
+      const skip = s.skip.bind(st);
+      s.skip = (msg: string) => { if (msg.includes("no room")) capBlocked += 1; return skip(msg); };
+    }
     st.evaluate = (ctx) => {
       const b = ctx.symbolState.get(ctx.symbol)?.latestBar;
       if (b) {
@@ -195,6 +205,8 @@ async function main(): Promise<void> {
     mechanism: type === "team3_reversal"
       ? mechanismMetrics({ signals, roundTrips: pairRoundTrips(signals), barsBySymbol, daily: dailyRows, config: strategyConfig as unknown as Record<string, unknown> })
       : null,
+    capBlocked,
+    entryAttempts: entries.length + capBlocked,
     backtestId: result.id,
     events: result.event_count,
   };

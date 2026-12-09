@@ -1,0 +1,1292 @@
+[
+  {
+    "name": "long target",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 30.508366499998374,
+      "winRate": 1,
+      "maxDrawdown": 0.27000000000407454,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 30.508366499999248,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916460000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.58997025,
+        "pnl": 30.508366499999248,
+        "reason": "target",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "long stop",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": -39.68812350000371,
+      "winRate": 0,
+      "maxDrawdown": 39.68812350000371,
+      "profitFactor": 0
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": -39.68812350000012,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916460000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 99.29003525,
+        "pnl": -39.68812350000012,
+        "reason": "stop",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "long session close",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 25.108636499993736,
+      "winRate": 1,
+      "maxDrawdown": 0.27000000000407454,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 25.108636499999157,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735934400000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.48997524999999,
+        "pnl": 25.108636499999157,
+        "reason": "session_close",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "short target",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 30.51163349999115,
+      "winRate": 1,
+      "maxDrawdown": 0.27000000000407454,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 30.51163349999839,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916460000,
+        "direction": "short",
+        "qty": 54,
+        "entryPrice": 99.9850005,
+        "exitPrice": 99.40997025000003,
+        "pnl": 30.51163349999839,
+        "reason": "target",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 0,
+        "bearish": 1,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "short unavailable",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "short_unavailable": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 0,
+        "bearish": 1,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "shorts disabled",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "short_unavailable": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 0,
+        "bearish": 1,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "halted",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "halted": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "no buying power",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "buying_power": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "no status",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "market_status_missing": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 67,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 2,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "news calendar missing",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "news_calendar_missing": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "news blackout",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "news_blackout": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "news filter off",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 30.508366499998374,
+      "winRate": 1,
+      "maxDrawdown": 0.27000000000407454,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 30.508366499999248,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916460000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.58997025,
+        "pnl": 30.508366499999248,
+        "reason": "target",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "wide spread",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "wide_spread": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "partial entry fill",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 3.95478825000464,
+      "winRate": 1,
+      "maxDrawdown": 0.03500000000349246,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 3.9547882499999147,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916460000,
+        "direction": "long",
+        "qty": 7,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.58997025,
+        "pnl": 3.9547882499999147,
+        "reason": "target",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1,
+      "ioc_expired": 1
+    },
+    "orders": 2,
+    "partialFills": 1,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "partial exit fill",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 31.18833249999443,
+      "winRate": 1,
+      "maxDrawdown": 0.27000000000407454,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 31.188332499998943,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916465000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.60256221296295,
+        "pnl": 31.188332499998943,
+        "reason": "target",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1,
+      "ioc_expired": 1
+    },
+    "orders": 3,
+    "partialFills": 1,
+    "openQuantity": 0,
+    "inputRecords": 71,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "emergency shutdown",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 3.509716499989736,
+      "winRate": 1,
+      "maxDrawdown": 0.8102565000008326,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 3.509716499999704,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916520000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.08999525,
+        "pnl": 3.509716499999704,
+        "reason": "emergency_shutdown",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 73,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 2,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "early close blocks entry",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "entry_window_closed": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "daily trade limit",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 30.508366499998374,
+      "winRate": 1,
+      "maxDrawdown": 0.27000000000407454,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 30.508366499999248,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916460000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.58997025,
+        "pnl": 30.508366499999248,
+        "reason": "target",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "AI approves",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 1,
+      "netPnl": 30.508366499998374,
+      "winRate": 1,
+      "maxDrawdown": 0.27000000000407454,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 30.508366499999248,
+        "trades": 1,
+        "eligible": true
+      }
+    ],
+    "trades": [
+      {
+        "entryTs": 1735916440000,
+        "exitTs": 1735916460000,
+        "direction": "long",
+        "qty": 54,
+        "entryPrice": 100.01500050000001,
+        "exitPrice": 100.58997025,
+        "pnl": 30.508366499999248,
+        "reason": "target",
+        "stopDistance": 0.43
+      }
+    ],
+    "gates": {
+      "ai_requested": 1,
+      "submitted": 1
+    },
+    "orders": 2,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 1,
+    "lastAssessment": {
+      "ts": 1735916440000,
+      "model": "parity-stub",
+      "value": {
+        "regime": "bullish",
+        "bias": "long",
+        "confidence": 90,
+        "instrumentsAgree": true,
+        "movement": "retracement",
+        "spyConfirmed": true,
+        "approved": true,
+        "explanation": "parity stub"
+      }
+    }
+  },
+  {
+    "name": "AI rejects",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "ai_requested": 1,
+      "ai_rejected": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 1,
+    "lastAssessment": {
+      "ts": 1735916440000,
+      "model": "parity-stub",
+      "value": {
+        "regime": "bullish",
+        "bias": "long",
+        "confidence": 10,
+        "instrumentsAgree": true,
+        "movement": "retracement",
+        "spyConfirmed": true,
+        "approved": false,
+        "explanation": "parity stub"
+      }
+    }
+  },
+  {
+    "name": "AI unavailable",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "ai_requested": 1,
+      "ai_unavailable": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "AI without assessor",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2025-01-03",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      }
+    ],
+    "trades": [],
+    "gates": {
+      "ai_requested": 1,
+      "ai_missing_invalid_or_stale": 1
+    },
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 69,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 1,
+        "bearish": 0,
+        "ranging": 0,
+        "uncertain": 0
+      },
+      "touchTrade": 1,
+      "touchConfirm": 1,
+      "paired": 1,
+      "confirmed": 1,
+      "invalidated": 0,
+      "candidates": 1
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "fixture: technical rules",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2026-10-13",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      },
+      {
+        "date": "2026-10-14",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      },
+      {
+        "date": "2026-10-15",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      },
+      {
+        "date": "2026-10-16",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": false,
+        "reason": "QQQ opening range coverage is incomplete"
+      }
+    ],
+    "trades": [],
+    "gates": {},
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 682432,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 3,
+        "bearish": 2,
+        "ranging": 0,
+        "uncertain": 13
+      },
+      "touchTrade": 3,
+      "touchConfirm": 3,
+      "paired": 3,
+      "confirmed": 0,
+      "invalidated": 0,
+      "candidates": 0
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  },
+  {
+    "name": "fixture: relaxed QQQ-only",
+    "pair": {
+      "trade": "QQQ",
+      "confirm": "SPY"
+    },
+    "metrics": {
+      "trades": 0,
+      "netPnl": 0,
+      "winRate": null,
+      "maxDrawdown": 0,
+      "profitFactor": null
+    },
+    "days": [
+      {
+        "date": "2026-10-13",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      },
+      {
+        "date": "2026-10-14",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      },
+      {
+        "date": "2026-10-15",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": true
+      },
+      {
+        "date": "2026-10-16",
+        "pnl": 0,
+        "trades": 0,
+        "eligible": false,
+        "reason": "QQQ opening range coverage is incomplete"
+      }
+    ],
+    "trades": [],
+    "gates": {},
+    "orders": 0,
+    "partialFills": 0,
+    "openQuantity": 0,
+    "inputRecords": 682432,
+    "funnel": {
+      "regimeMinutes": {
+        "bullish": 7,
+        "bearish": 4,
+        "ranging": 0,
+        "uncertain": 7
+      },
+      "touchTrade": 3,
+      "touchConfirm": 0,
+      "paired": 3,
+      "confirmed": 0,
+      "invalidated": 0,
+      "candidates": 0
+    },
+    "assessments": 0,
+    "lastAssessment": null
+  }
+]

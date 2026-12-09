@@ -33,6 +33,8 @@ import { SimulatedExecutionSink } from "../execution/simulatedExecution";
 import { DEFAULT_FILL_MODEL, type FillModelConfig } from "../execution/fillModel";
 import { resolveExecution, validateExecution } from "../execution/quoteFillModel";
 import type { HistoricalTickSource } from "./tickSource";
+import { easternDate, easternMinuteMs, isTickDriven, replayTicks, weekdaySessions, type TradingDay } from "./tickReplay";
+import { getMarketContext, setMarketContext } from "../market/marketContext";
 import { validateBars, type ValidationIssue } from "./dataValidation";
 import { computeAnalytics } from "./performanceAnalytics";
 import { buildTradeLedger, tradeStats } from "../analytics/tradeLedger";
@@ -81,6 +83,11 @@ export interface BacktestEngineOptions {
    * Without it, a config asking for quote fills is refused.
    */
   tickSource?: (feed: HistoricalFeed) => HistoricalTickSource;
+  /**
+   * Regular sessions (holidays skipped, early closes included) for tick-driven
+   * runs. Without it, or when it fails, every weekday is replayed with a 16:00 close.
+   */
+  sessionCalendar?: (startDate: string, endDate: string) => Promise<TradingDay[]>;
 }
 
 /** Bound on arrival rounds per batch: fills can trigger orders (a kill switch) that also need pricing. */
@@ -193,6 +200,18 @@ export class BacktestEngine {
         `v${BACKTEST_ENGINE_VERSION}. Re-run it once the deploy has finished.`,
       );
     }
+    // Strategies that decide on trades/quotes replay historical ticks instead of bars.
+    const tickDriven = isTickDriven(strategies);
+    let replaySource: HistoricalTickSource | null = null;
+    if (tickDriven) {
+      if (execution.model === "quote") {
+        throw new Error("This strategy trades on replayed quotes and already fills at them; use the bar fill model setting");
+      }
+      if (!this.options.tickSource) {
+        throw new Error("This strategy decides on trades and quotes, but this engine has no tick source configured");
+      }
+      replaySource = this.options.tickSource(execution.feed);
+    }
     for (const strategy of strategies) {
       const budget = (strategy.config as BaseStrategyConfig).riskBudget;
       if (budget) riskEngine.registerStrategyBudget({ ...budget, strategyId: strategy.id });
@@ -231,12 +250,45 @@ export class BacktestEngine {
     // sees the simulated time rather than wall-clock time. Cleared in finally.
     let simulatedNow = startedAt;
     setClockOverride(() => simulatedNow);
+    const previousContext = getMarketContext();
 
     let processedBars = 0;
     let batchIndex = 0;
     let lastYieldAt = performance.now();
 
     try {
+      if (replaySource) {
+        const days = await this._tradingDays(config, validationAcc.issues);
+        const closes = new Map(days.map((day) => [day.date, day.closeMinute]));
+        // The session close this run's strategies read (early closes from the calendar).
+        setMarketContext({
+          sessionCloseAt: (ts) => {
+            const date = easternDate(ts);
+            const minute = closes.get(date);
+            return minute === undefined ? null : easternMinuteMs(date, minute);
+          },
+        });
+        const minutesPerSample = Math.max(1, Math.floor((days.length * 690) / 5000));
+        let minuteIndex = 0;
+        processedBars = await replayTicks({
+          strategies, symbols: config.strategyConfig.symbols, days, source: replaySource, eventBus,
+          sink: simulatedSink, symbolState, portfolioState, seenSymbols: validationAcc.seenSymbols,
+          // Replayed events are in time order; the clock starts at the first one.
+          setClock: (ts) => { simulatedNow = ts; },
+          onMinute: (snapshot, ts) => {
+            if (minuteIndex++ % minutesPerSample !== 0) return;
+            const snap = snapshot();
+            equityCurve.push(snap);
+            onProgress?.({ ts, equity: snap.equity, barIndex: minuteIndex, totalBars: days.length * 690 });
+          },
+          checkpoint: async () => {
+            if (performance.now() - lastYieldAt < YIELD_EVERY_MS) return;
+            await new Promise<void>((resolve) => setImmediate(resolve));
+            lastYieldAt = performance.now();
+            signal?.throwIfAborted();
+          },
+        });
+      } else
       for await (const window of this.loader.streamBars(
         config.strategyConfig.symbols,
         config.startDate,
@@ -388,6 +440,7 @@ export class BacktestEngine {
     } finally {
       // Always clear the clock override — even if the run threw partway through.
       setClockOverride(null);
+      if (replaySource) setMarketContext(previousContext);
     }
 
     // Finalize validation — add "no bars" warnings for any expected symbol without data.
@@ -424,6 +477,8 @@ export class BacktestEngine {
       const state = symbolState.get(symbol);
       if (state?.latestBar) {
         portfolioState.updatePrice(symbol, state.latestBar.close);
+      } else if (state?.latestTrade) {
+        portfolioState.updatePrice(symbol, state.latestTrade.price);
       }
     }
     equityCurve.push(portfolioState.getSnapshot());
@@ -517,6 +572,24 @@ export class BacktestEngine {
   // ------------------------------------------------------------------
   // Private
   // ------------------------------------------------------------------
+
+  /** Sessions a tick replay covers: the market calendar when available, else weekdays. */
+  private async _tradingDays(config: BacktestConfig, issues: ValidationIssue[]): Promise<TradingDay[]> {
+    const start = config.startDate.slice(0, 10);
+    const end = config.endDate.slice(0, 10);
+    if (this.options.sessionCalendar) {
+      try {
+        return (await this.options.sessionCalendar(start, end)).filter((day) => day.date >= start && day.date <= end);
+      } catch (err) {
+        logger.warn("BacktestEngine: market calendar unavailable, replaying weekdays with a 16:00 close", { err: String(err) });
+      }
+    }
+    issues.push({
+      severity: "warning",
+      message: "No market calendar: every weekday was replayed with a 16:00 ET close (holidays have no ticks; early closes are not known)",
+    });
+    return weekdaySessions(start, end);
+  }
 
   /**
    * Prices every quote-model order waiting to reach the market, publishing

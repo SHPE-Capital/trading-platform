@@ -8,13 +8,15 @@ import type { StrategyRunStats } from "./analytics";
 
 export type StrategyType =
   | "pairs_trading"
+  | "momentum"
+  | "market_making"
+  | "market_making_imbalance"
   | "minute_reversal"
   | "beginner_reversal"
+  | "tutorial"
+  | "mcarrasco_reversal"
   | "team3_reversal"
-  | "momentum"
-  | "arbitrage"
-  | "market_making"
-  | "neural_network";
+  | "correlation_continuation";
 
 export type StrategyRunStatus = "idle" | "running" | "paused" | "stopped" | "error";
 

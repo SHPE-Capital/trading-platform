@@ -104,6 +104,13 @@ export class AlpacaBroker implements IBroker {
     }
   }
 
+  /** One request: Alpaca's open orders (up to its 500 cap, far above what a run keeps working). */
+  async listOpenOrders(): Promise<BrokerOrder[]> {
+    const qs = new URLSearchParams({ status: "open", limit: String(ORDERS_PAGE), direction: "asc", nested: "false" });
+    const page = await this.get<Raw[]>(`/v2/orders?${qs}`);
+    return page.map(mapAlpacaOrder);
+  }
+
   async getOrder(brokerOrderId: string): Promise<BrokerOrder | null> {
     try {
       return mapAlpacaOrder(await this.get<Raw>(`/v2/orders/${encodeURIComponent(brokerOrderId)}`));

@@ -1,0 +1,7865 @@
+{
+ "baseline": {
+  "signals": [
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 413.99,
+     "close": 414.1,
+     "move": 0.0002657069011329105,
+     "vwap": 410.5947185442422,
+     "vwapSigma": 1.2952345267061616,
+     "vwapZ": 2.706290933018833,
+     "edgeBps": 84.64818777488105,
+     "vwapCrossings": 4,
+     "sessionBars": 16,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.33,
+     "close": 119.49,
+     "move": -0.006980802792321146,
+     "vwap": 120.41213305718779,
+     "vwapSigma": 0.27516020750971537,
+     "vwapZ": -3.351258764969619,
+     "edgeBps": 77.17240414995337,
+     "vwapCrossings": 3,
+     "sessionBars": 23,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4961.04
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.69,
+     "close": 229.61,
+     "move": -0.0003482955287560803,
+     "vwap": 229.9840220103092,
+     "vwapSigma": 0.18561341051916438,
+     "vwapZ": -2.015059198917949,
+     "edgeBps": 16.28944777270919,
+     "vwapCrossings": 6,
+     "sessionBars": 29,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 9878.63
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 119.57365494899999,
+     "close": 120.42,
+     "barsHeld": 10,
+     "pnlBpsGross": 70.78022758115017,
+     "vwap": 120.16806199855984,
+     "vwapZ": 0.5689707328377335
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 576.48,
+     "close": 581.03,
+     "move": 0.007892728281987154,
+     "vwap": 573.6829192422458,
+     "vwapSigma": 2.8365659035990927,
+     "vwapZ": 2.5901322258834285,
+     "edgeBps": 126.44924974190931,
+     "vwapCrossings": 2,
+     "sessionBars": 39,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9766.98
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 413.81017141000007,
+     "close": 413.59,
+     "barsHeld": 30,
+     "pnlBpsGross": 5.32058961358751,
+     "vwap": 412.5006812886065,
+     "vwapZ": 0.6460542893954783
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 229.77074996099998,
+     "close": 229.83,
+     "barsHeld": 25,
+     "pnlBpsGross": 2.5786589028451474,
+     "vwap": 229.76344177517763,
+     "vwapZ": 0.23571289573539997
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 580.6233371029999,
+     "close": 577.59,
+     "barsHeld": 30,
+     "pnlBpsGross": 52.24276926474614,
+     "vwap": 576.228607832395,
+     "vwapZ": 0.37763515498178746
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.42,
+     "close": 227.33,
+     "move": -0.0003957435581741931,
+     "vwap": 229.49620576010864,
+     "vwapSigma": 0.7320116681963169,
+     "vwapZ": -2.9592503155669285,
+     "edgeBps": 95.28904060654664,
+     "vwapCrossings": 11,
+     "sessionBars": 78,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 227.489153733,
+     "close": 228.82,
+     "barsHeld": 30,
+     "pnlBpsGross": 58.501526123833976,
+     "vwap": 229.038809345859,
+     "vwapZ": -0.21664765085290966
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 418.87,
+     "close": 419.15,
+     "move": 0.0006684651562536651,
+     "vwap": 414.4312363426215,
+     "vwapSigma": 2.320264553789266,
+     "vwapZ": 2.0337179437888566,
+     "edgeBps": 112.57935482234224,
+     "vwapCrossings": 0,
+     "sessionBars": 111,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 578.38,
+     "close": 583.94,
+     "move": 0.009613057159652926,
+     "vwap": 576.4724132624603,
+     "vwapSigma": 2.9390641717711765,
+     "vwapZ": 2.540804249619188,
+     "edgeBps": 127.88277455799746,
+     "vwapCrossings": 8,
+     "sessionBars": 124,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4615.6
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 418.8566369150001,
+     "close": 420.05,
+     "barsHeld": 30,
+     "pnlBpsGross": -28.490967548930193,
+     "vwap": 415.5535298746447,
+     "vwapZ": 1.5134182834788674
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 583.531300394,
+     "close": 586.31,
+     "barsHeld": 30,
+     "pnlBpsGross": -47.61868993357754,
+     "vwap": 577.7971461327157,
+     "vwapZ": 2.1906214648319655
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 587.97,
+     "close": 591.84,
+     "move": 0.006581968467778976,
+     "vwap": 579.9651858942814,
+     "vwapSigma": 5.024375841058623,
+     "vwapZ": 2.3634406504145327,
+     "edgeBps": 200.64230375977723,
+     "vwapCrossings": 0,
+     "sessionBars": 211,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 591.425771184,
+     "close": 588.45,
+     "barsHeld": 30,
+     "pnlBpsGross": 50.31520993822563,
+     "vwap": 581.0672453893245,
+     "vwapZ": 1.2996322268058476
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.94,
+     "close": 121.37,
+     "move": 0.003555482057218512,
+     "vwap": 120.47858288166813,
+     "vwapSigma": 0.297963880456412,
+     "vwapZ": 2.991695224825329,
+     "edgeBps": 73.44624852367741,
+     "vwapCrossings": 1,
+     "sessionBars": 247,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 121.285053137,
+     "close": 121.35,
+     "barsHeld": 30,
+     "pnlBpsGross": -5.354894219869508,
+     "vwap": 120.54511841389825,
+     "vwapZ": 2.2343257614863874
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 592.32,
+     "close": 596.22,
+     "move": 0.006584278768233348,
+     "vwap": 582.027168750478,
+     "vwapSigma": 5.8912825672529845,
+     "vwapZ": 2.409124174150738,
+     "edgeBps": 238.04688285401338,
+     "vwapCrossings": 0,
+     "sessionBars": 277,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4975.349999999999
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.35,
+     "close": 121.36,
+     "move": 0.00008240626287602074,
+     "vwap": 120.54732929640821,
+     "vwapSigma": 0.3622220796204892,
+     "vwapZ": 2.2435703103556,
+     "edgeBps": 66.96363740868422,
+     "vwapCrossings": 1,
+     "sessionBars": 278,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4767.28
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 228.35,
+     "close": 226.68,
+     "move": -0.007313334793080742,
+     "vwap": 228.9108925415677,
+     "vwapSigma": 0.821909689036101,
+     "vwapZ": -2.714279404813915,
+     "edgeBps": 98.4159406020689,
+     "vwapCrossings": 3,
+     "sessionBars": 284,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 9723.880000000001
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 423.59,
+     "close": 423.99,
+     "move": 0.0009443093557450226,
+     "vwap": 417.653019785024,
+     "vwapSigma": 3.12418415801703,
+     "vwapZ": 2.02836321242925,
+     "edgeBps": 149.46060555616864,
+     "vwapCrossings": 0,
+     "sessionBars": 291,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 14711.59
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 121.27506013600001,
+     "close": 120.5,
+     "barsHeld": 19,
+     "pnlBpsGross": 63.909276575978716,
+     "vwap": 120.57100238415607,
+     "vwapZ": -0.19363833904521263
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 595.8027056220001,
+     "close": 595.89,
+     "barsHeld": 30,
+     "pnlBpsGross": -1.465155783553849,
+     "vwap": 583.2731945667857,
+     "vwapZ": 1.835606231790232
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 423.693249399,
+     "close": 416.8,
+     "barsHeld": 21,
+     "pnlBpsGross": 162.69434098319817,
+     "vwap": 418.019867190211,
+     "vwapZ": -0.3616419119293647
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 226.83869866799998,
+     "close": 227.06,
+     "barsHeld": 30,
+     "pnlBpsGross": 9.75588968282347,
+     "vwap": 228.7053924293649,
+     "vwapZ": -1.6622409754085863
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.92,
+     "close": 121.83,
+     "move": 0.007525636784650981,
+     "vwap": 120.58324701374552,
+     "vwapSigma": 0.3613254892468169,
+     "vwapZ": 3.450498299617154,
+     "edgeBps": 102.33546632639563,
+     "vwapCrossings": 8,
+     "sessionBars": 323,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 121.744731183,
+     "close": 122.86,
+     "barsHeld": 17,
+     "pnlBpsGross": -91.60715261866976,
+     "vwap": 120.63797924808225,
+     "vwapZ": 5.108150080928193
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 123.08,
+     "close": 123.09,
+     "move": 0.00008124796880082155,
+     "vwap": 120.75818071467168,
+     "vwapSigma": 0.6712469320142664,
+     "vwapZ": 3.47386211260741,
+     "edgeBps": 189.44018891285418,
+     "vwapCrossings": 6,
+     "sessionBars": 357,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "close",
+     "entryPrice": 123.003849309,
+     "close": 123.37,
+     "barsHeld": 29,
+     "pnlBpsGross": -29.767417284656535,
+     "vwap": 120.95508320357935,
+     "vwapZ": 2.5500658934575338
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 566.52,
+     "close": 565.96,
+     "move": -0.0009884911388829086,
+     "vwap": 567.7658635222946,
+     "vwapSigma": 0.8243747187620559,
+     "vwapZ": -2.1905857629966707,
+     "edgeBps": 31.90797092187688,
+     "vwapCrossings": 1,
+     "sessionBars": 20,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "short",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 232.75,
+     "close": 234.61,
+     "move": 0.007991407089151508,
+     "vwap": 231.09313361576122,
+     "vwapSigma": 1.2492177803988176,
+     "vwapZ": 2.815254825396435,
+     "edgeBps": 149.90266332376265,
+     "vwapCrossings": 5,
+     "sessionBars": 22,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4529.28
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 409.17,
+     "close": 408.98,
+     "move": -0.00046435466920839193,
+     "vwap": 409.6931132288297,
+     "vwapSigma": 0.2603159291784188,
+     "vwapZ": -2.739414491769042,
+     "edgeBps": 17.436383902139077,
+     "vwapCrossings": 8,
+     "sessionBars": 29,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 9457.17
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 409.266326898,
+     "close": 410.02,
+     "barsHeld": 4,
+     "pnlBpsGross": 18.415223839996703,
+     "vwap": 409.66974255533137,
+     "vwapZ": 1.2877643420036997
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 566.356228596,
+     "close": 567.57,
+     "barsHeld": 18,
+     "pnlBpsGross": 21.431236079259598,
+     "vwap": 567.2925221342491,
+     "vwapZ": 0.35458173050561853
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 407.62,
+     "close": 407.42,
+     "move": -0.0004906530592217964,
+     "vwap": 409.44555086543903,
+     "vwapSigma": 0.5826130155076055,
+     "vwapZ": -3.47666600560621,
+     "edgeBps": 49.716530004393874,
+     "vwapCrossings": 10,
+     "sessionBars": 46,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4908.54
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 407.70523474199996,
+     "close": 404.59,
+     "barsHeld": 1,
+     "pnlBpsGross": -76.40899543444264,
+     "vwap": 409.35099405327816,
+     "vwapZ": -5.722366528821997
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 404.99,
+     "close": 404.95,
+     "move": -0.0000987678708116755,
+     "vwap": 409.09957489781,
+     "vwapSigma": 1.3067922225352953,
+     "vwapZ": -3.1753899558412177,
+     "edgeBps": 102.47129022867016,
+     "vwapCrossings": 10,
+     "sessionBars": 50,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4915.05
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_short",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 234.44579646100004,
+     "close": 233.95,
+     "barsHeld": 30,
+     "pnlBpsGross": 21.14759439001202,
+     "vwap": 232.97765622907852,
+     "vwapZ": 0.5524520449361694
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 119.58,
+     "close": 119.54,
+     "move": -0.00033450409767513,
+     "vwap": 119.80972732689666,
+     "vwapSigma": 0.12730668406587567,
+     "vwapZ": -2.118720858027256,
+     "edgeBps": 22.56377169956976,
+     "vwapCrossings": 3,
+     "sessionBars": 52,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 9775.83
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 119.623689954,
+     "close": 120.53,
+     "barsHeld": 5,
+     "pnlBpsGross": 75.76342498283687,
+     "vwap": 119.79409150701544,
+     "vwapZ": 4.489522749024029
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.77,
+     "close": 120.88,
+     "move": 0.0009108222240622625,
+     "vwap": 119.88597968149814,
+     "vwapSigma": 0.3168864868771412,
+     "vwapZ": 3.1368340388943152,
+     "edgeBps": 82.23199193430288,
+     "vwapCrossings": 3,
+     "sessionBars": 64,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4856.64
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 571.21,
+     "close": 571.34,
+     "move": 0.00022758705204740015,
+     "vwap": 567.9768239087297,
+     "vwapSigma": 1.1299291366975779,
+     "vwapZ": 2.976448683410228,
+     "edgeBps": 58.86470562660344,
+     "vwapCrossings": 2,
+     "sessionBars": 64,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9812.720000000001
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 405.233505495,
+     "close": 405.46,
+     "barsHeld": 30,
+     "pnlBpsGross": 5.589234402602965,
+     "vwap": 407.6109333706431,
+     "vwapZ": -0.987340342899233
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 570.940119134,
+     "close": 565.95,
+     "barsHeld": 25,
+     "pnlBpsGross": 87.40179515794041,
+     "vwap": 568.6202343717392,
+     "vwapZ": -1.884553907306755
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 565.95,
+     "close": 565.71,
+     "move": -0.0004240657301881952,
+     "vwap": 568.5900514272605,
+     "vwapSigma": 1.439001094021234,
+     "vwapZ": -2.001424070646308,
+     "edgeBps": 50.91038566156632,
+     "vwapCrossings": 2,
+     "sessionBars": 90,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4991.34
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 566.1060535710001,
+     "close": 569.38,
+     "barsHeld": 2,
+     "pnlBpsGross": 57.83274014379194,
+     "vwap": 568.5665675779087,
+     "vwapZ": 0.5626681495979557
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 120.79539608799999,
+     "close": 121.8,
+     "barsHeld": 30,
+     "pnlBpsGross": -83.16574509744966,
+     "vwap": 120.33177015876896,
+     "vwapZ": 2.047361252067771
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.77,
+     "close": 121.89,
+     "move": 0.0009854644000985837,
+     "vwap": 120.37782696091234,
+     "vwapSigma": 0.7493456866702266,
+     "vwapZ": 2.0179912502160517,
+     "edgeBps": 124.0604675599029,
+     "vwapCrossings": 1,
+     "sessionBars": 98,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 571.43,
+     "close": 571.99,
+     "move": 0.0009799975500062285,
+     "vwap": 568.7982434757118,
+     "vwapSigma": 1.5145403608157,
+     "vwapZ": 2.107409354590691,
+     "edgeBps": 55.80091477627522,
+     "vwapCrossings": 2,
+     "sessionBars": 105,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4994.21
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 121.804689189,
+     "close": 121.12,
+     "barsHeld": 30,
+     "pnlBpsGross": 56.21205501683016,
+     "vwap": 120.62758683272435,
+     "vwapZ": 0.6011030316757645
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 571.5896641990001,
+     "close": 570.27,
+     "barsHeld": 30,
+     "pnlBpsGross": 23.08761479879934,
+     "vwap": 569.3389514705997,
+     "vwapZ": 0.5425602078820922
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 402.13,
+     "close": 398.87,
+     "move": -0.008106831124263275,
+     "vwap": 405.56848134698845,
+     "vwapSigma": 2.492012340772916,
+     "vwapZ": -2.6879808086788453,
+     "edgeBps": 167.93645415770663,
+     "vwapCrossings": 0,
+     "sessionBars": 178,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.92,
+     "close": 122.91,
+     "move": 0.008120078740157438,
+     "vwap": 120.87701813399471,
+     "vwapSigma": 0.8060330675922025,
+     "vwapZ": 2.522206529414791,
+     "edgeBps": 165.40410593159925,
+     "vwapCrossings": 0,
+     "sessionBars": 179,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 4781.88
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 566.68,
+     "close": 565.63,
+     "move": -0.0018528975788804167,
+     "vwap": 569.2099051560024,
+     "vwapSigma": 1.6390160994490863,
+     "vwapZ": -2.1841793727381185,
+     "edgeBps": 63.29058140484739,
+     "vwapCrossings": 3,
+     "sessionBars": 188,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9703.32
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 228.66,
+     "close": 226.55,
+     "move": -0.009227674276217901,
+     "vwap": 231.4396270347189,
+     "vwapSigma": 1.5975647964719621,
+     "vwapZ": -3.0606752511804696,
+     "edgeBps": 215.8299287009004,
+     "vwapCrossings": 2,
+     "sessionBars": 206,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 14263.079999999998
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 399.14924888699994,
+     "close": 401.48,
+     "barsHeld": 30,
+     "pnlBpsGross": 58.392972540953394,
+     "vwap": 404.73799988059875,
+     "vwapZ": -1.051389100340209
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 122.82397529100001,
+     "close": 122.49,
+     "barsHeld": 30,
+     "pnlBpsGross": 27.19137613065745,
+     "vwap": 121.15120112994512,
+     "vwapZ": 1.3152404972490204
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 566.0259975629999,
+     "close": 565.42,
+     "barsHeld": 30,
+     "pnlBpsGross": -10.706178967203904,
+     "vwap": 568.823886725509,
+     "vwapZ": -1.8643140927537243
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 565.42,
+     "close": 564.97,
+     "move": -0.0007958685578860525,
+     "vwap": 568.8039758369781,
+     "vwapSigma": 1.8409290544052568,
+     "vwapZ": -2.0826309562574177,
+     "edgeBps": 67.8615826854184,
+     "vwapCrossings": 2,
+     "sessionBars": 219,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4975.96
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 226.708607655,
+     "close": 225.39,
+     "barsHeld": 30,
+     "pnlBpsGross": -58.16310499364229,
+     "vwap": 230.7673321026785,
+     "vwapZ": -2.321603467756341
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 225.49,
+     "close": 225.4,
+     "move": -0.0003991307818528689,
+     "vwap": 230.71777269804832,
+     "vwapSigma": 2.3614455028832646,
+     "vwapZ": -2.2519142159137067,
+     "edgeBps": 235.92602919469013,
+     "vwapCrossings": 2,
+     "sessionBars": 238,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 4532.32
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 565.365535497,
+     "close": 564.71,
+     "barsHeld": 30,
+     "pnlBpsGross": -11.594896679078492,
+     "vwap": 568.3817857533035,
+     "vwapZ": -1.769885956247008
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 225.55780253999998,
+     "close": 224.13,
+     "barsHeld": 30,
+     "pnlBpsGross": -63.30095983918729,
+     "vwap": 229.9551619718316,
+     "vwapZ": -1.8878029879376295
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 123.14,
+     "close": 124.33,
+     "move": 0.009663797303881743,
+     "vwap": 121.5317790938048,
+     "vwapSigma": 1.147213465330919,
+     "vwapZ": 2.4391458004618505,
+     "edgeBps": 225.06401561933546,
+     "vwapCrossings": 0,
+     "sessionBars": 276,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 124.242981433,
+     "close": 125.19,
+     "barsHeld": 30,
+     "pnlBpsGross": -76.22310379847858,
+     "vwap": 121.82922232784232,
+     "vwapZ": 2.308777345288762
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 39,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 125.19,
+     "close": 125.24,
+     "move": 0.00039939292275738606,
+     "vwap": 121.84257541297394,
+     "vwapSigma": 1.4682410196665716,
+     "vwapZ": 2.313942017365504,
+     "edgeBps": 271.273122566756,
+     "vwapCrossings": 0,
+     "sessionBars": 307,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 39,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 572.83,
+     "close": 573.2,
+     "move": 0.0006459158912766519,
+     "vwap": 568.5991025167925,
+     "vwapSigma": 2.215763161889138,
+     "vwapZ": 2.0764391981699153,
+     "edgeBps": 80.26687863237122,
+     "vwapCrossings": 3,
+     "sessionBars": 307,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4884.36
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 572.79881732,
+     "close": 568.66,
+     "barsHeld": 29,
+     "pnlBpsGross": 72.25603815602591,
+     "vwap": 568.7912435644972,
+     "vwapZ": -0.058995336607576145
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 39,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 125.152344524,
+     "close": 125.26,
+     "barsHeld": 30,
+     "pnlBpsGross": -8.601954394818415,
+     "vwap": 122.1194350986374,
+     "vwapZ": 1.8921564241993174
+    }
+   }
+  ],
+  "fills": [
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 413.81017141000007,
+    "ts": 1791294360000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 119.57365494899999,
+    "ts": 1791294780000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 229.77074996099998,
+    "ts": 1791295140000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.33571804200001,
+    "ts": 1791295380000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 580.6233371029999,
+    "ts": 1791295740000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 413.87955435899994,
+    "ts": 1791296160000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 229.66914198300003,
+    "ts": 1791296640000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 577.9943707589999,
+    "ts": 1791297540000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.489153733,
+    "ts": 1791298080000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 228.659848882,
+    "ts": 1791299880000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 418.856636915,
+    "ts": 1791300060000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 583.531300394,
+    "ts": 1791300840000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 11,
+    "price": 420.344077005,
+    "ts": 1791301860000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 586.7204756309999,
+    "ts": 1791302640000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 591.425771184,
+    "ts": 1791306060000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 588.8619738450001,
+    "ts": 1791307860000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.28505313700002,
+    "ts": 1791308220000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.43495713499999,
+    "ts": 1791310020000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 595.8027056220001,
+    "ts": 1791310020000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.27506013600001,
+    "ts": 1791310080000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 226.83869866799998,
+    "ts": 1791310440000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 423.6932493990001,
+    "ts": 1791310860000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 120.58436205,
+    "ts": 1791311220000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 596.307182589,
+    "ts": 1791311820000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 11,
+    "price": 417.09180167999995,
+    "ts": 1791312120000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 226.90108070600002,
+    "ts": 1791312240000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.744731183,
+    "ts": 1791312780000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 122.94601428599998,
+    "ts": 1791313800000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 123.003849309,
+    "ts": 1791314820000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 123.456371337,
+    "ts": 1791316560000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.356228596,
+    "ts": 1791381000000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 234.44579646100004,
+    "ts": 1791381120000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 409.266326898,
+    "ts": 1791381540000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 409.73302700200003,
+    "ts": 1791381780000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 567.1727577570001,
+    "ts": 1791382080000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 407.70523474199996,
+    "ts": 1791382560000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 404.306827459,
+    "ts": 1791382620000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 405.233505495,
+    "ts": 1791382800000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 234.11378839499997,
+    "ts": 1791382920000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 119.62368995399999,
+    "ts": 1791382920000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.445641053,
+    "ts": 1791383220000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.795396088,
+    "ts": 1791383640000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 570.940119134,
+    "ts": 1791383640000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 405.176218546,
+    "ts": 1791384600000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.3462215950001,
+    "ts": 1791385140000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.1060535710001,
+    "ts": 1791385200000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 568.981490938,
+    "ts": 1791385320000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.88527217999999,
+    "ts": 1791385440000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.80468918900002,
+    "ts": 1791385680000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 571.5896641990001,
+    "ts": 1791386100000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.204796112,
+    "ts": 1791387480000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 570.669246027,
+    "ts": 1791387900000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 399.14924888699994,
+    "ts": 1791390480000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 122.82397529100001,
+    "ts": 1791390540000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.0259975629999,
+    "ts": 1791391080000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 226.708607655,
+    "ts": 1791392160000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 401.1990041480001,
+    "ts": 1791392280000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 122.57575524899998,
+    "ts": 1791392340000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 565.0242625420001,
+    "ts": 1791392880000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 565.365535497,
+    "ts": 1791392940000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 225.232249539,
+    "ts": 1791393960000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 225.55780253999998,
+    "ts": 1791394080000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 564.3147594710001,
+    "ts": 1791394740000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 223.973131413,
+    "ts": 1791395880000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 124.242981433,
+    "ts": 1791396360000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 125.27764551899999,
+    "ts": 1791398160000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 39,
+    "price": 125.152344524,
+    "ts": 1791398220000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 572.79881732,
+    "ts": 1791398220000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 569.058118866,
+    "ts": 1791399960000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 39,
+    "price": 125.347694526,
+    "ts": 1791400020000
+   }
+  ]
+ },
+ "l2": {
+  "signals": [
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.66,
+     "close": 227.59,
+     "move": -0.00901332404423928,
+     "vwap": 229.20571552173905,
+     "vwapSigma": 1.0231100775948323,
+     "vwapZ": -1.5792196334702677,
+     "edgeBps": 70.99237759739216,
+     "vwapCrossings": 2,
+     "sessionBars": 132,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 227.749335759,
+     "close": 229.17,
+     "barsHeld": 21,
+     "pnlBpsGross": 62.378414245006496,
+     "vwap": 229.05320171818275,
+     "vwapZ": 0.11393141082095762
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.09,
+     "close": 120.02,
+     "move": -0.0005828961612124855,
+     "vwap": 120.47227126812315,
+     "vwapSigma": 0.2957493142420636,
+     "vwapZ": -1.5292386029101064,
+     "edgeBps": 37.68299184495545,
+     "vwapCrossings": 1,
+     "sessionBars": 211,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 120.10402600199998,
+     "close": 120.72,
+     "barsHeld": 10,
+     "pnlBpsGross": 51.28670690770667,
+     "vwap": 120.45570430617438,
+     "vwapZ": 0.8728558761383397
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.18,
+     "close": 226.97,
+     "move": -0.0009243771458755522,
+     "vwap": 228.78418527733797,
+     "vwapSigma": 0.9227821360131859,
+     "vwapZ": -1.9659952295739351,
+     "edgeBps": 79.93061978842884,
+     "vwapCrossings": 2,
+     "sessionBars": 302,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 227.12890169699998,
+     "close": 228.91,
+     "barsHeld": 18,
+     "pnlBpsGross": 78.4179507624303,
+     "vwap": 228.6819381311169,
+     "vwapZ": 0.2298005071172139
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.26,
+     "close": 121.69,
+     "move": 0.0035460992907800806,
+     "vwap": 120.23342451082107,
+     "vwapSigma": 0.6312621679327665,
+     "vwapZ": 2.307401842167842,
+     "edgeBps": 119.69557804083581,
+     "vwapCrossings": 2,
+     "sessionBars": 89,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 121.60482916899998,
+     "close": 122.78,
+     "barsHeld": 150,
+     "pnlBpsGross": -96.63850021669997,
+     "vwap": 121.28667258194986,
+     "vwapZ": 1.4395963439997823
+    }
+   }
+  ],
+  "fills": [
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.749335759,
+    "ts": 1791301320000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 229.00960391700002,
+    "ts": 1791302580000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 120.10402600199998,
+    "ts": 1791306060000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.63550807200001,
+    "ts": 1791306660000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 227.12890169699998,
+    "ts": 1791311520000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 228.74978589100002,
+    "ts": 1791312600000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.604829169,
+    "ts": 1791385140000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 122.865958278,
+    "ts": 1791394140000
+   }
+  ]
+ },
+ "scaleOut": {
+  "signals": [
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 413.99,
+     "close": 414.1,
+     "move": 0.0002657069011329105,
+     "vwap": 410.5947185442422,
+     "vwapSigma": 1.2952345267061616,
+     "vwapZ": 2.706290933018833,
+     "edgeBps": 84.64818777488105,
+     "vwapCrossings": 4,
+     "sessionBars": 16,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 413.81017141000007,
+     "close": 413.72,
+     "barsHeld": 5,
+     "pnlBpsGross": 2.1790525277035266,
+     "vwap": 411.40579102603846,
+     "vwapZ": 1.242889543022267
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.33,
+     "close": 119.49,
+     "move": -0.006980802792321146,
+     "vwap": 120.41213305718779,
+     "vwapSigma": 0.27516020750971537,
+     "vwapZ": -3.351258764969619,
+     "edgeBps": 77.17240414995337,
+     "vwapCrossings": 3,
+     "sessionBars": 23,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 2480.52
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 20,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 119.57365494899999,
+     "close": 119.61,
+     "barsHeld": 4,
+     "pnlBpsGross": 3.0395534045951664,
+     "vwap": 120.27508173695774,
+     "vwapZ": -1.6160123555359498
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.69,
+     "close": 229.61,
+     "move": -0.0003482955287560803,
+     "vwap": 229.9840220103092,
+     "vwapSigma": 0.18561341051916438,
+     "vwapZ": -2.015059198917949,
+     "edgeBps": 16.28944777270919,
+     "vwapCrossings": 6,
+     "sessionBars": 29,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4999.17
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 119.57365494899999,
+     "close": 120.42,
+     "barsHeld": 10,
+     "pnlBpsGross": 70.78022758115017,
+     "vwap": 120.16806199855984,
+     "vwapZ": 0.5689707328377335
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 576.48,
+     "close": 581.03,
+     "move": 0.007892728281987154,
+     "vwap": 573.6829192422458,
+     "vwapSigma": 2.8365659035990927,
+     "vwapZ": 2.5901322258834285,
+     "edgeBps": 126.44924974190931,
+     "vwapCrossings": 2,
+     "sessionBars": 39,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 7291.56
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 10,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 229.77074996099998,
+     "close": 229.62,
+     "barsHeld": 14,
+     "pnlBpsGross": -6.560885622976882,
+     "vwap": 229.80374987024564,
+     "vwapZ": -0.6258221457172297
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 580.6233371029999,
+     "close": 579.62,
+     "barsHeld": 11,
+     "pnlBpsGross": 17.28034405241163,
+     "vwap": 574.9746538639234,
+     "vwapZ": 1.2920180796376193
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 229.77074996099998,
+     "close": 229.83,
+     "barsHeld": 25,
+     "pnlBpsGross": 2.5786589028451474,
+     "vwap": 229.76344177517763,
+     "vwapZ": 0.23571289573539997
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 413.81017141000007,
+     "close": 414.9,
+     "barsHeld": 60,
+     "pnlBpsGross": -26.33643794415379,
+     "vwap": 413.17549401379017,
+     "vwapZ": 1.081023758018301
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.42,
+     "close": 227.33,
+     "move": -0.0003957435581741931,
+     "vwap": 229.49620576010864,
+     "vwapSigma": 0.7320116681963169,
+     "vwapZ": -2.9592503155669285,
+     "edgeBps": 95.28904060654664,
+     "vwapCrossings": 11,
+     "sessionBars": 78,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 2307.12
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 580.6233371029999,
+     "close": 576.04,
+     "barsHeld": 42,
+     "pnlBpsGross": 78.93821708697354,
+     "vwap": 576.37944149171,
+     "vwapZ": -0.10153149816000917
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 10,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 227.489153733,
+     "close": 227.81,
+     "barsHeld": 14,
+     "pnlBpsGross": 14.103805026967528,
+     "vwap": 229.19101347914832,
+     "vwapZ": -1.3856280896885893
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 418.87,
+     "close": 419.15,
+     "move": 0.0006684651562536651,
+     "vwap": 414.4312363426215,
+     "vwapSigma": 2.320264553789266,
+     "vwapZ": 2.0337179437888566,
+     "edgeBps": 112.57935482234224,
+     "vwapCrossings": 0,
+     "sessionBars": 111,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 2516.25
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 227.489153733,
+     "close": 230.48,
+     "barsHeld": 35,
+     "pnlBpsGross": 131.472038025615,
+     "vwap": 229.03427549935537,
+     "vwapZ": 1.4544387170507393
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 578.38,
+     "close": 583.94,
+     "move": 0.009613057159652926,
+     "vwap": 576.4724132624603,
+     "vwapSigma": 2.9390641717711765,
+     "vwapZ": 2.540804249619188,
+     "edgeBps": 127.88277455799746,
+     "vwapCrossings": 8,
+     "sessionBars": 124,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4615.6
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 5,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 418.8566369150001,
+     "close": 419.08,
+     "barsHeld": 48,
+     "pnlBpsGross": -5.3326858240814,
+     "vwap": 416.01391892663923,
+     "vwapZ": 1.0001726769990371
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 418.8566369150001,
+     "close": 419.61,
+     "barsHeld": 60,
+     "pnlBpsGross": -17.986179962401195,
+     "vwap": 416.2664995908499,
+     "vwapZ": 1.0846290672463492
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 583.531300394,
+     "close": 585.21,
+     "barsHeld": 60,
+     "pnlBpsGross": -28.767944493578185,
+     "vwap": 579.155268677981,
+     "vwapZ": 1.280890381624537
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 587.97,
+     "close": 591.84,
+     "move": 0.006581968467778976,
+     "vwap": 579.9651858942814,
+     "vwapSigma": 5.024375841058623,
+     "vwapZ": 2.3634406504145327,
+     "edgeBps": 200.64230375977723,
+     "vwapCrossings": 0,
+     "sessionBars": 211,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 591.425771184,
+     "close": 587.49,
+     "barsHeld": 23,
+     "pnlBpsGross": 66.5471708498743,
+     "vwap": 580.8649181648857,
+     "vwapZ": 1.1732975443106008
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.94,
+     "close": 121.37,
+     "move": 0.003555482057218512,
+     "vwap": 120.47858288166813,
+     "vwapSigma": 0.297963880456412,
+     "vwapZ": 2.991695224825329,
+     "edgeBps": 73.44624852367741,
+     "vwapCrossings": 1,
+     "sessionBars": 247,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 2348.2
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 20,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 121.285053137,
+     "close": 120.74,
+     "barsHeld": 4,
+     "pnlBpsGross": 44.93984402054347,
+     "vwap": 120.49175905680211,
+     "vwapZ": 0.7882992242752141
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 591.425771184,
+     "close": 588.59,
+     "barsHeld": 60,
+     "pnlBpsGross": 47.948048971943855,
+     "vwap": 581.8200965687165,
+     "vwapZ": 1.1715290017273805
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 592.32,
+     "close": 596.22,
+     "move": 0.006584278768233348,
+     "vwap": 582.027168750478,
+     "vwapSigma": 5.8912825672529845,
+     "vwapZ": 2.409124174150738,
+     "edgeBps": 238.04688285401338,
+     "vwapCrossings": 0,
+     "sessionBars": 277,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 2548.35
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 228.35,
+     "close": 226.68,
+     "move": -0.007313334793080742,
+     "vwap": 228.9108925415677,
+     "vwapSigma": 0.821909689036101,
+     "vwapZ": -2.714279404813915,
+     "edgeBps": 98.4159406020689,
+     "vwapCrossings": 3,
+     "sessionBars": 284,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 7305.48
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 423.59,
+     "close": 423.99,
+     "move": 0.0009443093557450226,
+     "vwap": 417.653019785024,
+     "vwapSigma": 3.12418415801703,
+     "vwapZ": 2.02836321242925,
+     "edgeBps": 149.46060555616864,
+     "vwapCrossings": 0,
+     "sessionBars": 291,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 12296.59
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 121.285053137,
+     "close": 120.5,
+     "barsHeld": 50,
+     "pnlBpsGross": 64.72793775447605,
+     "vwap": 120.57100238415607,
+     "vwapZ": -0.19363833904521263
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 5,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 423.693249399,
+     "close": 420.85,
+     "barsHeld": 18,
+     "pnlBpsGross": 67.10631814486284,
+     "vwap": 418.0032866219826,
+     "vwapZ": 0.8413356458188253
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 423.693249399,
+     "close": 416.8,
+     "barsHeld": 21,
+     "pnlBpsGross": 162.69434098319817,
+     "vwap": 418.019867190211,
+     "vwapZ": -0.3616419119293647
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 226.83869866799998,
+     "close": 227.42,
+     "barsHeld": 32,
+     "pnlBpsGross": 25.6261976203099,
+     "vwap": 228.69585910669392,
+     "vwapZ": -1.2845837088255985
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 226.83869866799998,
+     "close": 228.91,
+     "barsHeld": 36,
+     "pnlBpsGross": 91.31163880602071,
+     "vwap": 228.6819381311169,
+     "vwapZ": 0.2298005071172139
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.92,
+     "close": 121.83,
+     "move": 0.007525636784650981,
+     "vwap": 120.58324701374552,
+     "vwapSigma": 0.3613254892468169,
+     "vwapZ": 3.450498299617154,
+     "edgeBps": 102.33546632639563,
+     "vwapCrossings": 8,
+     "sessionBars": 323,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4777.68
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 595.8027056220001,
+     "close": 598.35,
+     "barsHeld": 60,
+     "pnlBpsGross": -42.75399144655861,
+     "vwap": 584.418136906372,
+     "vwapZ": 1.8372583145858958
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 121.744731183,
+     "close": 122.86,
+     "barsHeld": 17,
+     "pnlBpsGross": -91.60715261866976,
+     "vwap": 120.63797924808225,
+     "vwapZ": 5.108150080928193
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 123.08,
+     "close": 123.09,
+     "move": 0.00008124796880082155,
+     "vwap": 120.75818071467168,
+     "vwapSigma": 0.6712469320142664,
+     "vwapZ": 3.47386211260741,
+     "edgeBps": 189.44018891285418,
+     "vwapCrossings": 6,
+     "sessionBars": 357,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "close",
+     "entryPrice": 123.003849309,
+     "close": 123.37,
+     "barsHeld": 29,
+     "pnlBpsGross": -29.767417284656535,
+     "vwap": 120.95508320357935,
+     "vwapZ": 2.5500658934575338
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 566.52,
+     "close": 565.96,
+     "move": -0.0009884911388829086,
+     "vwap": 567.7658635222946,
+     "vwapSigma": 0.8243747187620559,
+     "vwapZ": -2.1905857629966707,
+     "edgeBps": 31.90797092187688,
+     "vwapCrossings": 1,
+     "sessionBars": 20,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "short",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 232.75,
+     "close": 234.61,
+     "move": 0.007991407089151508,
+     "vwap": 231.09313361576122,
+     "vwapSigma": 1.2492177803988176,
+     "vwapZ": 2.815254825396435,
+     "edgeBps": 149.90266332376265,
+     "vwapCrossings": 5,
+     "sessionBars": 22,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4529.28
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 566.356228596,
+     "close": 566.55,
+     "barsHeld": 3,
+     "pnlBpsGross": 3.421369700131381,
+     "vwap": 567.512097927949,
+     "vwapZ": -1.024981717463079
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_short",
+    "qty": 10,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 234.44579646100004,
+     "close": 234.32,
+     "barsHeld": 6,
+     "pnlBpsGross": 5.365694881246298,
+     "vwap": 231.89541287027737,
+     "vwapZ": 1.308974135776885
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 409.17,
+     "close": 408.98,
+     "move": -0.00046435466920839193,
+     "vwap": 409.6931132288297,
+     "vwapSigma": 0.2603159291784188,
+     "vwapZ": -2.739414491769042,
+     "edgeBps": 17.436383902139077,
+     "vwapCrossings": 8,
+     "sessionBars": 29,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4845.71
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 409.266326898,
+     "close": 409.35,
+     "barsHeld": 2,
+     "pnlBpsGross": 2.044465828259745,
+     "vwap": 409.67067338461214,
+     "vwapZ": -1.1641058089497778
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 409.266326898,
+     "close": 410.02,
+     "barsHeld": 4,
+     "pnlBpsGross": 18.415223839996703,
+     "vwap": 409.66974255533137,
+     "vwapZ": 1.2877643420036997
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 566.356228596,
+     "close": 567.57,
+     "barsHeld": 18,
+     "pnlBpsGross": 21.431236079259598,
+     "vwap": 567.2925221342491,
+     "vwapZ": 0.35458173050561853
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 407.62,
+     "close": 407.42,
+     "move": -0.0004906530592217964,
+     "vwap": 409.44555086543903,
+     "vwapSigma": 0.5826130155076055,
+     "vwapZ": -3.47666600560621,
+     "edgeBps": 49.716530004393874,
+     "vwapCrossings": 10,
+     "sessionBars": 46,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 2571.1400000000003
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 407.70523474199996,
+     "close": 404.59,
+     "barsHeld": 1,
+     "pnlBpsGross": -76.40899543444264,
+     "vwap": 409.35099405327816,
+     "vwapZ": -5.722366528821997
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 404.99,
+     "close": 404.95,
+     "move": -0.0000987678708116755,
+     "vwap": 409.09957489781,
+     "vwapSigma": 1.3067922225352953,
+     "vwapZ": -3.1753899558412177,
+     "edgeBps": 102.47129022867016,
+     "vwapCrossings": 10,
+     "sessionBars": 50,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 2574.55
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 119.58,
+     "close": 119.54,
+     "move": -0.00033450409767513,
+     "vwap": 119.80972732689666,
+     "vwapSigma": 0.12730668406587567,
+     "vwapZ": -2.118720858027256,
+     "edgeBps": 22.56377169956976,
+     "vwapCrossings": 3,
+     "sessionBars": 52,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 7436.33
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 119.623689954,
+     "close": 120.53,
+     "barsHeld": 5,
+     "pnlBpsGross": 75.76342498283687,
+     "vwap": 119.79409150701544,
+     "vwapZ": 4.489522749024029
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.77,
+     "close": 120.88,
+     "move": 0.0009108222240622625,
+     "vwap": 119.88597968149814,
+     "vwapSigma": 0.3168864868771412,
+     "vwapZ": 3.1368340388943152,
+     "edgeBps": 82.23199193430288,
+     "vwapCrossings": 3,
+     "sessionBars": 64,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 7422.9400000000005
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 571.21,
+     "close": 571.34,
+     "move": 0.00022758705204740015,
+     "vwap": 567.9768239087297,
+     "vwapSigma": 1.1299291366975779,
+     "vwapZ": 2.976448683410228,
+     "edgeBps": 58.86470562660344,
+     "vwapCrossings": 2,
+     "sessionBars": 64,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 12379.02
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 405.233505495,
+     "close": 405.09,
+     "barsHeld": 15,
+     "pnlBpsGross": -3.5413037928516027,
+     "vwap": 408.17132935809286,
+     "vwapZ": -1.4912244381872566
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 234.44579646100004,
+     "close": 232.97,
+     "barsHeld": 46,
+     "pnlBpsGross": 62.94830119701218,
+     "vwap": 233.0788409370495,
+     "vwapZ": -0.07030045886738195
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 570.940119134,
+     "close": 569.9,
+     "barsHeld": 4,
+     "pnlBpsGross": 18.21765714375991,
+     "vwap": 568.1613846939167,
+     "vwapZ": 1.3546468443614046
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 570.940119134,
+     "close": 565.95,
+     "barsHeld": 25,
+     "pnlBpsGross": 87.40179515794041,
+     "vwap": 568.6202343717392,
+     "vwapZ": -1.884553907306755
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 565.95,
+     "close": 565.71,
+     "move": -0.0004240657301881952,
+     "vwap": 568.5900514272605,
+     "vwapSigma": 1.439001094021234,
+     "vwapZ": -2.001424070646308,
+     "edgeBps": 50.91038566156632,
+     "vwapCrossings": 2,
+     "sessionBars": 90,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 7419.72
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 566.1060535710001,
+     "close": 569.38,
+     "barsHeld": 2,
+     "pnlBpsGross": 57.83274014379194,
+     "vwap": 568.5665675779087,
+     "vwapZ": 0.5626681495979557
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 571.43,
+     "close": 571.99,
+     "move": 0.0009799975500062285,
+     "vwap": 568.7982434757118,
+     "vwapSigma": 1.5145403608157,
+     "vwapZ": 2.107409354590691,
+     "edgeBps": 55.80091477627522,
+     "vwapCrossings": 2,
+     "sessionBars": 105,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 7419.59
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 20,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 120.79539608799999,
+     "close": 121.72,
+     "barsHeld": 44,
+     "pnlBpsGross": -76.54297613515261,
+     "vwap": 120.50130222017161,
+     "vwapZ": 1.4698265927055874
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 405.233505495,
+     "close": 404.39,
+     "barsHeld": 60,
+     "pnlBpsGross": -20.815294973440828,
+     "vwap": 406.82665583093114,
+     "vwapZ": -1.0682627909715254
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 571.5896641990001,
+     "close": 570.98,
+     "barsHeld": 15,
+     "pnlBpsGross": 10.666116572532456,
+     "vwap": 569.2018199264618,
+     "vwapZ": 1.007799525861217
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 120.79539608799999,
+     "close": 121.19,
+     "barsHeld": 60,
+     "pnlBpsGross": -32.66713175993374,
+     "vwap": 120.61345960063528,
+     "vwapZ": 0.6981243185914315
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 571.5896641990001,
+     "close": 569.43,
+     "barsHeld": 45,
+     "pnlBpsGross": 37.78347185522757,
+     "vwap": 569.4425851072988,
+     "vwapZ": -0.007642699742373982
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 402.13,
+     "close": 398.87,
+     "move": -0.008106831124263275,
+     "vwap": 405.56848134698845,
+     "vwapSigma": 2.492012340772916,
+     "vwapZ": -2.6879808086788453,
+     "edgeBps": 167.93645415770663,
+     "vwapCrossings": 0,
+     "sessionBars": 178,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.92,
+     "close": 122.91,
+     "move": 0.008120078740157438,
+     "vwap": 120.87701813399471,
+     "vwapSigma": 0.8060330675922025,
+     "vwapZ": 2.522206529414791,
+     "edgeBps": 165.40410593159925,
+     "vwapCrossings": 0,
+     "sessionBars": 179,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 4781.88
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 566.68,
+     "close": 565.63,
+     "move": -0.0018528975788804167,
+     "vwap": 569.2099051560024,
+     "vwapSigma": 1.6390160994490863,
+     "vwapZ": -2.1841793727381185,
+     "edgeBps": 63.29058140484739,
+     "vwapCrossings": 3,
+     "sessionBars": 188,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9703.32
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 399.14924888699994,
+     "close": 401.39,
+     "barsHeld": 22,
+     "pnlBpsGross": 56.138176866127736,
+     "vwap": 404.86337841745967,
+     "vwapZ": -1.1228283019044223
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 566.0259975629999,
+     "close": 567.12,
+     "barsHeld": 16,
+     "pnlBpsGross": 19.327777199461952,
+     "vwap": 568.989841898597,
+     "vwapZ": -1.0657946702139638
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 228.66,
+     "close": 226.55,
+     "move": -0.009227674276217901,
+     "vwap": 231.4396270347189,
+     "vwapSigma": 1.5975647964719621,
+     "vwapZ": -3.0606752511804696,
+     "edgeBps": 215.8299287009004,
+     "vwapCrossings": 2,
+     "sessionBars": 206,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 9582.939999999999
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 20,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 122.82397529100001,
+     "close": 122.42,
+     "barsHeld": 32,
+     "pnlBpsGross": 32.89058915760484,
+     "vwap": 121.16186144174618,
+     "vwapZ": 1.2325622063532584
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 6,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 399.14924888699994,
+     "close": 401.22,
+     "barsHeld": 60,
+     "pnlBpsGross": 51.87911836923736,
+     "vwap": 404.4272282993871,
+     "vwapZ": -1.0476662219617545
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 20,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 122.82397529100001,
+     "close": 122.78,
+     "barsHeld": 60,
+     "pnlBpsGross": 3.5803507333011577,
+     "vwap": 121.28667258194986,
+     "vwapZ": 1.4395963439997823
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 566.0259975629999,
+     "close": 565.07,
+     "barsHeld": 60,
+     "pnlBpsGross": -16.88964053092746,
+     "vwap": 568.4003688341563,
+     "vwapZ": -1.6135521345559547
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 226.708607655,
+     "close": 223.79,
+     "barsHeld": 60,
+     "pnlBpsGross": -128.73828149663763,
+     "vwap": 229.99524186530093,
+     "vwapZ": -2.029771840036553
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 123.14,
+     "close": 124.33,
+     "move": 0.009663797303881743,
+     "vwap": 121.5317790938048,
+     "vwapSigma": 1.147213465330919,
+     "vwapZ": 2.4391458004618505,
+     "edgeBps": 225.06401561933546,
+     "vwapCrossings": 0,
+     "sessionBars": 276,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 572.83,
+     "close": 573.2,
+     "move": 0.0006459158912766519,
+     "vwap": 568.5991025167925,
+     "vwapSigma": 2.215763161889138,
+     "vwapZ": 2.0764391981699153,
+     "edgeBps": 80.26687863237122,
+     "vwapCrossings": 3,
+     "sessionBars": 307,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 5009.599999999999
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "partial": true,
+     "entryPrice": 572.79881732,
+     "close": 570.97,
+     "barsHeld": 9,
+     "pnlBpsGross": 31.927742598293406,
+     "vwap": 568.6956417844332,
+     "vwapZ": 1.0068727701327163
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 124.242981433,
+     "close": 125.29,
+     "barsHeld": 60,
+     "pnlBpsGross": -84.27184819004287,
+     "vwap": 122.11225179243326,
+     "vwapZ": 1.920283988109799
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 4,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 572.79881732,
+     "close": 568.66,
+     "barsHeld": 29,
+     "pnlBpsGross": 72.25603815602591,
+     "vwap": 568.7912435644972,
+     "vwapZ": -0.058995336607576145
+    }
+   }
+  ],
+  "fills": [
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 413.81017141000007,
+    "ts": 1791294360000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 6,
+    "price": 414.009645372,
+    "ts": 1791294660000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 119.57365494899999,
+    "ts": 1791294780000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 20,
+    "price": 119.526284961,
+    "ts": 1791295020000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 229.77074996099998,
+    "ts": 1791295140000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 21,
+    "price": 120.33571804200001,
+    "ts": 1791295380000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 580.6233371029999,
+    "ts": 1791295740000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 10,
+    "price": 229.45928896200004,
+    "ts": 1791295980000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 580.025791962,
+    "ts": 1791296400000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 11,
+    "price": 229.66914198300003,
+    "ts": 1791296640000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 6,
+    "price": 415.19047148999994,
+    "ts": 1791297960000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.489153733,
+    "ts": 1791298080000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 576.4432856039999,
+    "ts": 1791298260000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 10,
+    "price": 227.65055578100004,
+    "ts": 1791298920000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 418.856636915,
+    "ts": 1791300060000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 11,
+    "price": 230.318687048,
+    "ts": 1791300180000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 583.531300394,
+    "ts": 1791300840000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 5,
+    "price": 419.37339790799996,
+    "ts": 1791302940000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 6,
+    "price": 419.90376896099997,
+    "ts": 1791303660000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 585.619705521,
+    "ts": 1791304440000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 591.425771184,
+    "ts": 1791306060000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 587.9013017489999,
+    "ts": 1791307440000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.28505313700002,
+    "ts": 1791308220000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 20,
+    "price": 120.82453007399998,
+    "ts": 1791308460000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 589.002071859,
+    "ts": 1791309660000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 595.8027056220001,
+    "ts": 1791310020000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 226.83869866799998,
+    "ts": 1791310440000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 423.6932493990001,
+    "ts": 1791310860000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 21,
+    "price": 120.58436205,
+    "ts": 1791311220000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 5,
+    "price": 421.144637085,
+    "ts": 1791311940000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 6,
+    "price": 417.09180167999995,
+    "ts": 1791312120000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 11,
+    "price": 227.260828742,
+    "ts": 1791312360000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 11,
+    "price": 228.74978589100002,
+    "ts": 1791312600000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.744731183,
+    "ts": 1791312780000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 598.7689048350001,
+    "ts": 1791313620000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 122.94601428599998,
+    "ts": 1791313800000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 123.003849309,
+    "ts": 1791314820000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 123.456371337,
+    "ts": 1791316560000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.356228596,
+    "ts": 1791381000000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 234.44579646100004,
+    "ts": 1791381120000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 4,
+    "price": 566.153471655,
+    "ts": 1791381180000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 10,
+    "price": 234.48404743199998,
+    "ts": 1791381480000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 409.266326898,
+    "ts": 1791381540000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 6,
+    "price": 409.06349593500005,
+    "ts": 1791381660000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 6,
+    "price": 409.73302700200003,
+    "ts": 1791381780000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 4,
+    "price": 567.1727577570001,
+    "ts": 1791382080000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 407.70523474199996,
+    "ts": 1791382560000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 404.306827459,
+    "ts": 1791382620000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 405.233505495,
+    "ts": 1791382800000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 119.62368995399999,
+    "ts": 1791382920000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.445641053,
+    "ts": 1791383220000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.795396088,
+    "ts": 1791383640000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 570.940119134,
+    "ts": 1791383640000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 6,
+    "price": 404.80647750900005,
+    "ts": 1791383700000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 11,
+    "price": 233.133102297,
+    "ts": 1791383880000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 570.2989869899999,
+    "ts": 1791383880000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 566.3462215950001,
+    "ts": 1791385140000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.1060535710001,
+    "ts": 1791385200000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 568.981490938,
+    "ts": 1791385320000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 571.5896641990001,
+    "ts": 1791386100000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 20,
+    "price": 121.80521617199999,
+    "ts": 1791386280000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 6,
+    "price": 404.106967439,
+    "ts": 1791386400000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 571.379743098,
+    "ts": 1791387000000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 21,
+    "price": 121.27484511899999,
+    "ts": 1791387240000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 569.8286579429999,
+    "ts": 1791388800000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 399.14924888699994,
+    "ts": 1791390480000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 122.82397529100001,
+    "ts": 1791390540000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.0259975629999,
+    "ts": 1791391080000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 6,
+    "price": 401.10906713900005,
+    "ts": 1791391800000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 4,
+    "price": 566.723072712,
+    "ts": 1791392040000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 226.708607655,
+    "ts": 1791392160000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 20,
+    "price": 122.505706242,
+    "ts": 1791392460000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 6,
+    "price": 400.9391861220001,
+    "ts": 1791394080000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 20,
+    "price": 122.865958278,
+    "ts": 1791394140000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 4,
+    "price": 564.674507507,
+    "ts": 1791394680000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 223.63336937900002,
+    "ts": 1791395760000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 124.242981433,
+    "ts": 1791396360000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 572.79881732,
+    "ts": 1791398220000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 571.369736097,
+    "ts": 1791398760000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 125.377715529,
+    "ts": 1791399960000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 4,
+    "price": 569.058118866,
+    "ts": 1791399960000
+   }
+  ]
+ },
+ "partwayVolume": {
+  "signals": [
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 413.99,
+     "close": 414.1,
+     "move": 0.0002657069011329105,
+     "vwap": 410.5947185442422,
+     "vwapSigma": 1.2952345267061616,
+     "vwapZ": 2.706290933018833,
+     "edgeBps": 84.64818777488105,
+     "vwapCrossings": 4,
+     "sessionBars": 16,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "entryPrice": 413.81017141000007,
+     "close": 413.72,
+     "barsHeld": 5,
+     "pnlBpsGross": 2.1790525277035266,
+     "vwap": 411.40579102603846,
+     "vwapZ": 1.242889543022267
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.69,
+     "close": 229.61,
+     "move": -0.0003482955287560803,
+     "vwap": 229.9840220103092,
+     "vwapSigma": 0.18561341051916438,
+     "vwapZ": -2.015059198917949,
+     "edgeBps": 16.28944777270919,
+     "vwapCrossings": 6,
+     "sessionBars": 29,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "entryPrice": 229.77074996099998,
+     "close": 229.62,
+     "barsHeld": 14,
+     "pnlBpsGross": -6.560885622976882,
+     "vwap": 229.80374987024564,
+     "vwapZ": -0.6258221457172297
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.42,
+     "close": 227.33,
+     "move": -0.0003957435581741931,
+     "vwap": 229.49620576010864,
+     "vwapSigma": 0.7320116681963169,
+     "vwapZ": -2.9592503155669285,
+     "edgeBps": 95.28904060654664,
+     "vwapCrossings": 11,
+     "sessionBars": 78,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "entryPrice": 227.489153733,
+     "close": 227.81,
+     "barsHeld": 14,
+     "pnlBpsGross": 14.103805026967528,
+     "vwap": 229.19101347914832,
+     "vwapZ": -1.3856280896885893
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 578.38,
+     "close": 583.94,
+     "move": 0.009613057159652926,
+     "vwap": 576.4724132624603,
+     "vwapSigma": 2.9390641717711765,
+     "vwapZ": 2.540804249619188,
+     "edgeBps": 127.88277455799746,
+     "vwapCrossings": 8,
+     "sessionBars": 124,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 583.531300394,
+     "close": 586.31,
+     "barsHeld": 30,
+     "pnlBpsGross": -47.61868993357754,
+     "vwap": 577.7971461327157,
+     "vwapZ": 2.1906214648319655
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.92,
+     "close": 121.83,
+     "move": 0.007525636784650981,
+     "vwap": 120.58324701374552,
+     "vwapSigma": 0.3613254892468169,
+     "vwapZ": 3.450498299617154,
+     "edgeBps": 102.33546632639563,
+     "vwapCrossings": 8,
+     "sessionBars": 323,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 121.744731183,
+     "close": 122.86,
+     "barsHeld": 17,
+     "pnlBpsGross": -91.60715261866976,
+     "vwap": 120.63797924808225,
+     "vwapZ": 5.108150080928193
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 123.08,
+     "close": 123.09,
+     "move": 0.00008124796880082155,
+     "vwap": 120.75818071467168,
+     "vwapSigma": 0.6712469320142664,
+     "vwapZ": 3.47386211260741,
+     "edgeBps": 189.44018891285418,
+     "vwapCrossings": 6,
+     "sessionBars": 357,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "close",
+     "entryPrice": 123.003849309,
+     "close": 123.37,
+     "barsHeld": 29,
+     "pnlBpsGross": -29.767417284656535,
+     "vwap": 120.95508320357935,
+     "vwapZ": 2.5500658934575338
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "short",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 232.75,
+     "close": 234.61,
+     "move": 0.007991407089151508,
+     "vwap": 231.09313361576122,
+     "vwapSigma": 1.2492177803988176,
+     "vwapZ": 2.815254825396435,
+     "edgeBps": 149.90266332376265,
+     "vwapCrossings": 5,
+     "sessionBars": 22,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_short",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "entryPrice": 234.44579646100004,
+     "close": 234.32,
+     "barsHeld": 6,
+     "pnlBpsGross": 5.365694881246298,
+     "vwap": 231.89541287027737,
+     "vwapZ": 1.308974135776885
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 409.17,
+     "close": 408.98,
+     "move": -0.00046435466920839193,
+     "vwap": 409.6931132288297,
+     "vwapSigma": 0.2603159291784188,
+     "vwapZ": -2.739414491769042,
+     "edgeBps": 17.436383902139077,
+     "vwapCrossings": 8,
+     "sessionBars": 29,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "entryPrice": 409.266326898,
+     "close": 409.35,
+     "barsHeld": 2,
+     "pnlBpsGross": 2.044465828259745,
+     "vwap": 409.67067338461214,
+     "vwapZ": -1.1641058089497778
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 407.62,
+     "close": 407.42,
+     "move": -0.0004906530592217964,
+     "vwap": 409.44555086543903,
+     "vwapSigma": 0.5826130155076055,
+     "vwapZ": -3.47666600560621,
+     "edgeBps": 49.716530004393874,
+     "vwapCrossings": 10,
+     "sessionBars": 46,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 407.70523474199996,
+     "close": 404.59,
+     "barsHeld": 1,
+     "pnlBpsGross": -76.40899543444264,
+     "vwap": 409.35099405327816,
+     "vwapZ": -5.722366528821997
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 404.99,
+     "close": 404.95,
+     "move": -0.0000987678708116755,
+     "vwap": 409.09957489781,
+     "vwapSigma": 1.3067922225352953,
+     "vwapZ": -3.1753899558412177,
+     "edgeBps": 102.47129022867016,
+     "vwapCrossings": 10,
+     "sessionBars": 50,
+     "filtersOn": "vwapRegime,volume",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "partway",
+     "entryPrice": 405.233505495,
+     "close": 405.09,
+     "barsHeld": 15,
+     "pnlBpsGross": -3.5413037928516027,
+     "vwap": 408.17132935809286,
+     "vwapZ": -1.4912244381872566
+    }
+   }
+  ],
+  "fills": [
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 413.81017141000007,
+    "ts": 1791294360000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 414.009645372,
+    "ts": 1791294660000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 229.77074996099998,
+    "ts": 1791295140000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 229.45928896200004,
+    "ts": 1791295980000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.489153733,
+    "ts": 1791298080000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 227.65055578100004,
+    "ts": 1791298920000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 583.531300394,
+    "ts": 1791300840000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 586.7204756309999,
+    "ts": 1791302640000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.744731183,
+    "ts": 1791312780000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 122.94601428599998,
+    "ts": 1791313800000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 123.003849309,
+    "ts": 1791314820000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 123.456371337,
+    "ts": 1791316560000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 234.44579646100004,
+    "ts": 1791381120000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 234.48404743199998,
+    "ts": 1791381480000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 409.266326898,
+    "ts": 1791381540000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 409.06349593500005,
+    "ts": 1791381660000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 407.70523474199996,
+    "ts": 1791382560000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 404.306827459,
+    "ts": 1791382620000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 405.233505495,
+    "ts": 1791382800000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 404.80647750900005,
+    "ts": 1791383700000
+   }
+  ]
+ },
+ "tightStop": {
+  "signals": [
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 414.03,
+     "close": 414.36,
+     "move": 0.0007970436924861507,
+     "vwap": 411.16139428537696,
+     "vwapSigma": 1.7576936485589034,
+     "vwapZ": 1.8197742918656654,
+     "edgeBps": 77.19388248438692,
+     "vwapCrossings": 4,
+     "sessionBars": 19,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.98,
+     "close": 229.76,
+     "move": -0.0009566049221671401,
+     "vwap": 230.01995650093795,
+     "vwapSigma": 0.16096679898182872,
+     "vwapZ": -1.6149696868066958,
+     "edgeBps": 11.31426274973713,
+     "vwapCrossings": 6,
+     "sessionBars": 26,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4965.36
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 229.920854976,
+     "close": 229.43,
+     "barsHeld": 4,
+     "pnlBpsGross": -21.348867028665904,
+     "vwap": 229.97068720404616,
+     "vwapZ": -2.7057280682914246
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.56,
+     "close": 229.37,
+     "move": -0.0008276703258407289,
+     "vwap": 229.8590568598153,
+     "vwapSigma": 0.2691088784919062,
+     "vwapZ": -1.8173196757980674,
+     "edgeBps": 21.32174477112493,
+     "vwapCrossings": 6,
+     "sessionBars": 38,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4950.24
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 580.58,
+     "close": 580.62,
+     "move": 0.00006889662062069588,
+     "vwap": 574.055309572673,
+     "vwapSigma": 3.175428341843651,
+     "vwapZ": 2.067340125683826,
+     "edgeBps": 113.06345677598148,
+     "vwapCrossings": 2,
+     "sessionBars": 41,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9784.74
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 414.069989436,
+     "close": 414.22,
+     "barsHeld": 30,
+     "pnlBpsGross": -3.622831111337978,
+     "vwap": 412.59502528860787,
+     "vwapZ": 0.9688105549145144
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 229.53058193700002,
+     "close": 229.83,
+     "barsHeld": 16,
+     "pnlBpsGross": 13.044800412790854,
+     "vwap": 229.76344177517763,
+     "vwapZ": 0.23571289573539997
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.41,
+     "close": 229.23,
+     "move": -0.0007846214201648002,
+     "vwap": 229.72794704754992,
+     "vwapSigma": 0.27160071439268924,
+     "vwapZ": -1.8333790051449577,
+     "edgeBps": 21.722595103168363,
+     "vwapCrossings": 11,
+     "sessionBars": 67,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4622.4
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 229.39048392299998,
+     "close": 229.74,
+     "barsHeld": 1,
+     "pnlBpsGross": 15.236729572328526,
+     "vwap": 229.72486603986417,
+     "vwapZ": 0.056088204108301565
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 580.213624062,
+     "close": 577.49,
+     "barsHeld": 30,
+     "pnlBpsGross": 46.94174609227997,
+     "vwap": 576.2601707672619,
+     "vwapZ": 0.34534589453262726
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.99,
+     "close": 121.11,
+     "move": 0.000991817505579011,
+     "vwap": 120.45432837689258,
+     "vwapSigma": 0.403417790773608,
+     "vwapZ": 1.625291789561597,
+     "edgeBps": 54.13852060997633,
+     "vwapCrossings": 2,
+     "sessionBars": 73,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 415.27,
+     "close": 415.67,
+     "move": 0.0009632287427457657,
+     "vwap": 413.2372031758709,
+     "vwapSigma": 1.6109818336065809,
+     "vwapZ": 1.510132996771733,
+     "edgeBps": 58.52712065169792,
+     "vwapCrossings": 0,
+     "sessionBars": 78,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4952.39
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.45,
+     "close": 227.39,
+     "move": -0.0002637942404924259,
+     "vwap": 229.3278746862568,
+     "vwapSigma": 0.9020677182171852,
+     "vwapZ": -2.148258547691688,
+     "edgeBps": 85.22251137942764,
+     "vwapCrossings": 10,
+     "sessionBars": 85,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 9949.86
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 227.549195739,
+     "close": 227.18,
+     "barsHeld": 2,
+     "pnlBpsGross": -16.22487558354021,
+     "vwap": 229.27868682916773,
+     "vwapZ": -2.2237353894674423
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 121.02523511100001,
+     "close": 120.45,
+     "barsHeld": 26,
+     "pnlBpsGross": 47.53017917894785,
+     "vwap": 120.53168985298765,
+     "vwapZ": -0.21990685595864481
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 415.3790725670001,
+     "close": 418.43,
+     "barsHeld": 30,
+     "pnlBpsGross": -73.44923311002391,
+     "vwap": 414.30776652225086,
+     "vwapZ": 1.8466571033648427
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 418.43,
+     "close": 418.7,
+     "move": 0.0006452692206581312,
+     "vwap": 414.3647248948608,
+     "vwapSigma": 2.271310790288558,
+     "vwapZ": 1.9087106545152412,
+     "edgeBps": 103.54132087745889,
+     "vwapCrossings": 0,
+     "sessionBars": 109,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "short",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 230.58,
+     "close": 230.66,
+     "move": 0.00034695116662322874,
+     "vwap": 229.11535552848443,
+     "vwapSigma": 1.0153938308837385,
+     "vwapZ": 1.5212269609430273,
+     "edgeBps": 66.96629114348252,
+     "vwapCrossings": 8,
+     "sessionBars": 120,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4610.21
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 582.91,
+     "close": 583.13,
+     "move": 0.00037741675387285736,
+     "vwap": 576.6269942013963,
+     "vwapSigma": 3.0765127064148814,
+     "vwapZ": 2.1137587974345657,
+     "edgeBps": 111.51897173192394,
+     "vwapCrossings": 8,
+     "sessionBars": 128,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9450.28
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_short",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 230.49856106600004,
+     "close": 227.59,
+     "barsHeld": 12,
+     "pnlBpsGross": 126.18564960009476,
+     "vwap": 229.20571552173905,
+     "vwapZ": -1.5792196334702677
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.59,
+     "close": 227.45,
+     "move": -0.0006151412627972002,
+     "vwap": 229.19119060736125,
+     "vwapSigma": 1.030762271606932,
+     "vwapZ": -1.6892261730212434,
+     "edgeBps": 76.55267563689873,
+     "vwapCrossings": 2,
+     "sessionBars": 133,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 9280.1
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 418.40695187000006,
+     "close": 419.58,
+     "barsHeld": 30,
+     "pnlBpsGross": -28.036057354142518,
+     "vwap": 415.50244399279825,
+     "vwapZ": 1.380825687484758
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 419.67,
+     "close": 420.05,
+     "move": 0.000905473348106835,
+     "vwap": 415.5535298746447,
+     "vwapSigma": 2.971068986307835,
+     "vwapZ": 1.5134182834788674,
+     "edgeBps": 107.04606892882518,
+     "vwapCrossings": 0,
+     "sessionBars": 141,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 9467.119999999999
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 582.7218673130001,
+     "close": 586.47,
+     "barsHeld": 23,
+     "pnlBpsGross": -64.32112637686035,
+     "vwap": 577.6054152489405,
+     "vwapZ": 2.394805227032379
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 227.609237745,
+     "close": 229.17,
+     "barsHeld": 20,
+     "pnlBpsGross": 68.57200834478309,
+     "vwap": 229.05320171818275,
+     "vwapZ": 0.11393141082095762
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 585.56,
+     "close": 586.06,
+     "move": 0.0008538834619851083,
+     "vwap": 578.0569489020295,
+     "vwapSigma": 4.084681716831238,
+     "vwapZ": 1.9592838935267056,
+     "edgeBps": 136.55685591868507,
+     "vwapCrossings": 5,
+     "sessionBars": 160,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4614.17
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 419.75600700500013,
+     "close": 419.61,
+     "barsHeld": 30,
+     "pnlBpsGross": 3.4783779758600515,
+     "vwap": 416.2664995908499,
+     "vwapZ": 1.0846290672463492
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 585.649816606,
+     "close": 584.61,
+     "barsHeld": 30,
+     "pnlBpsGross": 17.754920713984877,
+     "vwap": 579.2999435856897,
+     "vwapZ": 1.117663702156909
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 586.65,
+     "close": 587.01,
+     "move": 0.0006136537969828921,
+     "vwap": 579.5798757990365,
+     "vwapSigma": 4.840718149842395,
+     "vwapZ": 1.5349218795573607,
+     "edgeBps": 126.5757687426708,
+     "vwapCrossings": 0,
+     "sessionBars": 200,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.73,
+     "close": 227.57,
+     "move": -0.0007025863961708892,
+     "vwap": 228.95521439404507,
+     "vwapSigma": 0.9125930855804263,
+     "vwapZ": -1.5178883293467609,
+     "edgeBps": 60.86981561915361,
+     "vwapCrossings": 10,
+     "sessionBars": 204,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 4696.64
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.09,
+     "close": 120.02,
+     "move": -0.0005828961612124855,
+     "vwap": 120.47227126812315,
+     "vwapSigma": 0.2957493142420636,
+     "vwapZ": -1.5292386029101064,
+     "edgeBps": 37.68299184495545,
+     "vwapCrossings": 1,
+     "sessionBars": 211,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 9540.36
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 586.5991517010001,
+     "close": 591.84,
+     "barsHeld": 11,
+     "pnlBpsGross": -89.34292325181009,
+     "vwap": 579.9651858942814,
+     "vwapZ": 2.3634406504145327
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 227.729321757,
+     "close": 228.96,
+     "barsHeld": 8,
+     "pnlBpsGross": 54.04127292458205,
+     "vwap": 228.9365689075679,
+     "vwapZ": 0.026015634970196926
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 590.46,
+     "close": 591.02,
+     "move": 0.0009484131016494688,
+     "vwap": 580.266886969618,
+     "vwapSigma": 5.282488759690022,
+     "vwapZ": 2.0356149382536484,
+     "edgeBps": 181.94160993506136,
+     "vwapCrossings": 0,
+     "sessionBars": 217,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4916.72
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 120.10402600199998,
+     "close": 120.72,
+     "barsHeld": 10,
+     "pnlBpsGross": 51.28670690770667,
+     "vwap": 120.45570430617438,
+     "vwapZ": 0.8728558761383397
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.89,
+     "close": 120.94,
+     "move": 0.0004135991397137659,
+     "vwap": 120.4762420414731,
+     "vwapSigma": 0.2954719284510536,
+     "vwapZ": 1.5695499770758152,
+     "edgeBps": 38.34611861475923,
+     "vwapCrossings": 1,
+     "sessionBars": 246,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4699.2
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 120.855354094,
+     "close": 121.37,
+     "barsHeld": 1,
+     "pnlBpsGross": -42.583624851217785,
+     "vwap": 120.47858288166813,
+     "vwapZ": 2.991695224825329
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 590.606345102,
+     "close": 587.05,
+     "barsHeld": 30,
+     "pnlBpsGross": 60.21515230057051,
+     "vwap": 581.198812778279,
+     "vwapZ": 1.0259058828192404
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 421.39,
+     "close": 421.61,
+     "move": 0.0005220816820523204,
+     "vwap": 417.17131668046005,
+     "vwapSigma": 2.8750840200882735,
+     "vwapZ": 1.543844732371919,
+     "edgeBps": 105.27936527928564,
+     "vwapCrossings": 2,
+     "sessionBars": 264,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.19,
+     "close": 121.26,
+     "move": 0.0005776054129879313,
+     "vwap": 120.52893922060075,
+     "vwapSigma": 0.3460850734397494,
+     "vwapZ": 2.1123730420766877,
+     "edgeBps": 60.28870026383452,
+     "vwapCrossings": 1,
+     "sessionBars": 270,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4635.7300000000005
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 121.17513012600003,
+     "close": 121.33,
+     "barsHeld": 4,
+     "pnlBpsGross": -12.780664963093857,
+     "vwap": 120.53651477438018,
+     "vwapZ": 2.2547007446553318
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 588.64,
+     "close": 592.51,
+     "move": 0.006574476759989135,
+     "vwap": 581.9061249870357,
+     "vwapSigma": 5.803567556460007,
+     "vwapZ": 1.8271304520546192,
+     "edgeBps": 178.96533413721787,
+     "vwapCrossings": 0,
+     "sessionBars": 274,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9607.619999999999
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 592.095302251,
+     "close": 596.22,
+     "barsHeld": 3,
+     "pnlBpsGross": -69.66273390987776,
+     "vwap": 582.027168750478,
+     "vwapZ": 2.409124174150738
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 595.77,
+     "close": 596.06,
+     "move": 0.00048676502677201544,
+     "vwap": 582.4290035937879,
+     "vwapSigma": 6.256814401221903,
+     "vwapZ": 2.178584105603327,
+     "edgeBps": 228.68497141583123,
+     "vwapCrossings": 0,
+     "sessionBars": 285,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4654.54
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.25,
+     "close": 227.18,
+     "move": -0.000308030803080278,
+     "vwap": 228.86364579048742,
+     "vwapSigma": 0.8662666882661051,
+     "vwapZ": -1.9435652014477849,
+     "edgeBps": 74.11065192743278,
+     "vwapCrossings": 3,
+     "sessionBars": 291,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 9426.77
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 421.3149151610001,
+     "close": 424.5,
+     "barsHeld": 30,
+     "pnlBpsGross": -75.59867273587405,
+     "vwap": 417.7128636275408,
+     "vwapZ": 2.140065881690645
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 424.5,
+     "close": 424.72,
+     "move": 0.0005182567726737981,
+     "vwap": 417.7353361360248,
+     "vwapSigma": 3.190749732033825,
+     "vwapZ": 2.1890353210256728,
+     "edgeBps": 164.45337784835286,
+     "vwapCrossings": 0,
+     "sessionBars": 295,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 9763.98
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 424.422738472,
+     "close": 424.99,
+     "barsHeld": 1,
+     "pnlBpsGross": -13.365483905086313,
+     "vwap": 417.7701202040227,
+     "vwapZ": 2.2410035095860463
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 227.339048718,
+     "close": 226.79,
+     "barsHeld": 6,
+     "pnlBpsGross": -24.151095955409556,
+     "vwap": 228.81929746306014,
+     "vwapZ": -2.262459211762936
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 226.99,
+     "close": 226.86,
+     "move": -0.0005727124542931207,
+     "vwap": 228.80572479389363,
+     "vwapSigma": 0.9080203615457383,
+     "vwapZ": -2.142820663824518,
+     "edgeBps": 85.76764497459304,
+     "vwapCrossings": 3,
+     "sessionBars": 299,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 4765.68
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 11,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 424.45,
+     "close": 424.81,
+     "move": 0.0008481564377429936,
+     "vwap": 417.8371451911575,
+     "vwapSigma": 3.2764829009724115,
+     "vwapZ": 2.1281523571427945,
+     "edgeBps": 164.1405524550387,
+     "vwapCrossings": 0,
+     "sessionBars": 300,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 11,
+     "grossUsdBefore": 9758.26
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 227.018824686,
+     "close": 226.51,
+     "barsHeld": 6,
+     "pnlBpsGross": -22.413325710049616,
+     "vwap": 228.76247770622325,
+     "vwapZ": -2.3910407293395077
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 11,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 424.51267548100003,
+     "close": 416.8,
+     "barsHeld": 12,
+     "pnlBpsGross": 181.68304332164084,
+     "vwap": 418.019867190211,
+     "vwapZ": -0.3616419119293647
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 595.642817606,
+     "close": 596.03,
+     "barsHeld": 30,
+     "pnlBpsGross": -6.500244484708757,
+     "vwap": 583.5891097257972,
+     "vwapZ": 1.7587715506773929
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 596.03,
+     "close": 596.55,
+     "move": 0.0008724393067462742,
+     "vwap": 583.6367818038203,
+     "vwapSigma": 7.10330706324585,
+     "vwapZ": 1.8179163706712889,
+     "edgeBps": 216.46497688675933,
+     "vwapCrossings": 0,
+     "sessionBars": 316,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 227.26,
+     "close": 227.06,
+     "move": -0.0008800492827597846,
+     "vwap": 228.68396210060334,
+     "vwapSigma": 0.9687639245356027,
+     "vwapZ": -1.6763238798160411,
+     "edgeBps": 71.52127634120215,
+     "vwapCrossings": 8,
+     "sessionBars": 339,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 4781.28
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 596.1324746549999,
+     "close": 597.51,
+     "barsHeld": 30,
+     "pnlBpsGross": -23.107705142171806,
+     "vwap": 584.7437692933834,
+     "vwapZ": 1.642904426572532
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 597.07,
+     "close": 597.46,
+     "move": 0.0006531897432461626,
+     "vwap": 584.8246281307518,
+     "vwapSigma": 7.8100393610309355,
+     "vwapZ": 1.617837156147237,
+     "edgeBps": 211.48481687892536,
+     "vwapCrossings": 0,
+     "sessionBars": 348,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 5013.36
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 227.21896470599998,
+     "close": 228.15,
+     "barsHeld": 30,
+     "pnlBpsGross": 40.97524584731288,
+     "vwap": 228.62795741672014,
+     "vwapZ": -0.5046507466038537
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 597.041837746,
+     "close": 595.34,
+     "barsHeld": 30,
+     "pnlBpsGross": 28.50449731336982,
+     "vwap": 585.6048975166474,
+     "vwapZ": 1.2160966347220845
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "short",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 232.39,
+     "close": 232.61,
+     "move": 0.0009466844528595349,
+     "vwap": 230.68197611137055,
+     "vwapSigma": 0.9906909246627922,
+     "vwapZ": 1.9461406586375283,
+     "edgeBps": 82.88654351186399,
+     "vwapCrossings": 5,
+     "sessionBars": 17,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 409.89,
+     "close": 410.26,
+     "move": 0.0009026812071531498,
+     "vwap": 409.7047959836502,
+     "vwapSigma": 0.2551544609252748,
+     "vwapZ": 2.1759526144926684,
+     "edgeBps": 13.532979484956348,
+     "vwapCrossings": 5,
+     "sessionBars": 17,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4884.81
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 119.8,
+     "close": 119.7,
+     "move": -0.000834724540901455,
+     "vwap": 119.86561827648454,
+     "vwapSigma": 0.10679393249650426,
+     "vwapZ": -1.5508210308666939,
+     "edgeBps": 13.83611332368729,
+     "vwapCrossings": 1,
+     "sessionBars": 17,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 9807.93
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 568.22,
+     "close": 566.53,
+     "move": -0.002974200133751108,
+     "vwap": 567.9693625329926,
+     "vwapSigma": 0.7231777914867493,
+     "vwapZ": -1.9903301096034713,
+     "edgeBps": 25.406642772538405,
+     "vwapCrossings": 1,
+     "sessionBars": 17,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 14715.630000000001
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_short",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 232.44719626100007,
+     "close": 234.61,
+     "barsHeld": 5,
+     "pnlBpsGross": -93.04494843514769,
+     "vwap": 231.09313361576122,
+     "vwapZ": 2.815254825396435
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 409.972859026,
+     "close": 409.63,
+     "barsHeld": 6,
+     "pnlBpsGross": 8.362968875904084,
+     "vwap": 409.7450292662551,
+     "vwapZ": -0.47931471348276483
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "short",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 234.62,
+     "close": 234.79,
+     "move": 0.0007245759099820454,
+     "vwap": 231.49101931925264,
+     "vwapSigma": 1.6293382068477693,
+     "vwapZ": 2.024736587457668,
+     "edgeBps": 140.50771671482383,
+     "vwapCrossings": 5,
+     "sessionBars": 24,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 14360.46
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 119.78380197,
+     "close": 119.86,
+     "barsHeld": 7,
+     "pnlBpsGross": 6.361296665060303,
+     "vwap": 119.8365947170645,
+     "vwapZ": 0.21959850692839564
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 409.53,
+     "close": 409.2,
+     "move": -0.0008058017727638612,
+     "vwap": 409.7136207632824,
+     "vwapSigma": 0.2407428101789475,
+     "vwapZ": -2.133483292400809,
+     "edgeBps": 12.551827059687291,
+     "vwapCrossings": 8,
+     "sessionBars": 27,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 9462.75
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 119.97,
+     "close": 120.03,
+     "move": 0.0005001250312578334,
+     "vwap": 119.85089616865724,
+     "vwapSigma": 0.10889376640364884,
+     "vwapZ": 1.6447574297214895,
+     "edgeBps": 14.921588881342812,
+     "vwapCrossings": 2,
+     "sessionBars": 28,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 14366.760000000002
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 409.48648092,
+     "close": 408.98,
+     "barsHeld": 2,
+     "pnlBpsGross": -12.368684769814191,
+     "vwap": 409.6931132288297,
+     "vwapZ": -2.739414491769042
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 119.94599100299999,
+     "close": 119.85,
+     "barsHeld": 4,
+     "pnlBpsGross": 8.002852133473455,
+     "vwap": 119.87039573802132,
+     "vwapZ": -0.1845365279847566
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 409.65,
+     "close": 409.26,
+     "move": -0.0009520322226290403,
+     "vwap": 409.6657682164285,
+     "vwapSigma": 0.26751941788252476,
+     "vwapZ": -1.516780425287418,
+     "edgeBps": 9.914680555844656,
+     "vwapCrossings": 10,
+     "sessionBars": 35,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 9463.29
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 566.9266276529999,
+     "close": 567.57,
+     "barsHeld": 21,
+     "pnlBpsGross": 11.348423510528518,
+     "vwap": 567.2925221342491,
+     "vwapZ": 0.35458173050561853
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "long",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 119.82,
+     "close": 119.7,
+     "move": -0.0010015022533799896,
+     "vwap": 119.85772316135451,
+     "vwapSigma": 0.10496184944076752,
+     "vwapZ": -1.502671324818051,
+     "edgeBps": 13.176538124854712,
+     "vwapCrossings": 3,
+     "sessionBars": 40,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 9830.43
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 409.546522926,
+     "close": 407.33,
+     "barsHeld": 9,
+     "pnlBpsGross": -54.1213952975139,
+     "vwap": 409.54470573537714,
+     "vwapZ": -5.621255472469133
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 568.11,
+     "close": 568.64,
+     "move": 0.0009329179208251442,
+     "vwap": 567.4385415975146,
+     "vwapSigma": 0.7830664277661867,
+     "vwapZ": 1.5342994666656042,
+     "edgeBps": 21.128629756707234,
+     "vwapCrossings": 2,
+     "sessionBars": 47,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9817.93
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_long",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 119.78380197,
+     "close": 119.48,
+     "barsHeld": 13,
+     "pnlBpsGross": -25.36252523326005,
+     "vwap": 119.80666338389622,
+     "vwapZ": -2.5064064992022845
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_short",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 234.62567047899998,
+     "close": 233.49,
+     "barsHeld": 30,
+     "pnlBpsGross": 48.403504897032015,
+     "vwap": 233.00208968113145,
+     "vwapZ": 0.2814410516797294
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 405.62,
+     "close": 405.37,
+     "move": -0.0006163404171391943,
+     "vwap": 408.7408969310916,
+     "vwapSigma": 1.6750626345141089,
+     "vwapZ": -2.0124005285744953,
+     "edgeBps": 83.15605326224384,
+     "vwapCrossings": 10,
+     "sessionBars": 55,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4550.72
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 568.242008864,
+     "close": 571.35,
+     "barsHeld": 15,
+     "pnlBpsGross": -54.694849861828146,
+     "vwap": 567.850310714433,
+     "vwapZ": 3.7050471240834075
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 569.9,
+     "close": 570.22,
+     "move": 0.0005615020178979647,
+     "vwap": 568.196694272808,
+     "vwapSigma": 1.29811804437236,
+     "vwapZ": 1.5586454066819975,
+     "edgeBps": 35.48289655206755,
+     "vwapCrossings": 2,
+     "sessionBars": 69,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4856.5199999999995
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 120.99,
+     "close": 121.05,
+     "move": 0.0004959087527895055,
+     "vwap": 120.09562156836115,
+     "vwapSigma": 0.5278886195857193,
+     "vwapZ": 1.8079162842870695,
+     "edgeBps": 78.8416713456294,
+     "vwapCrossings": 3,
+     "sessionBars": 76,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 9437.08
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 120.96527710500001,
+     "close": 121.43,
+     "barsHeld": 5,
+     "pnlBpsGross": -38.417875453350675,
+     "vwap": 120.15601871976368,
+     "vwapZ": 2.2178395397123962
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 405.653799537,
+     "close": 405.19,
+     "barsHeld": 30,
+     "pnlBpsGross": -11.433383282231437,
+     "vwap": 407.4823399833187,
+     "vwapZ": -1.04694771487697
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.25,
+     "close": 121.34,
+     "move": 0.0007422680412371416,
+     "vwap": 120.20377408234171,
+     "vwapSigma": 0.6102629382134566,
+     "vwapZ": 1.8618628897645215,
+     "edgeBps": 93.63984816699306,
+     "vwapCrossings": 2,
+     "sessionBars": 86,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4554.32
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 121.25507413400001,
+     "close": 121.69,
+     "barsHeld": 3,
+     "pnlBpsGross": -35.8686734642829,
+     "vwap": 120.23342451082107,
+     "vwapZ": 2.307401842167842
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 569.820903022,
+     "close": 565.95,
+     "barsHeld": 20,
+     "pnlBpsGross": 67.9319238987367,
+     "vwap": 568.6202343717392,
+     "vwapZ": -1.884553907306755
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 565.95,
+     "close": 565.71,
+     "move": -0.0004240657301881952,
+     "vwap": 568.5900514272605,
+     "vwapSigma": 1.439001094021234,
+     "vwapZ": -2.001424070646308,
+     "edgeBps": 50.91038566156632,
+     "vwapCrossings": 2,
+     "sessionBars": 90,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 566.1060535710001,
+     "close": 569.38,
+     "barsHeld": 2,
+     "pnlBpsGross": 57.83274014379194,
+     "vwap": 568.5665675779087,
+     "vwapZ": 0.5626681495979557
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.79,
+     "close": 121.8,
+     "move": 0.00008210854749972005,
+     "vwap": 120.33177015876896,
+     "vwapSigma": 0.717132767726345,
+     "vwapZ": 2.047361252067771,
+     "edgeBps": 120.54432194015074,
+     "vwapCrossings": 1,
+     "sessionBars": 94,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 570.54,
+     "close": 570.85,
+     "move": 0.0005433449013216587,
+     "vwap": 568.6475438136041,
+     "vwapSigma": 1.452042672802137,
+     "vwapZ": 1.5167985264135821,
+     "edgeBps": 38.58204758510853,
+     "vwapCrossings": 2,
+     "sessionBars": 97,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4992.57
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 570.4504620850001,
+     "close": 572.58,
+     "barsHeld": 12,
+     "pnlBpsGross": -37.330812341117685,
+     "vwap": 568.9451352014047,
+     "vwapZ": 2.2391946636866424
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 572.58,
+     "close": 572.59,
+     "move": 0.000017464808411035844,
+     "vwap": 568.975844840498,
+     "vwapSigma": 1.6503754291314507,
+     "vwapZ": 2.189898792545695,
+     "edgeBps": 63.11942505985168,
+     "vwapCrossings": 2,
+     "sessionBars": 110,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4985.1900000000005
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 230.06,
+     "close": 229.92,
+     "move": -0.0006085369034165642,
+     "vwap": 232.23145961143675,
+     "vwapSigma": 1.5407206237993145,
+     "vwapZ": -1.5002457783273222,
+     "edgeBps": 100.53321204926759,
+     "vwapCrossings": 1,
+     "sessionBars": 122,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 9524.169999999998
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 121.71475218,
+     "close": 121.19,
+     "barsHeld": 30,
+     "pnlBpsGross": 43.11327678866472,
+     "vwap": 120.61345960063528,
+     "vwapZ": 0.6981243185914315
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 572.1892442590001,
+     "close": 570.41,
+     "barsHeld": 30,
+     "pnlBpsGross": 31.095381062332493,
+     "vwap": 569.3827344556071,
+     "vwapZ": 0.6050326638169647
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 230.08096699200001,
+     "close": 230.59,
+     "barsHeld": 30,
+     "pnlBpsGross": 22.124081563760466,
+     "vwap": 231.87599373543512,
+     "vwapZ": -0.825324540633375
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 402.73,
+     "close": 402.4,
+     "move": -0.0008194075435156082,
+     "vwap": 405.9959235859513,
+     "vwapSigma": 2.3117906182300016,
+     "vwapZ": -1.5554711389496394,
+     "edgeBps": 89.36191813994313,
+     "vwapCrossings": 0,
+     "sessionBars": 159,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 41,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 121.92,
+     "close": 121.94,
+     "move": 0.00016404199475062353,
+     "vwap": 120.77268982264883,
+     "vwapSigma": 0.7730508413777487,
+     "vwapZ": 1.5100044070461942,
+     "edgeBps": 95.72824154101764,
+     "vwapCrossings": 0,
+     "sessionBars": 162,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 41,
+     "grossUsdBefore": 4833
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 402.68172023999995,
+     "close": 398.87,
+     "barsHeld": 19,
+     "pnlBpsGross": -94.65838771444957,
+     "vwap": 405.56848134698845,
+     "vwapZ": -2.6879808086788453
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 41,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 121.854654194,
+     "close": 122.91,
+     "barsHeld": 17,
+     "pnlBpsGross": -86.60693454677705,
+     "vwap": 120.87701813399471,
+     "vwapZ": 2.522206529414791
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 567.13,
+     "close": 566.87,
+     "move": -0.00045844868019676423,
+     "vwap": 569.3227226122748,
+     "vwapSigma": 1.5709030307555654,
+     "vwapZ": -1.5613456491296505,
+     "edgeBps": 43.26781470663086,
+     "vwapCrossings": 3,
+     "sessionBars": 180,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 399.18,
+     "close": 399.02,
+     "move": -0.00040082168445319154,
+     "vwap": 405.21249080010676,
+     "vwapSigma": 2.8642051539033484,
+     "vwapZ": -2.162027671679745,
+     "edgeBps": 155.19249160710697,
+     "vwapCrossings": 0,
+     "sessionBars": 187,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4533.44
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 122.85,
+     "close": 122.89,
+     "move": 0.0003256003256003765,
+     "vwap": 120.97889127478057,
+     "vwapSigma": 0.906618491835532,
+     "vwapZ": 2.107952509715769,
+     "edgeBps": 155.51377046296975,
+     "vwapCrossings": 0,
+     "sessionBars": 189,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 9321.68
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 21,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 229.26,
+     "close": 229.12,
+     "move": -0.0006106603855883554,
+     "vwap": 231.50788410293114,
+     "vwapSigma": 1.547870616079186,
+     "vwapZ": -1.5426897300885125,
+     "edgeBps": 104.21980197848895,
+     "vwapCrossings": 2,
+     "sessionBars": 201,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 21,
+     "grossUsdBefore": 14265.119999999999
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 21,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 229.28040691199996,
+     "close": 226.55,
+     "barsHeld": 5,
+     "pnlBpsGross": -119.0859240339671,
+     "vwap": 231.4396270347189,
+     "vwapZ": -3.0606752511804696
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 567.266865687,
+     "close": 566.25,
+     "barsHeld": 30,
+     "pnlBpsGross": -17.925702143178306,
+     "vwap": 568.9297443100011,
+     "vwapZ": -1.5150006677446823
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 566.27,
+     "close": 566.17,
+     "move": -0.00017659420417825904,
+     "vwap": 568.8919022437736,
+     "vwapSigma": 1.784067441620923,
+     "vwapZ": -1.5256722813688515,
+     "edgeBps": 48.07570595004476,
+     "vwapCrossings": 2,
+     "sessionBars": 213,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9706.880000000001
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 399.29935390199995,
+     "close": 403.68,
+     "barsHeld": 30,
+     "pnlBpsGross": 109.70831921444078,
+     "vwap": 404.59652069845237,
+     "vwapZ": -0.29402254553692764
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 122.80398928900001,
+     "close": 121.99,
+     "barsHeld": 30,
+     "pnlBpsGross": 66.28361942578454,
+     "vwap": 121.19742373170926,
+     "vwapZ": 0.7779411482888305
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 122.72,
+     "close": 122.83,
+     "move": 0.0008963494132985612,
+     "vwap": 121.26198222422073,
+     "vwapSigma": 1.0266472888865212,
+     "vwapZ": 1.5273188686641397,
+     "edgeBps": 127.65755725631097,
+     "vwapCrossings": 0,
+     "sessionBars": 234,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 4528
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "long",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 400.93,
+     "close": 399.53,
+     "move": -0.003491881375801347,
+     "vwap": 404.3897299192266,
+     "vwapSigma": 3.0724181337611465,
+     "vwapZ": -1.5817280421000317,
+     "edgeBps": 121.63617048098145,
+     "vwapCrossings": 0,
+     "sessionBars": 240,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 9428.08
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 225.66,
+     "close": 225.6,
+     "move": -0.00026588673225207073,
+     "vwap": 230.62535141775345,
+     "vwapSigma": 2.4386782080934686,
+     "vwapZ": -2.06068656417044,
+     "edgeBps": 222.75493873020636,
+     "vwapCrossings": 2,
+     "sessionBars": 243,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 14226.84
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 566.566375617,
+     "close": 564.82,
+     "barsHeld": 30,
+     "pnlBpsGross": -30.823848575518934,
+     "vwap": 568.4678387750254,
+     "vwapZ": -1.805852734710642
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 564.82,
+     "close": 564.4,
+     "move": -0.0007435997308878452,
+     "vwap": 568.4511585759254,
+     "vwapSigma": 2.031833416071847,
+     "vwapZ": -1.9938438574150334,
+     "edgeBps": 71.77814627791382,
+     "vwapCrossings": 0,
+     "sessionBars": 244,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 14668.820000000002
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 225.75794255999998,
+     "close": 223.21,
+     "barsHeld": 5,
+     "pnlBpsGross": -112.8617018346009,
+     "vwap": 230.50706514812708,
+     "vwapZ": -2.8776288088314255
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 564.79513644,
+     "close": 568.64,
+     "barsHeld": 11,
+     "pnlBpsGross": 68.0753659501187,
+     "vwap": 568.3074921173949,
+     "vwapZ": 0.15736024532393733
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 122.744031283,
+     "close": 123.1,
+     "barsHeld": 30,
+     "pnlBpsGross": -29.0008983149063,
+     "vwap": 121.4483799450403,
+     "vwapZ": 1.4905194411426304
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "long",
+    "qty": 22,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 223.86,
+     "close": 223.79,
+     "move": -0.00031269543464675065,
+     "vwap": 229.99524186530093,
+     "vwapSigma": 3.0571129931476375,
+     "vwapZ": -2.029771840036553,
+     "edgeBps": 277.2796758255925,
+     "vwapCrossings": 0,
+     "sessionBars": 266,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 22,
+     "grossUsdBefore": 4815.24
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 123.07,
+     "close": 123.18,
+     "move": 0.0008938002762656508,
+     "vwap": 121.47230175756584,
+     "vwapSigma": 1.1168389221942365,
+     "vwapZ": 1.5290461395087067,
+     "edgeBps": 138.63437590795277,
+     "vwapCrossings": 0,
+     "sessionBars": 268,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 9742.74
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_long",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 399.8097109529999,
+     "close": 401.21,
+     "barsHeld": 30,
+     "pnlBpsGross": 35.02388783059525,
+     "vwap": 403.90236679712626,
+     "vwapZ": -0.8521406898297954
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "stop",
+     "entryPrice": 123.093786318,
+     "close": 124.33,
+     "barsHeld": 8,
+     "pnlBpsGross": -100.42860155478273,
+     "vwap": 121.5317790938048,
+     "vwapZ": 2.4391458004618505
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 565.76,
+     "close": 571.49,
+     "move": 0.010127969457013606,
+     "vwap": 568.2856383743165,
+     "vwapSigma": 2.08183919868123,
+     "vwapZ": 1.5391974691001011,
+     "edgeBps": 56.07030089211591,
+     "vwapCrossings": 3,
+     "sessionBars": 277,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 4931.96
+    }
+   },
+   {
+    "symbol": "AAPL",
+    "direction": "close_long",
+    "qty": 22,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 223.94667537899997,
+     "close": 225.26,
+     "barsHeld": 30,
+     "pnlBpsGross": 58.64452413849831,
+     "vwap": 229.41228022646843,
+     "vwapZ": -1.2317962782376382
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 571.0900141490001,
+     "close": 573.2,
+     "barsHeld": 30,
+     "pnlBpsGross": -36.94664236327225,
+     "vwap": 568.5991025167925,
+     "vwapZ": 2.0764391981699153
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "short",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 572.63,
+     "close": 573.02,
+     "move": 0.0006810680544155674,
+     "vwap": 568.6239033716157,
+     "vwapSigma": 2.232799142478858,
+     "vwapZ": 1.9688724098593642,
+     "edgeBps": 76.71803127961103,
+     "vwapCrossings": 3,
+     "sessionBars": 309,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 124.81,
+     "close": 124.87,
+     "move": 0.0004807307106802522,
+     "vwap": 121.90529751184971,
+     "vwapSigma": 1.5177406955205976,
+     "vwapZ": 1.9533656156813908,
+     "edgeBps": 237.42311909588327,
+     "vwapCrossings": 0,
+     "sessionBars": 313,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 4572.24
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_short",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "target",
+     "entryPrice": 572.618943302,
+     "close": 568.66,
+     "barsHeld": 27,
+     "pnlBpsGross": 69.13748398142197,
+     "vwap": 568.7912435644972,
+     "vwapZ": -0.058995336607576145
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 124.782603487,
+     "close": 125.13,
+     "barsHeld": 30,
+     "pnlBpsGross": -27.840139834571143,
+     "vwap": 122.18759858279172,
+     "vwapZ": 1.7311199926797827
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "short",
+    "qty": 40,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 124.93,
+     "close": 124.97,
+     "move": 0.0003201793004081649,
+     "vwap": 122.20807240929734,
+     "vwapSigma": 1.710195972501582,
+     "vwapZ": 1.6149772512109573,
+     "edgeBps": 221.00724899597142,
+     "vwapCrossings": 0,
+     "sessionBars": 346,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 40,
+     "grossUsdBefore": 0
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "short",
+    "qty": 12,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 405.78,
+     "close": 408.46,
+     "move": 0.00660456404948496,
+     "vwap": 403.8996569474897,
+     "vwapSigma": 3.0205442887132423,
+     "vwapZ": 1.509775264527906,
+     "edgeBps": 111.647237245025,
+     "vwapCrossings": 1,
+     "sessionBars": 362,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 12,
+     "grossUsdBefore": 4997.6
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "long",
+    "qty": 8,
+    "meta": {
+     "kind": "enter",
+     "prevClose": 570.63,
+     "close": 565.56,
+     "move": -0.008884916671047877,
+     "vwap": 568.82301949184,
+     "vwapSigma": 2.146650049614375,
+     "vwapZ": -1.5200519024636665,
+     "edgeBps": 57.69537258363489,
+     "vwapCrossings": 3,
+     "sessionBars": 363,
+     "filtersOn": "none",
+     "sizing": "fixed",
+     "qtyWanted": 8,
+     "grossUsdBefore": 9895.92
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "direction": "close_short",
+    "qty": 40,
+    "meta": {
+     "kind": "exit",
+     "reason": "time",
+     "entryPrice": 124.88253349700001,
+     "close": 124.35,
+     "barsHeld": 30,
+     "pnlBpsGross": 42.64275252013604,
+     "vwap": 122.41678908731917,
+     "vwapZ": 1.0793013702655787
+    }
+   },
+   {
+    "symbol": "MSFT",
+    "direction": "close_short",
+    "qty": 12,
+    "meta": {
+     "kind": "exit",
+     "reason": "close",
+     "entryPrice": 408.174118846,
+     "close": 406.31,
+     "barsHeld": 24,
+     "pnlBpsGross": 45.669697316191424,
+     "vwap": 404.0639709744689,
+     "vwapZ": 0.7444411967262966
+    }
+   },
+   {
+    "symbol": "SPY",
+    "direction": "close_long",
+    "qty": 8,
+    "meta": {
+     "kind": "exit",
+     "reason": "close",
+     "entryPrice": 565.955948556,
+     "close": 564.88,
+     "barsHeld": 23,
+     "pnlBpsGross": -19.011171430306028,
+     "vwap": 568.6190422869349,
+     "vwapZ": -1.6718108796349678
+    }
+   }
+  ],
+  "fills": [
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 414.069989436,
+    "ts": 1791294540000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 229.920854976,
+    "ts": 1791294960000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 229.26942194300003,
+    "ts": 1791295200000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 229.530581937,
+    "ts": 1791295680000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 580.213624062,
+    "ts": 1791295860000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 414.509995422,
+    "ts": 1791296340000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 229.66914198300003,
+    "ts": 1791296640000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 229.39048392299995,
+    "ts": 1791297420000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 229.57920497400005,
+    "ts": 1791297480000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 577.894300749,
+    "ts": 1791297660000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.02523511100001,
+    "ts": 1791297780000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 415.3790725670001,
+    "ts": 1791298080000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.54919573899997,
+    "ts": 1791298500000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 227.02099671800002,
+    "ts": 1791298620000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 120.534327045,
+    "ts": 1791299340000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 418.722942843,
+    "ts": 1791299880000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 418.40695187000006,
+    "ts": 1791299940000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 230.498561066,
+    "ts": 1791300600000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 582.7218673130001,
+    "ts": 1791301080000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.749335759,
+    "ts": 1791301320000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.60923774499997,
+    "ts": 1791301380000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 11,
+    "price": 419.87374795799997,
+    "ts": 1791301740000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 419.7560070050001,
+    "ts": 1791301860000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 586.880587647,
+    "ts": 1791302460000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 229.00960391700002,
+    "ts": 1791302580000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 585.649816606,
+    "ts": 1791303000000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 11,
+    "price": 419.90376896099997,
+    "ts": 1791303660000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 585.0192854609999,
+    "ts": 1791304800000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 586.5991517010001,
+    "ts": 1791305400000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 227.72932175699998,
+    "ts": 1791305640000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 120.10402600199998,
+    "ts": 1791306060000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 592.254347184,
+    "ts": 1791306060000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 228.799750896,
+    "ts": 1791306120000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 590.606345102,
+    "ts": 1791306420000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.63550807200001,
+    "ts": 1791306660000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.855354094,
+    "ts": 1791308160000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.45497113699999,
+    "ts": 1791308220000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 587.4609937049999,
+    "ts": 1791308220000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 421.31491516100004,
+    "ts": 1791309240000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.17513012600001,
+    "ts": 1791309600000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.414943133,
+    "ts": 1791309840000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 592.095302251,
+    "ts": 1791309840000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 596.6374136219999,
+    "ts": 1791310020000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 595.642817606,
+    "ts": 1791310500000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 227.339048718,
+    "ts": 1791310860000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 11,
+    "price": 424.79719244999995,
+    "ts": 1791311040000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 424.42273847200005,
+    "ts": 1791311100000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 11,
+    "price": 425.28753549899994,
+    "ts": 1791311160000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 226.631269679,
+    "ts": 1791311220000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 227.018824686,
+    "ts": 1791311340000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 11,
+    "price": 424.51267548100003,
+    "ts": 1791311400000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 226.351465651,
+    "ts": 1791311700000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 11,
+    "price": 417.09180167999995,
+    "ts": 1791312120000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 596.4472806029999,
+    "ts": 1791312300000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 596.1324746549999,
+    "ts": 1791312360000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 227.21896470599998,
+    "ts": 1791313740000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 597.928316751,
+    "ts": 1791314160000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 597.041837746,
+    "ts": 1791314280000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 227.99031781500003,
+    "ts": 1791315540000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 595.7567975339999,
+    "ts": 1791316080000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 232.44719626100004,
+    "ts": 1791380820000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 409.97285902600004,
+    "ts": 1791380820000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 119.78380197,
+    "ts": 1791380820000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.9266276529999,
+    "ts": 1791380820000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 234.774250461,
+    "ts": 1791381120000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 409.916781963,
+    "ts": 1791381180000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 234.625670479,
+    "ts": 1791381240000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 119.77610998600001,
+    "ts": 1791381240000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 409.48648091999996,
+    "ts": 1791381420000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 119.945991003,
+    "ts": 1791381480000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 408.69375489800007,
+    "ts": 1791381540000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 119.93390698499998,
+    "ts": 1791381720000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 409.54652292599997,
+    "ts": 1791381900000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 567.1727577570001,
+    "ts": 1791382080000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 119.78380197,
+    "ts": 1791382200000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 407.04490973300005,
+    "ts": 1791382440000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 568.242008864,
+    "ts": 1791382620000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 119.39637594800001,
+    "ts": 1791382980000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 233.65346634899998,
+    "ts": 1791383040000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 405.653799537,
+    "ts": 1791383100000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 571.750002135,
+    "ts": 1791383520000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 569.820903022,
+    "ts": 1791383940000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 120.96527710500001,
+    "ts": 1791384360000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.515013143,
+    "ts": 1791384660000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 404.906407519,
+    "ts": 1791384900000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.25507413400001,
+    "ts": 1791384960000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.77519516899999,
+    "ts": 1791385140000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.3462215950001,
+    "ts": 1791385140000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.1060535710001,
+    "ts": 1791385200000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 568.981490938,
+    "ts": 1791385320000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.71475218,
+    "ts": 1791385440000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 570.4504620850001,
+    "ts": 1791385620000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 572.980863258,
+    "ts": 1791386340000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 572.1892442590001,
+    "ts": 1791386400000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 230.080966992,
+    "ts": 1791387120000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 121.27484511899999,
+    "ts": 1791387240000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 570.8093440409999,
+    "ts": 1791388200000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 230.42861005900002,
+    "ts": 1791388920000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 402.68172023999995,
+    "ts": 1791389340000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 41,
+    "price": 121.854654194,
+    "ts": 1791389520000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 398.59083088700004,
+    "ts": 1791390480000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 41,
+    "price": 122.99604929099999,
+    "ts": 1791390540000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 567.266865687,
+    "ts": 1791390600000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 399.29935390199995,
+    "ts": 1791391020000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 122.80398928900001,
+    "ts": 1791391140000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 21,
+    "price": 229.28040691199996,
+    "ts": 1791391860000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 21,
+    "price": 226.39143765500003,
+    "ts": 1791392160000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 565.853681625,
+    "ts": 1791392400000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 566.566375617,
+    "ts": 1791392580000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 403.39746436800004,
+    "ts": 1791392820000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 122.07540519899997,
+    "ts": 1791392940000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 122.74403128300001,
+    "ts": 1791393840000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 399.8097109529999,
+    "ts": 1791394200000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 225.75794255999998,
+    "ts": 1791394380000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 564.4246824820001,
+    "ts": 1791394380000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 564.79513644,
+    "ts": 1791394440000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 223.05377532100005,
+    "ts": 1791394680000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 568.242008864,
+    "ts": 1791395100000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 123.18618230999999,
+    "ts": 1791395640000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": 22,
+    "price": 223.94667537899997,
+    "ts": 1791395760000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 123.09378631800001,
+    "ts": 1791395880000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 400.929193121,
+    "ts": 1791396000000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 124.41704343299999,
+    "ts": 1791396360000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 571.0900141490001,
+    "ts": 1791396420000
+   },
+   {
+    "symbol": "AAPL",
+    "side": "sell",
+    "qty": 22,
+    "price": 225.102340526,
+    "ts": 1791397560000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 573.6012973200001,
+    "ts": 1791398220000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 572.618943302,
+    "ts": 1791398340000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 124.78260348700002,
+    "ts": 1791398580000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 569.058118866,
+    "ts": 1791399960000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 125.21760351299999,
+    "ts": 1791400380000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "sell",
+    "qty": 40,
+    "price": 124.88253349700001,
+    "ts": 1791400560000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "sell",
+    "qty": 12,
+    "price": 408.174118846,
+    "ts": 1791401520000
+   },
+   {
+    "symbol": "SPY",
+    "side": "buy",
+    "qty": 8,
+    "price": 565.955948556,
+    "ts": 1791401580000
+   },
+   {
+    "symbol": "NVDA",
+    "side": "buy",
+    "qty": 40,
+    "price": 124.43705743499999,
+    "ts": 1791402360000
+   },
+   {
+    "symbol": "MSFT",
+    "side": "buy",
+    "qty": 12,
+    "price": 406.59445763099995,
+    "ts": 1791402960000
+   },
+   {
+    "symbol": "SPY",
+    "side": "sell",
+    "qty": 8,
+    "price": 564.484640488,
+    "ts": 1791402960000
+   }
+  ]
+ }
+}

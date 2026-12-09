@@ -51,6 +51,8 @@ import { LiveQuoteFills, simExecution } from "../core/execution/liveQuoteFills";
 import type { ExecutionConfig } from "../core/execution/quoteFillModel";
 import { BrokerPreflightError, runBrokerPreflight } from "../core/broker/brokerPreflight";
 import { AlpacaClockHours, alwaysOpen, type AlpacaClock, type MarketHours } from "../core/market/marketHours";
+import { setMarketContext } from "../core/market/marketContext";
+import { TradingStatusFeed, liveMarketContext, type AssetFlags } from "../core/live/tradingStatusFeed";
 import { StrategyDiagnostics } from "../core/live/strategyDiagnostics";
 import { findBrokerAccount, registerBrokerAccount } from "../adapters/supabase/brokerAccountRepository";
 import { PROTECTED_BROKER_ACCOUNTS } from "../config/protectedAccounts";
@@ -59,6 +61,7 @@ import { SimBroker } from "../adapters/sim/simBroker";
 import { JournaledExecutionSink } from "../core/execution/journaledExecution";
 import { BrokerSyncService } from "../core/ledger/brokerSync";
 import { LedgerMaintainer } from "../core/ledger/ledgerMaintainer";
+import { DedupDriftStore } from "../core/ledger/driftCheck";
 import {
   SupabaseLedgerStore,
   SupabaseOrderJournal,
@@ -70,14 +73,14 @@ import { RunBooks } from "../core/ledger/runBooks";
 import { SignalRecorder } from "../core/live/signalRecorder";
 import { EventRecorder, eventLogFor } from "../core/replay/eventRecorder";
 import { insertEventLog } from "../adapters/supabase/eventLogRepository";
-import { RunStatsService } from "../core/analytics/runStatsService";
+import { RunStatsService, selectRunsToRefresh } from "../core/analytics/runStatsService";
 import { allocatedCapital } from "../core/analytics/runPerformance";
 import {
   insertRunEvent,
   insertRunSnapshots,
   insertSignals,
   pruneSnapshots,
-  loadRunLedger,
+  loadRunStatsLedger,
   runIdsForOrders,
   setSignalOutcome,
   upsertRunStats,
@@ -131,6 +134,18 @@ import { newId } from "../utils/ids";
 import { nowMs, lockClockForLive } from "../utils/time";
 import { logger } from "../utils/logger";
 import { RuntimeLatency } from "./latencyInstrumentation";
+import { MomentumLiveRuntime, newYorkDate } from "./momentum/momentumLiveRuntime";
+import { SessionCalendar, type AlpacaCalendarDay } from "./momentum/sessionCalendar";
+import { MomentumAuditRecorder, orderChains } from "../core/live/momentumAuditRecorder";
+import { STALE_AFTER_MS } from "../core/live/marketDataMonitor";
+import { signalRecorderSink } from "../strategies/momentum/shadowRun";
+import { findActiveWeeklyConfig } from "../adapters/supabase/momentumArtifactRepository";
+import {
+  insertMomentumAuditBars,
+  insertMomentumAuditEvents,
+  insertMomentumBarCorrections,
+} from "../adapters/supabase/momentumAuditRepository";
+import { setMomentumRuntimeProvider } from "../app/controllers/momentumController";
 
 export interface RuntimeConfig {
   /** "paper" uses Alpaca paper endpoints; "live" uses real-money endpoints. */
@@ -289,20 +304,30 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   // Each run's own book (the shared one nets every strategy per symbol), and
   // its stats derived from the ledger.
   const runBooks = new RunBooks();
-  const runStats = new RunStatsService({ getRun: getStrategyRunById, loadLedger: loadRunLedger, upsert: upsertRunStats });
+  const runStats = new RunStatsService({ getRun: getStrategyRunById, loadLedger: loadRunStatsLedger, upsert: upsertRunStats });
   const runEvent = (runId: string, type: string, detail: string | null = null): void => {
     insertRunEvent(runId, type, detail).catch((err) => logger.warn("persistence: run event not recorded", { runId, type, err: String(err) }));
   };
   // Runs held at the last pass, so a run that just stopped gets one final refresh.
   let lastHeld: string[] = [];
+  // Runs with fills since their last stats refresh (a sim book's own fills never
+  // reach the ledger sync), and when each run was last refreshed.
+  const dirtyRuns = new Set<string>();
+  const statsRefreshedAt = new Map<string, number>();
+  // Assigned once the market clock exists, below; until then treat it as open.
+  let marketOpenAt = (_ts: number): boolean => true;
   const ledger = new LedgerMaintainer({
     broker,
     // A sim book writes its own fills; only a real broker needs copying from.
     sync: orderAdapter ? new BrokerSyncService(broker, ledgerStore, { isPaper }) : null,
-    driftStore: ledgerStore,
+    // Rewrites drift only when it changes (or hourly), not on every pass.
+    driftStore: new DedupDriftStore(ledgerStore),
     eventBus,
     mode,
     intervalMs: env.brokerSyncIntervalMs,
+    // Market clock, assigned below; scheduled passes slow down while it is closed.
+    isOpen: (ts) => marketOpenAt(ts),
+    offHoursIntervalMs: env.brokerSyncOffHoursIntervalMs,
     afterPass: async (positions, touchedOrderIds) => {
       const marks = new Map<string, number>();
       for (const p of positions) marks.set(p.symbol, p.currentPrice);
@@ -313,7 +338,19 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
       }
       const held = liveRuns.heldRuns();
       const touchedRuns = touchedOrderIds.length > 0 ? await runIdsForOrders(touchedOrderIds) : [];
-      await runStats.refresh([...held, ...lastHeld, ...touchedRuns], marks);
+      const now = nowMs();
+      const changed = [...dirtyRuns, ...touchedRuns];
+      dirtyRuns.clear();
+      const due = selectRunsToRefresh({
+        held, lastHeld, changed, lastRefreshAt: statsRefreshedAt, now, marketOpen: marketOpenAt(now),
+      });
+      const refreshed = new Set((due.length > 0 ? await runStats.refresh(due, marks) : []).map((s) => s.runId));
+      for (const runId of due) {
+        if (refreshed.has(runId)) statsRefreshedAt.set(runId, now);
+        else if (changed.includes(runId)) dirtyRuns.add(runId); // retry next pass
+      }
+      const heldNow = new Set(held);
+      for (const runId of statsRefreshedAt.keys()) if (!heldNow.has(runId)) statsRefreshedAt.delete(runId);
       lastHeld = held;
     },
   });
@@ -333,6 +370,16 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   }
   // The same hours the risk engine uses, so the data watchdog stays quiet when the market is closed.
   const sessionHours: MarketHours = clockHours ?? alwaysOpen;
+  // Broker facts strategies read but the feed lacks (correlation_continuation:
+  // early closes, asset halt/shortable flags, buying power). See core/market/marketContext.ts.
+  const tradingStatus = hasDataKeys ? new TradingStatusFeed({
+    fetchAsset: (symbol) => alpacaGet<AssetFlags>(alpacaTradingBaseUrl(target === "alpaca-live" ? "live" : "paper"),
+      `/v2/assets/${encodeURIComponent(symbol)}`, target === "sim" ? { key: env.alpacaDataKey, secret: env.alpacaDataSecret } : tradingCreds),
+    fetchBuyingPower: async () => (await broker.getAccount()).buyingPower,
+  }) : null;
+  tradingStatus?.start();
+  setMarketContext(liveMarketContext(clockHours, tradingStatus));
+  marketOpenAt = (ts) => sessionHours.isOpen(ts);
 
   // What data this runtime receives, for /api/system/status and each run's record.
   const marketData = new MarketDataMonitor({
@@ -362,6 +409,57 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   // Warm-up reads through the shared bar cache, so restarting a runner costs
   // little or no Alpaca quota for history a backtest already fetched.
   const historyLoader = new BacktestLoader({ cache: getBarCache() });
+
+  // Momentum runs (runtime/momentum/momentumLiveRuntime.ts): weekly artifact,
+  // streamed universe, session guard, shadow policies. It attaches to runs as
+  // they activate and starts polling once the engine is up (below).
+  const calendarCreds = target === "alpaca-live" || target === "alpaca-paper"
+    ? tradingCreds
+    : { key: env.alpacaDataKey, secret: env.alpacaDataSecret };
+  const sessionCalendar = new SessionCalendar(hasDataKeys
+    ? (start, end) => alpacaGet<AlpacaCalendarDay[]>(
+      alpacaTradingBaseUrl(target === "alpaca-live" ? "live" : "paper"), `/v2/calendar?start=${start}&end=${end}`, calendarCreds,
+    )
+    : null);
+  const momentumRuntime: MomentumLiveRuntime = new MomentumLiveRuntime(
+    {
+      findArtifact: async (sessionDate, policy) => {
+        const row = await findActiveWeeklyConfig(sessionDate, policy ?? undefined);
+        return row ? { id: row.id, createdAt: row.created_at, payload: row.payload } : null;
+      },
+      setRunSymbols: (runId, strategy, symbols) => liveRuns.setRunSymbols(runId, strategy, symbols),
+      loadBars: hasDataKeys
+        ? (symbols, start, end, timeframe) => historyLoader.loadBars(symbols, start, end, timeframe)
+        : async () => [],
+      getSession: (d) => sessionCalendar.getSession(d),
+      brokerAccount,
+      getBrokerPositions: async () => (await broker.getPositions()).map((p) => ({ symbol: p.symbol, qty: p.qty })),
+      // One request per check: listOrders pages through a day of history (Alpaca rate limit).
+      getBrokerOpenOrders: async () => (await broker.listOpenOrders())
+        .filter((o) => o.closedAt === null && !TERMINAL_BROKER_STATUSES.has(o.status))
+        .map((o) => ({ orderId: o.brokerOrderId, symbol: o.symbol })),
+      getInternalPositions: () => portfolioState.getAllPositions().map((p) => ({ symbol: p.symbol, qty: p.qty })),
+      // Restored before activation (restorePositions), so an adopted run starts knowing what it holds.
+      getRunSeed: (runId) => ({ positions: runBooks.positions(runId), orderState }),
+      // Orders not yet acknowledged have no broker id to compare; the next check sees them.
+      getInternalOpenOrders: () => orderState.getOpenOrders()
+        .filter((o) => !!o.brokerOrderId)
+        .map((o) => ({ orderId: o.brokerOrderId as string, symbol: o.symbol })),
+      getDataStatus: () => {
+        const s = marketData.status();
+        return { connected: s.connected, lastDataAtMs: s.lastBarAt };
+      },
+      getOrderConnectionStatus: () => ({ connected: orderAdapter ? orderAdapter.tradeStreamConnected : true }),
+      shadowSink: (runId) => signalRecorderSink(signals, runId),
+      now: nowMs,
+    },
+    {
+      pollMs: Math.max(5, env.momentumArtifactPollSeconds) * 1000,
+      maxArtifactAgeHours: env.momentumArtifactMaxAgeHours,
+      dataMaxAgeMs: STALE_AFTER_MS,
+      historyTimeoutMs: 120_000,
+    },
+  );
 
   const liveRuns = new LiveRunCoordinator(owner, leaseSeconds, {
     registry: orchestrator,
@@ -400,6 +498,8 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
       return fills.length;
     },
     brokerAccount,
+    onActivated: (runId, strategy) => momentumRuntime.attach(runId, strategy),
+    onDeactivated: (runId) => momentumRuntime.detach(runId),
   });
   logger.info("bootstrap: runner identity", { owner, leaseSeconds });
 
@@ -542,8 +642,10 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
     if (orderAdapter) {
       ledger.requestSoon();
     } else {
-      insertRuntimeFill(event.fill, order, brokerAccount, isPaper).catch((err) =>
-        logger.error("persistence: insertRuntimeFill failed", { err: String(err) }),
+      insertRuntimeFill(event.fill, order, brokerAccount, isPaper).then(
+        // Marked once the row exists, so the next stats refresh reads it.
+        () => { if (order?.runId) dirtyRuns.add(order.runId); },
+        (err) => logger.error("persistence: insertRuntimeFill failed", { err: String(err) }),
       );
     }
   };
@@ -630,6 +732,50 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
     signals.outcome(event.rejectedIntent?.signalId, "risk_rejected", `${event.failedCheck ?? "UNKNOWN"}: ${event.reason}`));
   eventBus.on<CapitalUnavailableEvent>("CAPITAL_UNAVAILABLE", (event) =>
     signals.outcome(event.signalId, "capital_unavailable", `Needed $${event.required.toFixed(2)}`));
+
+  // Momentum audit trail (P2-6, tables from 0020): only momentum runs' chains
+  // and the symbols they stream. Handlers only buffer; writes are batched.
+  const momentumAudit = new MomentumAuditRecorder(
+    {
+      insertBars: insertMomentumAuditBars,
+      insertEvents: insertMomentumAuditEvents,
+      insertCorrections: insertMomentumBarCorrections,
+      runId: () => momentumRuntime.soleRunId(),
+      track: {
+        run: (runId) => momentumRuntime.isMomentumRun(runId),
+        symbol: (symbol) => momentumRuntime.tracksSymbol(symbol),
+      },
+    },
+    { flushMs: 5_000, maxBuffered: 50_000, maxTracked: 20_000, recentLimit: 500 },
+  );
+  momentumAudit.attach(eventBus);
+  momentumAudit.start();
+  // Shadow policies decide on the same completed bars, after the engine has.
+  eventBus.on<BarReceivedEvent>("BAR_RECEIVED", (e) => momentumRuntime.onBar(e.payload));
+  setMomentumRuntimeProvider(async (policy) => {
+    const status = momentumRuntime.status(policy);
+    return status ? { ...status, orders: orderChains(momentumAudit.recentEvents(), status.runId, 20) } : null;
+  });
+  momentumRuntime.start();
+
+  // Book-wide daily halt (RISK_DAILY_HALT_PCT, off by default): reset the
+  // session's starting equity at each open so the halt is per session.
+  let riskSessionTimer: NodeJS.Timeout | null = null;
+  if (env.riskDailyHaltPct > 0) {
+    riskEngine.updateConfig({ dailyHaltPct: env.riskDailyHaltPct });
+    let lastResetDate: string | null = null;
+    const resetAtOpen = () => {
+      const now = nowMs();
+      const date = newYorkDate(now);
+      if (date === lastResetDate || !sessionHours.isOpen(now)) return;
+      lastResetDate = date;
+      riskEngine.resetSession();
+      logger.info("bootstrap: risk session reset at the open", { date, dailyHaltPct: env.riskDailyHaltPct });
+    };
+    riskSessionTimer = setInterval(resetAtOpen, 60_000);
+    riskSessionTimer.unref?.();
+    resetAtOpen();
+  }
 
   // Prices mark the run books.
   eventBus.on<QuoteReceivedEvent>("QUOTE_RECEIVED", (e) => runBooks.updatePrice(e.payload.symbol, e.payload.midPrice));
@@ -732,30 +878,62 @@ export async function bootstrapRuntime(config: RuntimeConfig): Promise<void> {
   // delivers the signal twice; a second, concurrent pass found no leases left
   // to release and exited before the first pass's release finished, so the
   // successor had to wait out the lease instead of adopting at once.
+  //
+  // The whole pass is bounded by SHUTDOWN_DEADLINE_MS, below Compose's
+  // stop_grace_period, so a hung await exits with a log naming the step instead
+  // of running into SIGKILL. Leases not released by then lapse after
+  // RUN_LEASE_SECONDS and the successor adopts the runs.
   // ------------------------------------------------------------------
   let shuttingDown = false;
-  const shutdown = async (): Promise<void> => {
-    if (shuttingDown) return;
-    shuttingDown = true;
-    logger.warn(`bootstrap: shutting down [${mode} mode]`);
+  let shutdownStep = "start";
+  const steps = async (): Promise<void> => {
     clearInterval(snapshotTimer);
     clearInterval(pruneTimer);
     clearInterval(leaseTimer);
+    if (riskSessionTimer) clearInterval(riskSessionTimer);
+    momentumRuntime.stop();
+    setMomentumRuntimeProvider(null);
     diagnostics.stop();
     orchestrator.stop();
     liveFills?.stop();
     marketDataAdapter.disconnect();
     orderAdapter?.disconnect();
     clockHours?.stop();
+    tradingStatus?.stop();
     ledger.stop();
+    shutdownStep = "rejections.stop";
     await rejections.stop();
+    shutdownStep = "signals.stop";
     await signals.stop();
+    shutdownStep = "momentumAudit.stop";
+    await momentumAudit.stop();
+    shutdownStep = "latency.stop";
     await latency?.stop();
+    shutdownStep = "saveReplayRecording";
     await saveReplayRecording(replayRecorder, mode);
     // Hand leases back so a successor adopts these runs now instead of after
     // they lapse. The rows stay "running" — they are paused, not stopped.
+    shutdownStep = "liveRuns.releaseAll";
     await liveRuns.releaseAll();
+    shutdownStep = "server.close";
     server.close();
+  };
+  const shutdown = async (): Promise<void> => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logger.warn(`bootstrap: shutting down [${mode} mode]`);
+    let deadline: NodeJS.Timeout | undefined;
+    const timedOut = new Promise<"timeout">((resolve) => {
+      deadline = setTimeout(() => resolve("timeout"), SHUTDOWN_DEADLINE_MS);
+    });
+    const outcome = await Promise.race([steps().then(() => "done" as const), timedOut]);
+    clearTimeout(deadline);
+    if (outcome === "timeout") {
+      logger.error("bootstrap: shutdown deadline exceeded — exiting", {
+        deadlineMs: SHUTDOWN_DEADLINE_MS, step: shutdownStep,
+      });
+      process.exit(1);
+    }
     process.exit(0);
   };
 
@@ -798,6 +976,12 @@ function simOrderBook(
   });
   return { sink, liveFills: quoteModel ? new LiveQuoteFills(eventBus, sink, execution) : null };
 }
+
+/** Hard limit on graceful shutdown; below Compose's stop_grace_period (deploy/docker-compose.prod.yml). */
+const SHUTDOWN_DEADLINE_MS = 25_000;
+
+/** Broker order statuses after which an order can no longer fill. */
+const TERMINAL_BROKER_STATUSES = new Set(["filled", "canceled", "expired", "rejected", "replaced"]);
 
 /** How long a runner keeps closed orders in memory (they are in the ledger). */
 const CLOSED_ORDER_RETENTION_MS = 6 * 3_600_000;

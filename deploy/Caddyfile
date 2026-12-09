@@ -2,16 +2,26 @@
 # DOMAIN comes from .env on the server (e.g. example.com, or 1-2-3-4.sslip.io
 # when you have no domain yet). Each backend process gets its own subdomain
 # because the frontend addresses them as three independent API bases.
-# Websocket upgrades pass through reverse_proxy untouched.
+# Websocket upgrades pass through reverse_proxy untouched. `encode` compresses
+# JSON responses (reports, fills, histories) for clients that accept it; Caddy
+# does the work, not Node.
 
+# api is not running in lean mode (DEPLOY_MODE=lean): the upstream does not
+# resolve and the proxy error becomes an explicit 503 instead of a bare 502.
 api.{$DOMAIN} {
+	encode zstd gzip
 	reverse_proxy api:8082
+	handle_errors 502 503 504 {
+		respond "Backtest API unavailable: not running in lean deploy mode, or restarting." 503
+	}
 }
 
 paper.{$DOMAIN} {
+	encode zstd gzip
 	reverse_proxy paper-trading:8080
 }
 
 # live.{$DOMAIN} {
+# 	encode zstd gzip
 # 	reverse_proxy real-trading:8081
 # }

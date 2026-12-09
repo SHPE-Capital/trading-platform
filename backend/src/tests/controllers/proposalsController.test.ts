@@ -1,6 +1,7 @@
 jest.mock('../../config/env', () => ({
   env: {
     supabaseUrl: 'https://test.supabase.co',
+    backtestsEnabled: true,
     supabaseAnonKey: 'test-anon',
     supabaseServiceRoleKey: 'test-service',
     alpacaApiKey: 'test-key',
@@ -422,6 +423,18 @@ describe('selectPromotionEvidence', () => {
     const local = { origin: 'local', dirty: true };
     const { qualifying } = selectPromotionEvidence([row({ runtime_origin: 'local', build_dirty: true })], 4, local);
     expect(qualifying).toHaveLength(1);
+  });
+
+  it('accepts clean evidence from another environment on a lean deploy, keeping the other rules', () => {
+    const lean = { ...clean, anyOrigin: true };
+    const local = row({ runtime_origin: 'local' });
+    expect(selectPromotionEvidence([local], 4, lean).qualifying).toHaveLength(1);
+    const { rejected } = selectPromotionEvidence(
+      [row({ id: 'dirty', runtime_origin: 'local', build_dirty: true }), row({ id: 'old', runtime_origin: 'local', strategy_version: 3 })],
+      4,
+      lean,
+    );
+    expect(rejected.map((r) => r.id)).toEqual(['dirty', 'old']);
   });
 
   it('skips the algorithm check for a strategy type with no declared version', () => {

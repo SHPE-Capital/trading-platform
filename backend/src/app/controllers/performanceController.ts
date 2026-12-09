@@ -37,6 +37,7 @@ import {
   upsertRunStats,
 } from "../../adapters/supabase/analyticsRepository";
 import { getSupabaseClient } from "../../adapters/supabase/client";
+import { backtestPolicyRefusal } from "./backtestPolicy";
 import { buildRunReport, buildStrategyReport, computeRunStats } from "../../core/analytics/runPerformance";
 import { sharedCache } from "../../utils/cache";
 import { logger } from "../../utils/logger";
@@ -46,13 +47,14 @@ const REPORT_TTL_MS = 30_000;
 const MARKS_TTL_MS = 15_000;
 const BENCHMARK_TTL_MS = 3_600_000;
 
-const benchmarkLoader = new BacktestLoader({ cache: getBarCache() });
+// Built on first use so importing the routes never touches the bar cache.
+let benchmarkLoader: BacktestLoader | null = null;
 
 /** Benchmark closes over a window; empty when no bars are available (e.g. no data keys). */
 async function benchmarkCurve(startMs: number, endMs: number): Promise<{ ts: number; value: number }[]> {
   const key = `bench:${env.benchmarkSymbol}:${Math.floor(startMs / 60_000)}:${Math.floor(endMs / 60_000)}`;
   return sharedCache.getOrLoad(key, BENCHMARK_TTL_MS, () =>
-    loadBenchmarkCurve(benchmarkLoader, env.benchmarkSymbol, startMs, endMs).catch((err) => {
+    loadBenchmarkCurve((benchmarkLoader ??= new BacktestLoader({ cache: getBarCache() })), env.benchmarkSymbol, startMs, endMs).catch((err) => {
       logger.warn("performance: benchmark unavailable", { err: String(err) });
       return [];
     }));
@@ -221,12 +223,19 @@ export async function compareRunWithBacktest(req: Request, res: Response): Promi
       res.json({ backtestId: meta[metaKey], reused: true });
       return;
     }
+    // Same server rules as POST /api/backtests/run (lean mode, range, quote fills).
+    const endMs = run.stoppedAt ?? Date.now();
+    const refusal = backtestPolicyRefusal({ startMs: run.startedAt, endMs, execution });
+    if (refusal) {
+      res.status(refusal.status).json(refusal.body);
+      return;
+    }
     const config: BacktestConfig = {
       id: newId(),
       name: `${run.name} — backtest of run ${run.id.slice(0, 8)}`,
       strategyConfig: { ...(run.config as unknown as Record<string, unknown>), type: run.strategyType } as unknown as BaseStrategyConfig,
       startDate: new Date(run.startedAt).toISOString(),
-      endDate: new Date(run.stoppedAt ?? Date.now()).toISOString(),
+      endDate: new Date(endMs).toISOString(),
       initialCapital: capitalBaseOf(run),
       slippageBps: 5,
       commissionPerShare: 0.005,

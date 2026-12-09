@@ -25,8 +25,30 @@ import type { MinuteReversalConfig } from "../strategies/minuteReversal/minuteRe
 import { beginnerReversalManifest } from "../strategies/beginnerReversal/manifest";
 import { breakoutMomentumManifest } from "../strategies/momentum/manifest";
 import { team3ReversalManifest } from "../strategies/team3Reversal/manifest";
+import { tutorialManifest } from "../strategies/jcavallin_tutorial/manifest";
+import { avellanedaStoikovManifest } from "../strategies/marketMaking/manifest";
+import { correlationContinuationManifest } from "../strategies/correlationContinuation/manifest";
 import { asProblem, type StrategyManifest } from "./strategyManifest";
 
+
+/**
+ * Builds the pairs config a saved config describes. The legs decide what is
+ * traded and `symbols` decides what market data is subscribed, so a saved
+ * `symbols` that is not exactly [leg1Symbol, leg2Symbol] is rejected instead of
+ * silently subscribing to the wrong instruments.
+ * @throws Error when `symbols` disagrees with the legs
+ */
+function pairsConfigFrom(config: Record<string, unknown>): PairsStrategyConfig {
+  const symbols = config.symbols as unknown[] | undefined;
+  const leg1 = (config.leg1Symbol as string) ?? (symbols?.[0] as string) ?? "SPY";
+  const leg2 = (config.leg2Symbol as string) ?? (symbols?.[1] as string) ?? "QQQ";
+  if (symbols !== undefined && (!Array.isArray(symbols) || symbols.length !== 2 || symbols[0] !== leg1 || symbols[1] !== leg2)) {
+    throw new Error(
+      `pairs_trading: symbols must be [leg1Symbol, leg2Symbol] = [${leg1}, ${leg2}] (got ${JSON.stringify(symbols)})`,
+    );
+  }
+  return createPairsConfig(leg1, leg2, config as Partial<PairsStrategyConfig>);
+}
 
 const pairsManifest: StrategyManifest = {
   type: "pairs_trading",
@@ -42,22 +64,10 @@ const pairsManifest: StrategyManifest = {
     symbols: ["SPY", "QQQ"],
     name: "Pairs: SPY/QQQ",
   },
-  create: (config) => {
-    const symbols = config.symbols as string[] | undefined;
-    return new PairsStrategy(createPairsConfig(
-      (config.leg1Symbol as string) ?? symbols?.[0] ?? "SPY",
-      (config.leg2Symbol as string) ?? symbols?.[1] ?? "QQQ",
-      config as Partial<PairsStrategyConfig>,
-    ));
-  },
+  create: (config) => new PairsStrategy(pairsConfigFrom(config)),
   // The max-hold limit is enforced by the strategy, so a value that would disable it is
   // reported at save time instead of only when the run starts.
-  validate: (config) =>
-    asProblem(() => validatePairsConfig(createPairsConfig(
-      (config.leg1Symbol as string) ?? (config.symbols as string[] | undefined)?.[0] ?? "SPY",
-      (config.leg2Symbol as string) ?? (config.symbols as string[] | undefined)?.[1] ?? "QQQ",
-      config as Partial<PairsStrategyConfig>,
-    ))),
+  validate: (config) => asProblem(() => validatePairsConfig(pairsConfigFrom(config))),
   // No `params`: pairs trading has its own form in the frontend.
 };
 
@@ -90,6 +100,9 @@ export const STRATEGY_CATALOG: readonly StrategyManifest[] = [
   mcarrascoReversalManifest,
   breakoutMomentumManifest,
   team3ReversalManifest,
+  tutorialManifest,
+  avellanedaStoikovManifest,
+  correlationContinuationManifest,
 ];
 
 const seen = new Set<string>();

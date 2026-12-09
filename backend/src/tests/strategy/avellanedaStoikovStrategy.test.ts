@@ -68,7 +68,9 @@ function makeTestConfig(
     minHorizonFraction: 1,    // pin T-t = 1 so reservation/spread are stable
     volEstimator: 'stddev_returns',
     volWindowSize: 20,
-    minObservations: 3,
+    // warmUp() feeds 5 mids, so the first evaluate() after it is the first that may quote
+    // (re-quotes are suppressed while the pair is unchanged).
+    minObservations: 6,
     inventoryLimit: 100,
     baseOrderQty: 10,
     maxQuoteQty: 10,
@@ -351,6 +353,7 @@ describe('optimal spread', () => {
       minHalfSpread: 0,
       maxHalfSpread: 100,
       sigmaCap: 1,
+      minObservations: 8,
     });
     warmUp(sCalm, [100, 100.01, 100, 100.01, 100, 100.01, 100]);
     currentTs += 1000;
@@ -363,6 +366,7 @@ describe('optimal spread', () => {
       minHalfSpread: 0,
       maxHalfSpread: 100,
       sigmaCap: 1,
+      minObservations: 8,
     });
     // Big swings → higher σ
     warmUp(sVol, [100, 105, 95, 108, 92, 110, 90]);
@@ -412,6 +416,7 @@ describe('quote pricing constraints', () => {
       kappa: 0.1,
       minHalfSpread: 0,
       maxHalfSpread: 0.10,
+      minObservations: 8,
     });
     warmUp(s, [100, 110, 90, 115, 85, 120, 80]);
     currentTs += 1000;
@@ -468,6 +473,111 @@ describe('inventory caps', () => {
 // Kill-switch
 // ------------------------------------------------------------------
 
+describe('cancel-on-refresh', () => {
+  it('every quote refresh asks the orchestrator to cancel the previous resting pair', () => {
+    const s = makeStrategy();
+    warmUp(s);
+    currentTs += 1000;
+    const sig = s.evaluate(makeContext(100));
+    expect((sig!.meta as unknown as MakerQuotesMeta).makerQuotes.length).toBeGreaterThan(0);
+    expect(sig!.cancelWorkingOrders).toBe(true);
+  });
+
+  it('a kill-switch signal also cancels every resting quote', () => {
+    const portfolio = new PortfolioStateManager(100_000);
+    const s = makeStrategy({ inventoryLimit: 10, killSwitchInventoryMult: 1.5 });
+    warmUp(s);
+    setInventory(portfolio, 20);
+    currentTs += 1000;
+    const sig = s.evaluate(makeContext(100, portfolio));
+    expect((sig!.meta as unknown as MakerQuotesMeta).suppression).toBe('kill_switch');
+    expect(sig!.cancelWorkingOrders).toBe(true);
+  });
+});
+
+describe('request-rate control', () => {
+  it('does not re-quote (or cancel) while the pair is unchanged within one tick', () => {
+    const s = makeStrategy();
+    warmUp(s);
+    currentTs += 1000;
+    expect(s.evaluate(makeContext(100))).not.toBeNull();
+    currentTs += 1000;
+    expect(s.evaluate(makeContext(100))).toBeNull();
+    currentTs += 1000;
+    expect(s.evaluate(makeContext(100))).toBeNull();   // every later refresh at the same pair stays silent
+  });
+
+  it('re-quotes once a price moves by at least a tick', () => {
+    const s = makeStrategy();
+    warmUp(s);
+    currentTs += 1000;
+    const first = s.evaluate(makeContext(100))!;
+    currentTs += 1000;
+    const second = s.evaluate(makeContext(100.25));
+    expect(second).not.toBeNull();
+    expect(second!.cancelWorkingOrders).toBe(true);
+    const bid = (sig: typeof first) => (sig.meta as unknown as MakerQuotesMeta).makerQuotes.find((q) => q.side === 'buy')!.price;
+    expect(bid(second!) - bid(first)).toBeGreaterThanOrEqual(0.01 - 1e-9);
+  });
+
+  it('re-quotes when inventory changed (a leg filled), even at the same prices', () => {
+    const portfolio = new PortfolioStateManager(100_000);
+    const s = makeStrategy({ gamma: 1e-6 });   // negligible skew: prices barely move with inventory
+    warmUp(s);
+    currentTs += 1000;
+    expect(s.evaluate(makeContext(100, portfolio))).not.toBeNull();
+    setInventory(portfolio, 10);
+    currentTs += 1000;
+    expect(s.evaluate(makeContext(100, portfolio))).not.toBeNull();
+  });
+
+  it('pulls the resting quotes once when no side can be quoted, then stays silent until quoting resumes', () => {
+    // A $0.50 stock with a $1 half-spread: the bid is always <= 0, so only the ask is quoted.
+    const portfolio = new PortfolioStateManager(100_000);
+    const s = makeStrategy({ minHalfSpread: 1, maxHalfSpread: 2, inventoryLimit: 10 });
+    warmUp(s, [0.5, 0.51, 0.5, 0.51, 0.5]);
+    currentTs += 1000;
+    const askOnly = s.evaluate(makeContext(0.5, portfolio))!;
+    expect((askOnly.meta as unknown as MakerQuotesMeta).makerQuotes.map((q) => q.side)).toEqual(['sell']);
+    // Short at the cap: the ask is suppressed too, so nothing can be quoted.
+    setInventory(portfolio, -10);
+    currentTs += 1000;
+    const pull = s.evaluate(makeContext(0.5, portfolio))!;
+    expect(pull.cancelWorkingOrders).toBe(true);
+    expect(pull.triggerLabel).toBe('as_pull_quotes');
+    const meta = pull.meta as unknown as MakerQuotesMeta;
+    expect(meta.makerQuotes).toHaveLength(0);
+    expect(meta.suppression).toBe('inventory_cap_short');
+    for (let i = 0; i < 3; i++) {
+      currentTs += 1000;
+      expect(s.evaluate(makeContext(0.5, portfolio))).toBeNull();
+    }
+    // Back to flat: the ask comes back.
+    setInventory(portfolio, 10);
+    currentTs += 1000;
+    expect((s.evaluate(makeContext(0.5, portfolio))!.meta as unknown as MakerQuotesMeta).makerQuotes).toHaveLength(1);
+  });
+
+  it('emits the kill-switch cancel once on entering the kill state, then resumes quoting after it clears', () => {
+    const portfolio = new PortfolioStateManager(100_000);
+    const s = makeStrategy({ inventoryLimit: 10, killSwitchInventoryMult: 1.5 });
+    warmUp(s);
+    setInventory(portfolio, 20);
+    currentTs += 1000;
+    const kill = s.evaluate(makeContext(100, portfolio));
+    expect((kill!.meta as unknown as MakerQuotesMeta).suppression).toBe('kill_switch');
+    for (let i = 0; i < 3; i++) {
+      currentTs += 1000;
+      expect(s.evaluate(makeContext(100 + i * 0.5, portfolio))).toBeNull();
+    }
+    setInventory(portfolio, -20);   // back to flat
+    currentTs += 1000;
+    const resumed = s.evaluate(makeContext(100, portfolio));
+    expect((resumed!.meta as unknown as MakerQuotesMeta).makerQuotes.length).toBe(2);
+    expect(s.getInternalSnapshot()).toMatchObject({ killSwitchActivations: 1 });
+  });
+});
+
 describe('kill-switch', () => {
   it('suppresses BOTH sides when |inventory| exceeds inventoryLimit × killSwitchInventoryMult', () => {
     const portfolio = new PortfolioStateManager(100_000);
@@ -488,6 +598,7 @@ describe('kill-switch', () => {
     const s = makeStrategy({
       killSwitchSigma: 0.001,
       sigmaCap: 1,
+      minObservations: 8,
     });
     // Huge mid swings → σ well above 0.001
     warmUp(s, [100, 130, 70, 140, 60, 150, 50]);
@@ -525,7 +636,8 @@ describe('quote refresh cooldown', () => {
     const first = s.evaluate(makeContext(100));
     expect(first).not.toBeNull();
     currentTs += 5_001;
-    const second = s.evaluate(makeContext(100));
+    // A moved mid changes the pair, so the refresh re-quotes.
+    const second = s.evaluate(makeContext(100.5));
     expect(second).not.toBeNull();
   });
 });

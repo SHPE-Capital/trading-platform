@@ -56,6 +56,7 @@ function broker(orders: BrokerOrder[], fills: BrokerFill[], extra: BrokerOrder[]
     getAccount: jest.fn(),
     getPositions: jest.fn(async () => []),
     listOrders: jest.fn(async () => orders),
+    listOpenOrders: jest.fn(async () => orders.filter((o) => o.closedAt === null)),
     getOrder: jest.fn(async (id: string) => extra.find((o) => o.brokerOrderId === id) ?? null),
     listFills: jest.fn(async () => fills),
     listFees: jest.fn(async () => [{ id: "fee-1", ts: T, amount: -0.01, description: "TAF" }]),

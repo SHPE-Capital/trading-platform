@@ -8,7 +8,7 @@
 
 import { getSupabaseClient } from "./client";
 import { env } from "../../config/env";
-import type { RunLedger, RunFill, RunOrderRow, RunSnapshotRow } from "../../core/analytics/runPerformance";
+import type { RunLedger, RunFill, RunOrderRow, RunSnapshotRow, RunStatsLedger } from "../../core/analytics/runPerformance";
 import type { OpenPosition, RunnerEvent, RunSummary, StrategyRunStats } from "../../types/analytics";
 import type { StrategyRun } from "../../types/strategy";
 
@@ -41,15 +41,76 @@ export function capitalBaseOf(run: Pick<StrategyRun, "allocatedCapital" | "confi
   return env.initialCapital * (pct && pct > 0 ? pct : 1);
 }
 
+function readRunFills(runId: string): Promise<Record<string, unknown>[]> {
+  const supabase = getSupabaseClient();
+  return readAll<Record<string, unknown>>((a, b) => supabase.from("fills")
+    .select("order_id, symbol, side, qty, price, commission, ts").eq("run_id", runId)
+    .order("ts", { ascending: true }).order("id", { ascending: true }).range(a, b), "run fills");
+}
+
+function readRunOrders(runId: string): Promise<Record<string, unknown>[]> {
+  const supabase = getSupabaseClient();
+  return readAll<Record<string, unknown>>((a, b) => supabase.from("orders")
+    .select("id, symbol, side, status, decision_price").eq("run_id", runId)
+    .order("submitted_at", { ascending: true }).range(a, b), "run orders");
+}
+
+function mapRunFill(f: Record<string, unknown>): RunFill {
+  return {
+    orderId: f.order_id as string,
+    symbol: f.symbol as string,
+    side: f.side as "buy" | "sell",
+    qty: Number(f.qty),
+    price: Number(f.price),
+    commission: Number(f.commission ?? 0),
+    ts: new Date(f.ts as string).getTime(),
+  };
+}
+
+function mapRunOrder(o: Record<string, unknown>): RunOrderRow {
+  return {
+    id: o.id as string,
+    symbol: o.symbol as string,
+    side: o.side as "buy" | "sell",
+    status: o.status as string,
+    decisionPrice: o.decision_price === null || o.decision_price === undefined ? null : Number(o.decision_price),
+  };
+}
+
+/** Row count of `table` for one run, counted by the database (no rows move). */
+async function countRunRows(table: "signals" | "risk_rejections", runId: string): Promise<number> {
+  const { count, error } = await getSupabaseClient().from(table)
+    .select("id", { count: "exact", head: true }).eq("run_id", runId);
+  if (error) throw new Error(`run ${table} count failed: ${error.message}`);
+  return count ?? 0;
+}
+
+/**
+ * Just what the run stats need: fills, orders, and signal/rejection totals
+ * counted in the database. Leaves out the sampled book, which only the
+ * reports draw, so a once-a-minute refresh does not re-read a run's history.
+ */
+export async function loadRunStatsLedger(run: StrategyRun): Promise<RunStatsLedger> {
+  const [fills, orders, signals, rejections] = await Promise.all([
+    readRunFills(run.id),
+    readRunOrders(run.id),
+    countRunRows("signals", run.id),
+    countRunRows("risk_rejections", run.id),
+  ]);
+  return {
+    runId: run.id,
+    fills: fills.map(mapRunFill),
+    orders: orders.map(mapRunOrder),
+    signalOutcomes: { total: signals },
+    rejectionsByCheck: { total: rejections },
+  };
+}
+
 export async function loadRunLedger(run: StrategyRun): Promise<RunLedger> {
   const supabase = getSupabaseClient();
   const [fills, orders, signals, rejections, snapshots] = await Promise.all([
-    readAll<Record<string, unknown>>((a, b) => supabase.from("fills")
-      .select("order_id, symbol, side, qty, price, commission, ts").eq("run_id", run.id)
-      .order("ts", { ascending: true }).order("id", { ascending: true }).range(a, b), "run fills"),
-    readAll<Record<string, unknown>>((a, b) => supabase.from("orders")
-      .select("id, symbol, side, status, decision_price").eq("run_id", run.id)
-      .order("submitted_at", { ascending: true }).range(a, b), "run orders"),
+    readRunFills(run.id),
+    readRunOrders(run.id),
     readAll<Record<string, unknown>>((a, b) => supabase.from("signals")
       .select("outcome").eq("run_id", run.id).range(a, b), "run signals"),
     readAll<Record<string, unknown>>((a, b) => supabase.from("risk_rejections")
@@ -73,22 +134,8 @@ export async function loadRunLedger(run: StrategyRun): Promise<RunLedger> {
     startedAt: run.startedAt ?? null,
     stoppedAt: run.stoppedAt ?? null,
     capitalBase: capitalBaseOf(run),
-    fills: fills.map((f): RunFill => ({
-      orderId: f.order_id as string,
-      symbol: f.symbol as string,
-      side: f.side as "buy" | "sell",
-      qty: Number(f.qty),
-      price: Number(f.price),
-      commission: Number(f.commission ?? 0),
-      ts: new Date(f.ts as string).getTime(),
-    })),
-    orders: orders.map((o): RunOrderRow => ({
-      id: o.id as string,
-      symbol: o.symbol as string,
-      side: o.side as "buy" | "sell",
-      status: o.status as string,
-      decisionPrice: o.decision_price === null || o.decision_price === undefined ? null : Number(o.decision_price),
-    })),
+    fills: fills.map(mapRunFill),
+    orders: orders.map(mapRunOrder),
     signalOutcomes: count(signals, "outcome"),
     rejectionsByCheck: count(rejections, "failed_check"),
     snapshots: snapshots.map((s): RunSnapshotRow => ({

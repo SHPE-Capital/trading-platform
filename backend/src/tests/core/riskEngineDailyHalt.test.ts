@@ -8,10 +8,17 @@ import type { PortfolioRiskView } from '../../types/portfolio';
 
 const base = { gapBufferBps: 0, spreadBufferBps: 0, orderCooldownMs: 0, staleQuoteThresholdMs: 0, maxIntradayDrawdownPct: undefined };
 
-function intent(side: 'buy' | 'sell'): OrderIntent {
-  return { id: 'i', strategyId: 's', symbol: 'SPY', side, qty: 1, orderType: 'market', timeInForce: 'day', ts: 0 };
+function intent(side: 'buy' | 'sell', qty = 1, symbol = 'SPY'): OrderIntent {
+  return { id: 'i', strategyId: 's', symbol, side, qty, orderType: 'market', timeInForce: 'day', ts: 0 };
 }
-const pf = (equity: number): PortfolioRiskView => ({ equity, cash: equity, positions: [], initialCapital: 100_000 });
+/** A portfolio view; `held` gives signed share positions by symbol. */
+const pf = (equity: number, held: Record<string, number> = {}): PortfolioRiskView => ({
+  equity, cash: equity, initialCapital: 100_000,
+  positions: Object.entries(held).map(([symbol, qty]) => ({
+    id: symbol, symbol, qty, avgEntryPrice: 100, currentPrice: 100, marketValue: qty * 100, unrealizedPnl: 0,
+    unrealizedPnlPct: 0, realizedPnl: 0, costBasis: qty * 100, openedAt: 0, updatedAt: 0,
+  })) as PortfolioRiskView['positions'],
+});
 
 describe('RiskEngine daily halt (dailyHaltPct)', () => {
   it('is inert when dailyHaltPct is unset', () => {
@@ -31,6 +38,18 @@ describe('RiskEngine daily halt (dailyHaltPct)', () => {
     expect(r.isKillSwitchActive()).toBe(false);
     // equity recovering does not re-open entries within the session
     expect(r.check(intent('buy'), pf(100_000), 100).failedCheck).toBe('DAILY_HALT');
+  });
+
+  it('after the halt, still lets a buy cover an existing short, but not one that flips to long or buys another symbol', () => {
+    const r = new RiskEngine({ ...base, dailyHaltPct: 0.01 });
+    r.check(intent('buy'), pf(100_000), 100);
+    expect(r.check(intent('buy'), pf(98_000), 100).failedCheck).toBe('DAILY_HALT');   // trips
+    const short = { SPY: -5 };
+    expect(r.check(intent('buy', 5), pf(98_000, short), 100).failedCheck).not.toBe('DAILY_HALT');  // full cover
+    expect(r.check(intent('buy', 2), pf(98_000, short), 100).failedCheck).not.toBe('DAILY_HALT');  // partial cover
+    expect(r.check(intent('buy', 6), pf(98_000, short), 100).failedCheck).toBe('DAILY_HALT');      // would flip long
+    expect(r.check(intent('buy', 1, 'QQQ'), pf(98_000, short), 100).failedCheck).toBe('DAILY_HALT'); // new long elsewhere
+    expect(r.check(intent('buy', 1), pf(98_000, { SPY: 5 }), 100).failedCheck).toBe('DAILY_HALT');  // adding to a long
   });
 
   it('resetSession clears the latch', () => {

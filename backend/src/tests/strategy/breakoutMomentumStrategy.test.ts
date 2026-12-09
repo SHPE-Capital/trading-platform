@@ -396,9 +396,9 @@ describe('entry rules', () => {
 describe('engine adapter (evaluate)', () => {
   it('emits a long limit signal at t5 with the intent in meta; a quote tick does not decide twice', () => {
     const { onBar, strategy, context } = setup(artifact(BREAKOUT_ONLY));
+    strategy.setSizer(() => 725);
     const sigs = day1('AAPL').map((b) => onBar(b));
     expect(sigs.slice(0, 5).every((s) => s === null)).toBe(true);
-    // per_stock_pct 0.08 x 100,000 = 8,000 / (11 x 1.002 = 11.022) = 725.8 -> 725 shares (provisional sizer)
     expect(sigs[5]).toMatchObject({
       symbol: 'AAPL', direction: 'long', qty: 725, triggerLabel: 'breakout_momentum_entry',
       order: { type: 'limit', timeInForce: 'ioc' },
@@ -411,7 +411,8 @@ describe('engine adapter (evaluate)', () => {
 
   it('an entry that never filled (no position) lets the next bar propose again, as research does', () => {
     // Research resolves a pending entry at the next bar's open: filled -> held, cancelled -> free again.
-    const { onBar } = setup(artifact(BREAKOUT_ONLY));
+    const { onBar, strategy } = setup(artifact(BREAKOUT_ONLY));
+    strategy.setSizer(() => 10);
     const b = day1('AAPL');
     b.slice(0, 5).forEach((x) => onBar(x));
     expect(onBar(b[5])).not.toBeNull();
@@ -434,16 +435,18 @@ describe('engine adapter (evaluate)', () => {
     expect(day1('AAPL').map((b) => onBar(b)).every((s) => s === null)).toBe(true);
   });
 
-  it('a held position blocks entries and counts as entered today', () => {
-    const { onBar, portfolioState } = setup(artifact(BREAKOUT_ONLY));
+  it("a position of its own (restored) blocks entries and is managed; the account's other positions are not", () => {
+    const { onBar, strategy, portfolioState } = setup(artifact(BREAKOUT_ONLY));
     const b = day1('AAPL');
     b.slice(0, 5).forEach((x) => onBar(x));
+    // Another strategy's 10 AAPL in the shared account book: not momentum's.
     portfolioState.applyFill({
       id: 'f', orderId: 'o', symbol: 'AAPL', side: 'buy', qty: 10, price: 11, notional: 110, commission: 0,
       ts: b[5].ts, isoTs: b[5].isoTs,
     });
-    expect(onBar(b[5])).toBeNull();
-    expect(onBar(b[6])).toBeNull();
+    strategy.seedBook([{ symbol: 'AAPL', qty: 4, avgEntryPrice: 11 }], null);
+    // No new entry; its own 4 shares are managed: low 10 <= stop 11 - 1.5 x 0.5.
+    expect(onBar(b[5])).toMatchObject({ direction: 'close_long', qty: 4, meta: { exitReason: 'initial_stop', adopted: true } });
   });
 });
 
@@ -486,9 +489,15 @@ describe('config and manifest', () => {
     expect(s.warmUpLookbackMs()).toBe(34 * 86_400_000);
   });
 
-  it('is registered in the catalog as experimental and hidden, and builds a strategy', () => {
+  it('is registered in the catalog as ready and visible, with a generic form, and builds a strategy', () => {
     expect(STRATEGY_CATALOG).toContain(breakoutMomentumManifest);
-    expect(breakoutMomentumManifest).toMatchObject({ type: 'momentum', status: 'experimental', hidden: true, version: 1 });
+    expect(breakoutMomentumManifest).toMatchObject({ type: 'momentum', status: 'ready', version: 2 });
+    expect(breakoutMomentumManifest.hidden).toBeFalsy();
+    expect(breakoutMomentumManifest.params!.map((p) => p.key)).toEqual(['policy', 'maxSymbols']);
+    expect(breakoutMomentumManifest.validate!({ policy: '' })).toBeNull();
+    expect(breakoutMomentumManifest.validate!({ policy: 'similarity', maxSymbols: 30 })).toBeNull();
+    expect(breakoutMomentumManifest.validate!({ policy: 'Similarity' })).toMatch(/policy/);
+    expect(breakoutMomentumManifest.validate!({ maxSymbols: 0 })).toMatch(/maxSymbols/);
     const built = breakoutMomentumManifest.create({ id: 'x', symbols: ['AAPL'] });
     expect(built).toBeInstanceOf(BreakoutMomentumStrategy);
     expect(breakoutMomentumManifest.validate!({ symbols: ['AAPL'] })).toBeNull();

@@ -61,7 +61,7 @@ almost certainly the **memory-mapped prepared arrays** under the run root (`prep
 The earlier passing `/blue`-root demos were luck. SQLite is not the issue (journal mode is
 `DELETE`). Not yet proven by a minimal repro.
 
-**Fix pushed (not yet run on HPG):** research-python branch `rm9/no-mmap` (from `integrate/all`) compiles weeks in RAM and writes them with `np.save`, loads with plain `np.load` (read-only), and `rm9.sbatch` now defaults a node-local `NUMBA_CACHE_DIR`. Rerun the demo and pilot with a `/blue` run root to confirm before trusting it for the full run.
+**Fix on a pushed branch (not yet run on HPG):** research-python branch `rm9/no-mmap` (from `integrate/all`, on origin; merged into the local `JC` branch, which is not pushed, and not yet on `main`) compiles weeks in RAM and writes them with `np.save`, loads with plain `np.load` (read-only), and `rm9.sbatch` now defaults a node-local `NUMBA_CACHE_DIR`. Rerun the demo and pilot with a `/blue` run root to confirm before trusting it for the full run.
 
 **Working procedure:** put the run root on node-local disk for the job and copy it back to
 `/blue` at the end (`momentum/rm9_pilot_local.sbatch`: benchmark, run and verify in one job,
@@ -69,6 +69,44 @@ The earlier passing `/blue`-root demos were luck. SQLite is not the issue (journ
 durable mid-run checkpoint, so a long (multi-day) run needs a periodic copy-back or a fix in
 the code (for example plain `np.load` instead of memory maps) before it is safe. The
 `rm9.sbatch` template from the handoff assumes a durable root and will hit this.
+
+### TODO before the full run: memory-mapped arrays on `/blue` (option 1, chosen 2026-11-29)
+
+Do later; staging continues meanwhile. Keep the durable parts on `/blue` and move only the
+derived, memory-mapped prepared arrays to node-local disk.
+
+- [x] Minimal test run 2026-11-30 (job 53563307): an 8 GB `open_memmap` write plus a read-back
+      passed on both `/blue` and node-local `/tmp`. A simple single-process memory map does **not**
+      reproduce the SIGBUS, so the cause is still unproven (candidates: concurrent
+      writers/readers, the `tmp` directory renamed while still mapped, a sparse file on Lustre
+      under quota pressure). Node-local `/tmp` has 1.6 TB free, enough for all prepared weeks
+      (about 300 MB per week, 522 weeks).
+- [x] New evidence 2026-11-30: the exploratory-backtest runner crashed with SIGBUS 6 of 6 times,
+      on node-local and `/blue` environments alike, inside a SQLite `SELECT ... WHERE` on
+      `archive_manifest.sqlite` (on `/blue`), before any memory-mapped array existed. The same file read without
+      the `WHERE` clause worked in every test. So SIGBUS on `/blue` is not only about `.npy`
+      memory maps; SQLite reads of `/blue` files are a second suspect, and RM9 also reads SQLite
+      there (`archive.sqlite3`, the archive manifest). Not yet resolved; the local run root
+      avoids all of it.
+- [x] Audit of the sealed full archive (job 53563306, 11 min, `--deep`): PASS, 522 weeks. Coverage
+      warning for the write-up: median 855 of 1,000 stocks per week, minimum 609, 439 weeks short
+      of 1,000; latest quote 2016-11-10 (`--approximate-master`, not survivorship-free).
+- [x] `prepared/` is always `<root>/prepared` (`rm9.py:113`, `rm9_ops.py:224` and `:314`) and
+      `compile_week` rebuilds a missing week, so a symlink `<root>/prepared -> /tmp/...` needs no
+      code change. Catch: `verify --deep` reads every prepared week, so verify has to run on
+      the same node and job, or the weeks are recompiled first.
+- [ ] Decide between the symlink in the sbatch and a real `--prepared` option in `rm9_engine.py`
+      (lines ~83 `open_memmap(..., "w+")`, ~182 `mmap_mode="r"`); the benchmark gives the
+      recompile cost per week.
+- [ ] Keep `archive.sqlite3` (committed decisions), manifests, `clock.json`, `progress*` and
+      reports on `/blue`; prepared arrays are rebuildable, so a lost node only costs a rebuild.
+- [ ] Update `scripts/momentum/hpg/rm9.sbatch`: set `NUMBA_CACHE_DIR` to node-local, create the
+      local prepared directory, and point the run at it.
+- [ ] Test: kill and resume a pilot run mid-way with the split layout; `verify --deep` must PASS
+      with the same scientific digest as an uninterrupted run.
+- [ ] Tell Christopher (owner of PR #4); the change is in his files.
+- Fallbacks if option 1 is not feasible: plain `np.load`/`np.save` instead of memory maps, or a
+  fully local run directory with periodic copy-back (weakest: loses work on a hard kill).
 
 ### Pending (RM9, in order)
 
@@ -93,9 +131,9 @@ the code (for example plain `np.load` instead of memory maps) before it is safe.
 5. `run` (resubmit after each PAUSED exit 75), then `verify --deep`; read `report.json`.
 6. Platform parity: `ledger --week 117` vs an independent platform replay, then
    `compare-ledgers` (trading-platform adapter and `platform-costs.json` sidecar).
-7. Merge research-python `integrate/all` into `main` (still at Nov 17).
-8. Platform side still open from the Nov 18 list: P2-1 and P2-7 never run against Alpaca,
-   paper demo, dashboard on real results. The artifact upload script now exists (`npm --prefix backend run momentum:upload`, see `docs/guides/live-paper-trading.md`); it has not been run against a deployed API.
+7. ~~Merge research-python `integrate/all` into `main`~~: done via PR #5. Still to push: the local `JC` branch (`rm9/no-mmap` and `exp-backtest` merged on top), then merge it into `main`.
+8. Platform side still open: P2-1 and P2-7 never run against Alpaca, and the end-to-end paper
+   demo. The runtime wiring is done (Dec 5, strategy VERSION 2; see "Platform wiring" below). The artifact upload script now exists (`npm --prefix backend run momentum:upload`, see `docs/guides/live-paper-trading.md`); it has not been run against a deployed API.
 
 Status below is as of Nov 18.
 
@@ -123,17 +161,62 @@ Task IDs are the original packet IDs (0-A … P3-3); their full text is in git h
 | Calibration | D1 to D9: score, weights, search, surrogate, acceptance, week-chunk cache, mask dedup, strategy registry, weekend calibrator, walk-forward with reserved-period guard | `calibration/`, `shpe momentum calibrate` and `walkforward` | Runs on stand-ins: `StaticUniverseProvider` (until A5), `PanelProxyDescriptors` (until A7), default `AccountConfig` (until 0-G rest). Never run on real data |
 | Benchmark | E1 harness on the real engine; E6 compute intake | `scripts/momentum/bench.py`, `studies/momentum/rm9-weekly-calibration/bench/` | The prepare-once fix is in the code, but `e1_table.md` still holds the **inflated** pre-fix numbers (10 to 15 times too slow). Not rerun |
 | Platform strategy | P1-1 indicators, P1-2 weekly config loader, P1-3 strategy and manifest, P1-4 batch allocator, P1-5 funded sizer, P1-6 golden parity (indicators, signals, ranked and sized orders) | trading-platform `backend/src/strategies/momentum/`, `services/indicators/`, `core/sizing/fundedAccountSizer.ts` | none known |
-| Platform execution | P2-2 quote-gated entry, P2-3 exit state machine, P2-4 daily halt, P2-5 session guard, P2-6 audit recorder (migration 0020), P2-8 shadow policies; P2-1 and P2-7 scripts and docs | `core/execution/`, `core/live/`, `runtime/verify/` | **P2-1 and P2-7 have never been run**: every Alpaca claim in their docs is unverified |
-| Dashboard | P3-1 API and artifact storage (migration 0021), P3-2 live page, P3-3 results view | `app/routes/momentum.ts`, `frontend/features/momentum/` | Results view reads a mock E2 summary |
+| Platform execution | P2-2 quote-gated entry, P2-3 exit state machine, P2-4 daily halt, P2-5 session guard, P2-6 audit recorder (migration 0020), P2-8 shadow policies; P2-1 and P2-7 scripts and docs | `core/execution/`, `core/live/`, `runtime/verify/`, `runtime/momentum/` | **Wired** (Dec 5): artifact, sizer, session guard, daily halt, audit recorder and shadows; see "Platform wiring". P2-2 quote gating and the P2-3 broker exit state machine are **not** wired (reasons below). **P2-1 and P2-7 have never been run**: every Alpaca claim in their docs is unverified |
+| Dashboard | P3-1 API and artifact storage (migration 0021), P3-2 live page, P3-3 results view | `app/routes/momentum.ts`, `frontend/features/momentum/` | Live page and results view read the real API (`/api/momentum/status`, `/api/momentum/results/summary`); the mocks remain for tests and `NEXT_PUBLIC_MOMENTUM_MOCK=true` |
 
-research-python work is on branch `JC` (D1 to D9 merged into it Nov 17), not yet on `main`.
+research-python: `origin/main` has `integrate/all` (PR #5). The local `JC` branch has since been fast-forwarded to `integrate/all` plus `rm9/no-mmap` and has `exp-backtest` merged in; that local `JC` is **not pushed**, so `rm9/no-mmap` and `exp-backtest` are not on `main` yet.
+
+### Platform wiring (Dec 5, strategy VERSION 2)
+
+The momentum catalog entry is `ready` and visible. A paper run of type `momentum` in the paper
+trading runtime (`runtime/momentum/momentumLiveRuntime.ts`, wired in `runtime/bootstrap.ts`):
+
+- **Artifact:** polls `momentum_artifacts` every `MOMENTUM_ARTIFACT_POLL_SECONDS` (default 60)
+  for the active week's config (policy from the run's `policy` param, or any) and calls
+  `submitArtifact` on start, adoption and change. The switch happens when the strategy's own
+  book is flat. No artifact, a stale one (decision cutoff older than
+  `MOMENTUM_ARTIFACT_MAX_AGE_HOURS`), an invalid one or a no-deployment week opens no entries;
+  the reason shows on `/api/momentum/status` and is logged once. A database error keeps the
+  artifact in force.
+- **Universe:** the artifact universe, cut to the `maxSymbols` (default 30, the IEX limit) most
+  liquid by median daily dollar volume, plus held symbols. New symbols are warmed from
+  history, then routed and subscribed in one synchronous step between bars, so dispatch stays
+  in order and replay deterministic.
+- **Sizing:** `allocateBatch` (P1-4/P1-5) with the artifact's account settings, as a batch of
+  one in arrival order (research ranks the candidates within a minute: a known deviation),
+  against the run's risk budget share of equity.
+- **Entries:** limit IOC at close × (1 + `fill.limit_markup`), the artifact's fill model.
+  **Quote gating (P2-2) is not wired:** the protocol has quote replay (C6) out of scope, so
+  research fills are not quote-gated and live entries match them.
+- **Exits:** in the strategy on completed bars, sent as market `close_long`: initial stop,
+  trailing stop, max hold, session exit (early closes from the Alpaca calendar), daily halt.
+  Positions come from the strategy's own book (fills of its own orders only), never the
+  shared account book, so another strategy's shares are never managed or sold. After a restart
+  the run's positions are restored from its persisted fills and adopted (current ATR, hold
+  clock restarts; with no config in force they are held to the session exit). Held names and
+  symbols with working orders stay streamed whatever the artifact says. **The P2-3 broker resting-stop machine is not wired** because the T4-2
+  broker spike never ran; bar exits lag up to a minute and do not protect against gaps.
+- **Daily halt:** trips when the strategy's own P&L (realized + unrealized) since the session's
+  first bar reaches `account.daily_halt_pct` of the capital allocated to it (book equity x risk
+  budget share), reset at each session. Other strategies' P&L never counts. The global RiskEngine `dailyHaltPct` plus session reset is opt-in
+  (`RISK_DAILY_HALT_PCT`, default off) so other strategies keep their behaviour.
+- **Session guard (P2-5):** checked on every poll against the run's own symbols (broker open
+  orders in one `status=open` request); a failure blocks entries and shows its reasons.
+- **Audit (P2-6):** `MomentumAuditRecorder` writes `momentum_audit_bars`, `_events` and
+  `momentum_bar_corrections` (migration 0020) in batches every 5 s, filtered to momentum runs
+  and their symbols; failures retry and never block trading. No new migration was needed.
+- **Shadows (P2-8):** with a `policy` set, the other two policies run signal-only from their
+  own artifacts and write to the signals table.
+
+Open risks: live bars are IEX while warm-up history is SIP (RVOL and the liquidity cap see
+different volume), IEX's sparse bars, the 30-symbol stream shared with other strategies, and
+the guard reconciling account-wide positions in the run's symbols.
 
 ### Not built
 
 A2 to A5, A7 (stand-ins in use), 0-G remaining sections, E2 report, E3 diagnostics, E4
 leakage tests, E5 study folder and freeze, E7 presentation, E8 platform cross-check, C6
-quote replay (scope undecided), B7 (optional), the research-to-platform artifact upload, the
-end-to-end paper demo, and scheduling of the weekly calibration job.
+quote replay (scope undecided), B7 (optional), the end-to-end paper demo, and scheduling of the weekly calibration job.
 
 ## Decisions the lead owes
 
@@ -143,7 +226,7 @@ end-to-end paper demo, and scheduling of the weekly calibration job.
 | 2 | Weekly universe for the freeze: real A5 schedule, or the static interim pool if A2 to A5 slip | Teammate 2's first real runs | Decide on Nov 20 from Teammate 1's status; the static pool has survivor bias that must be stated |
 | 3 | Quote replay (C6) in or out | Teammate 3's scope | Out for Nov 30; report the 20 bps scenario instead |
 | 4 | Which policy runs live (the other two are shadows) | Teammate 4's demo | Pick after the first dev walk-forward |
-| 5 | Merge research-python `JC` into `main`; accept ADR 0013 | clean branches for four people | Before Nov 20 |
+| 5 | Push research-python `JC` (now `integrate/all` + `rm9/no-mmap` + `exp-backtest`, local only) and merge it into `main` (`integrate/all` is already there via PR #5); accept ADR 0013 | clean branches for four people | Before Nov 20 |
 | 6 | Confirm the 0-B subset rule against Appendix A | the frozen grid | Whoever has the guide; a correction is a new grid version |
 | 7 | Whether the ORB studies (RM3, RM5, RM7) are shared | protocol text | Separate programs; say so in the protocol |
 

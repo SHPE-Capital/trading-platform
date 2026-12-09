@@ -24,8 +24,8 @@ import type { StrategyType, ParamSpec } from "../../types/strategy";
 import { useStrategyConfigs } from "../../hooks/useStrategyConfigs";
 import { useStrategyVersions } from "../../hooks/useStrategyVersions";
 import { daysAgoString } from "../../utils/dates";
-import { maxHoldingHint, maxHoldingProblem, MAX_HOLDING_MINS } from "../../utils/holdingTime";
 import { config } from "../../config";
+import { maxHoldingHint, maxHoldingProblem, MAX_HOLDING_MINS } from "../../utils/holdingTime";
 import RiskBudgetSection, { type RiskBudgetState, defaultRiskBudgetState } from "../shared/RiskBudgetSection";
 
 interface Props {
