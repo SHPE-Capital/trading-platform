@@ -27,6 +27,7 @@ import {
   insertBacktestOrders,
   insertBacktestFills,
   backtestConfigKey,
+  getStrategyById,
 } from "../../adapters/supabase/repositories";
 import {
   enqueueBacktestJob,
@@ -51,6 +52,7 @@ const GRANULARITIES = new Set(["bar", "quote", "trade"]);
 const RISK_FIELDS = ["maxIntradayDrawdownPct", "cashReservePct", "gapBufferBps", "spreadBufferBps"] as const;
 
 const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Checks the run-level fields of a backtest request. The engine does not reject
@@ -238,6 +240,22 @@ export async function runBacktest(req: Request, res: Response): Promise<void> {
   if (problem) {
     res.status(400).json({ error: `Invalid configuration: ${problem}` });
     return;
+  }
+  // strategyId is saved as backtest_results.strategy_id (uuid, FK to strategies).
+  // Anything that is not a saved strategy's id would run the whole backtest and
+  // then fail the save on every retry, so it stops here.
+  if (body.strategyId != null) {
+    const strategyId: unknown = body.strategyId;
+    const strategy = typeof strategyId === "string" && UUID_RE.test(strategyId)
+      ? await getStrategyById(strategyId)
+      : null;
+    if (!strategy) {
+      res.status(400).json({
+        error: "strategyId does not name a saved strategy",
+        detail: "Choose the saved strategy again, or run the backtest without one.",
+      });
+      return;
+    }
   }
   if (body.strategyVersionId) {
     if (!body.strategyId) {

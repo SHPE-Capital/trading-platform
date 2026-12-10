@@ -13,6 +13,7 @@ jest.mock("../../adapters/supabase/repositories", () => ({
   ...jest.requireActual("../../adapters/supabase/repositories"),
   findMatchingBacktestResult: jest.fn(),
   backtestResultExists: jest.fn(),
+  getStrategyById: jest.fn(),
 }));
 jest.mock("../../adapters/supabase/backtestJobRepository");
 jest.mock("../../adapters/supabase/reviewRepositories");
@@ -189,5 +190,43 @@ describe("Backtest HTTP API", () => {
 
     expect(response.status).toBe(400);
     expect(mockEnqueue).not.toHaveBeenCalled();
+  });
+  // strategyId is copied into the queued config and, on save, into
+  // backtest_results.strategy_id (uuid, FK to strategies). Unchecked, a value
+  // that is not a saved strategy's id runs the whole backtest and then fails
+  // the save with a 500 on every retry.
+  describe("strategy link", () => {
+    const STRATEGY = "11111111-1111-4111-8111-111111111111";
+    const run = (body: object) =>
+      request(app).post("/api/backtests/run").set("Authorization", "Bearer valid").send({ ...payload, ...body });
+
+    beforeEach(() => {
+      (repositories.getStrategyById as jest.Mock).mockImplementation(async (id: string) =>
+        (id === STRATEGY ? { id: STRATEGY } : null));
+    });
+
+    test.each<[string, unknown]>([
+      ["a non-uuid strategyId", "not-a-uuid"],
+      ["an unknown strategyId", "22222222-2222-4222-8222-222222222222"],
+      ["an empty strategyId", ""],
+      ["a numeric strategyId", 42],
+      ["an object strategyId", { id: STRATEGY }],
+    ])("refuses %s before queueing", async (_label, strategyId) => {
+      const response = await run({ strategyId });
+      expect(response.status).toBe(400);
+      expect(response.body.error).toMatch(/strategyId/);
+      expect(mockEnqueue).not.toHaveBeenCalled();
+    });
+
+    test("queues with a saved strategy's id", async () => {
+      const response = await run({ strategyId: STRATEGY });
+      expect(response.status).toBe(202);
+      expect(mockEnqueue.mock.calls[0][0].config.strategyId).toBe(STRATEGY);
+    });
+
+    test("queues without a strategyId, as an unsaved config", async () => {
+      expect((await run({})).status).toBe(202);
+      expect(repositories.getStrategyById).not.toHaveBeenCalled();
+    });
   });
 });
