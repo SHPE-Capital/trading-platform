@@ -32,6 +32,25 @@ function optionalNumber(key: string, defaultValue: number): number {
   return parsed;
 }
 
+/** Longest delay setTimeout/setInterval honour (2^31 - 1 ms, ~24.8 days). */
+const MAX_TIMER_MS = 2_147_483_647;
+
+/**
+ * An interval that feeds a timer, counted in units of `unitMs` milliseconds.
+ * Node runs a timer whose delay is 0, negative, Infinity or over MAX_TIMER_MS
+ * after 1 ms, so such a value would poll continuously instead of rarely or never:
+ * refuse it at startup.
+ */
+function optionalTimerInterval(key: string, defaultValue: number, unitMs: number, unit: string): number {
+  const value = optionalNumber(key, defaultValue);
+  if (!(value > 0) || value * unitMs > MAX_TIMER_MS) {
+    throw new Error(
+      `Environment variable ${key} must be a positive number of ${unit} up to ${Math.floor(MAX_TIMER_MS / unitMs)}, got: "${process.env[key]}"`,
+    );
+  }
+  return value;
+}
+
 const TRUE_VALUES = new Set(["true", "1", "yes", "on"]);
 const FALSE_VALUES = new Set(["false", "0", "no", "off"]);
 
@@ -192,7 +211,7 @@ export const env = {
   /** Buy-and-hold benchmark shown beside run and strategy performance. */
   benchmarkSymbol: optional("BENCHMARK_SYMBOL", "SPY"),
   /** How often a trading runtime copies its broker's orders and fills into the ledger. */
-  brokerSyncIntervalMs: optionalNumber("BROKER_SYNC_INTERVAL_MS", 60_000),
+  brokerSyncIntervalMs: optionalTimerInterval("BROKER_SYNC_INTERVAL_MS", 60_000, 1, "milliseconds"),
   /**
    * /ready answers 503 once the market-data stream has been down this long
    * during the regular session (app/controllers/readinessController.ts).
@@ -214,7 +233,7 @@ export const env = {
   latencyProbeDir: optional("LATENCY_PROBE_DIR", ""),
   latencyProbeSample: optionalNumber("LATENCY_PROBE_SAMPLE", 0.01),
   latencyProbeDetail: optional("LATENCY_PROBE_DETAIL", "frame") as "frame" | "stage",
-  latencyProbeExportSeconds: optionalNumber("LATENCY_PROBE_EXPORT_SECONDS", 60),
+  latencyProbeExportSeconds: optionalTimerInterval("LATENCY_PROBE_EXPORT_SECONDS", 60, 1_000, "seconds"),
   /** Also record raw inbound market-data frames from this runtime's own stream. */
   latencyRecord: optionalBool("LATENCY_RECORD", false),
   latencyRecordMaxMb: optionalNumber("LATENCY_RECORD_MAX_MB", 2048),
@@ -231,7 +250,7 @@ export const env = {
   /** A weekly artifact whose decision cutoff is older than this is stale (entries disabled). */
   momentumArtifactMaxAgeHours: optionalNumber("MOMENTUM_ARTIFACT_MAX_AGE_HOURS", 216),
   /** How often a trading runtime re-reads the weekly artifact and re-runs the session guard. */
-  momentumArtifactPollSeconds: optionalNumber("MOMENTUM_ARTIFACT_POLL_SECONDS", 60),
+  momentumArtifactPollSeconds: optionalTimerInterval("MOMENTUM_ARTIFACT_POLL_SECONDS", 60, 1_000, "seconds"),
 
   // Book-wide daily halt in the risk engine: new buys stop once equity falls this
   // fraction below the session's opening equity, reset at each session open

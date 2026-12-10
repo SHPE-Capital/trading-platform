@@ -98,4 +98,25 @@ describe("env at startup", () => {
   it("reads LATENCY_PROBE=1 as on, as the docs describe", () => {
     expect(load({ LATENCY_PROBE: "1" })).toMatchObject({ latencyProbe: true });
   });
+
+  // These feed setInterval directly. Node runs a delay that is not a positive
+  // 32-bit millisecond count (0, negative, Infinity, past ~24.8 days) after
+  // 1 ms, so a typo would poll the broker or Supabase continuously.
+  it.each<[string, string]>([
+    ["BROKER_SYNC_INTERVAL_MS", "0"],
+    ["BROKER_SYNC_INTERVAL_MS", "-60000"],
+    ["BROKER_SYNC_INTERVAL_MS", "Infinity"],
+    ["BROKER_SYNC_INTERVAL_MS", "3000000000"],
+    ["MOMENTUM_ARTIFACT_POLL_SECONDS", "Infinity"],
+    ["MOMENTUM_ARTIFACT_POLL_SECONDS", "3000000"],
+    ["LATENCY_PROBE_EXPORT_SECONDS", "Infinity"],
+  ])("refuses %s=%s, which a timer would run every millisecond", (key, raw) => {
+    expect(() => load({ [key]: raw })).toThrow(new RegExp(`${key} must be a positive`));
+  });
+
+  it("accepts the documented timer intervals", () => {
+    expect(load({
+      BROKER_SYNC_INTERVAL_MS: "60000", MOMENTUM_ARTIFACT_POLL_SECONDS: "60", LATENCY_PROBE_EXPORT_SECONDS: "60",
+    })).toMatchObject({ brokerSyncIntervalMs: 60_000, momentumArtifactPollSeconds: 60, latencyProbeExportSeconds: 60 });
+  });
 });
