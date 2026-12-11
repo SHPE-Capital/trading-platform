@@ -168,6 +168,13 @@ export async function getRunFills(req: Request, res: Response): Promise<void> {
 export async function getRunSignals(req: Request, res: Response): Promise<void> {
   const runId = String(req.params.runId);
   const limit = Math.min(1000, Math.max(1, parseInt(String(req.query["limit"] ?? "200"), 10) || 200));
+  // Resolve the run first, as /fills does: signals.run_id is a uuid column, so
+  // a malformed id would otherwise come back from Postgres as 22P02 and be
+  // answered as a 500, and an unknown one as an empty 200.
+  if (!(await getStrategyRunById(runId))) {
+    res.status(404).json({ error: `Run ${runId} not found` });
+    return;
+  }
   const { data, error } = await getSupabaseClient().from("signals")
     .select("id, ts, symbol, direction, outcome, outcome_reason")
     .eq("run_id", runId).order("ts", { ascending: false }).limit(limit);
